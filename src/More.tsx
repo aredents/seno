@@ -1,6 +1,6 @@
 // Tab Lainnya: satu baris ringkasan per fitur, masing-masing membuka sub-halaman.
 import type { ReactNode } from 'react'
-import { budgetRows, budgetTone, paidOf, savedIn, type Data } from './data'
+import { budgetRows, budgetTone, paidOf, savedIn, type Data } from '@seno/core'
 import { Svg } from './icons'
 import { Rp, today } from './ui'
 

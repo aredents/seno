@@ -1,0 +1,157 @@
+import { useEffect, useRef, useState } from 'react'
+import { iconOf, Svg } from './icons'
+import { DataTab } from './DataTab'
+import { Reminders } from './Reminder'
+import { PRIO, savedIn, short, type Data } from '@seno/core'
+import { TxSheet } from './TxSheet'
+import { Row, Rp, Seg, today } from './ui'
+import { day, monthName, MonthPicker, shortMonth, todayTitle } from './date'
+import { Sheet } from './motion'
+import { TargetSheet, TargetView } from './Target'
+import { ChartView } from './Chart'
+import { Home } from './Home'
+import { History } from './History'
+import { BudgetSheet, BudgetView } from './Budget'
+import { listenBack, useBack } from './back'
+import { More, PAGES, type Page } from './More'
+import { About, CategoryGrid, SETTINGS, SettingsMenu, type Setting } from './Settings'
+import { DebtSheet, DebtView } from './Debt'
+import { newRule, ruleName, RuleSheet, RulesView } from './Rules'
+import { save, remove, type Rule, type Category, type Tx } from './db'
+
+import { Dock, TABS, type Tab } from './Dock'
+import { Editor, type Edit } from './Editor'
+import { useStore } from './useStore'
+import { WalletList } from './WalletList'
+
+export function App() {
+  const tapped = useRef(false)
+  const { data, error, month, setMonth, toast, setToast, notify, refresh, removed, state } = useStore()
+  const [tab, setTab] = useState<Tab>('home')
+  const [settings, setSettings] = useState(false)
+  const [setting, setSetting] = useState<Setting>()
+  // Sub-halaman di Lainnya, dan tab asal supaya kembali ke tempat semula.
+  const [sub, setSub] = useState<{ page: Page; from: Tab }>()
+  const [exiting, setExiting] = useState(false)
+  const [kind, setKind] = useState<Category['kind']>('expense')
+  const [edit, setEdit] = useState<Edit>()
+  const [picking, setPicking] = useState(false)
+  useEffect(() => {
+    let timer = 0
+    const listener = listenBack(() => { setExiting(true); clearTimeout(timer); timer = window.setTimeout(() => setExiting(false), 2000) })
+    return () => { clearTimeout(timer); listener.then(l => l.remove()) }
+  }, [])
+  const closeSub = () => { setTab(sub!.from); setSub(undefined); window.scrollTo(0, 0) }
+  // Urutan penting: saat aktif bersamaan, yang bawah ditutup lebih dulu.
+  useBack(tab !== 'home', () => { setTab('home'); window.scrollTo(0, 0) })
+  useBack(!!sub, closeSub)
+  const openSetting = (next?: Setting) => { setSetting(next); window.scrollTo(0, 0) }
+  const closeSettings = () => { setSettings(false); setSetting(undefined); window.scrollTo(0, 0) }
+  useBack(settings, closeSettings)
+  useBack(!!setting, () => openSetting())
+  if (error) return <main><p className="error" role="alert">Database gagal dibuka: {error}</p></main>
+  if (!data) return null
+  const { wallets, categories, txs, moves, rules } = data
+  // Sekali tap tercatat; ketukan beruntun diabaikan.
+  const tap = async (r: Rule) => {
+    if (tapped.current) return
+    tapped.current = true
+    const tx: Tx = { kind: r.kind, amount: r.amount, wallet_id: r.wallet_id, to_wallet_id: r.to_wallet_id, category_id: r.category_id, priority: r.priority, note: r.note, date: today() }
+    const lack = short(wallets, [tx])
+    try {
+      if (lack) notify(`Saldo bisa dipakai di ${lack.name} tidak cukup`)
+      else { const id = await save('transactions', tx); await refresh(); notify('Tercatat', id) }
+    } catch (e: any) { notify(String(e?.message ?? e)) }
+    setTimeout(() => { tapped.current = false }, 1000)
+  }
+  const undo = async (id: number) => {
+    setToast(undefined)
+    const tx = txs.find(t => t.id === id)
+    const lack = tx && short(wallets, [], [tx])
+    if (lack) return notify(`Tidak bisa diurungkan, saldo di ${lack.name} akan minus`)
+    try { await remove('transactions', id); await refresh() } catch (e: any) { notify(String(e?.message ?? e)) }
+  }
+  const shortcuts = rules.filter(r => !r.every)
+  const wName = (id: number | null) => wallets.find(w => w.id === id)?.name ?? ''
+  const shown = txs.filter(t => t.date.startsWith(month))
+  const addTx = () => setEdit({ t: 'tx', v: { kind: 'expense', amount: 0, wallet_id: wallets[0]!.id, to_wallet_id: null, category_id: null, priority: null, note: '', date: today() } })
+
+  const txRow = (t: Data['txs'][number], dated?: boolean) => {
+    const category = categories.find(c => c.id === t.category_id)
+    return <Row key={t.id} state={state('transactions' + t.id)}
+      icon={t.kind === 'transfer' ? 'swap' : iconOf(category)}
+      title={t.kind === 'transfer' ? 'Transfer' : category?.name ?? 'Tanpa kategori'}
+      sub={[dated && day(t.date), t.kind === 'transfer' ? `${wName(t.wallet_id)} ke ${wName(t.to_wallet_id)}` : wName(t.wallet_id), t.priority && PRIO[t.priority as keyof typeof PRIO], t.note].filter(Boolean).join(', ')}
+      value={<Rp n={t.amount} sign={t.kind === 'income' ? '+' : t.kind === 'expense' ? '−' : ''} />}
+      tone={t.kind === 'income' ? 'in' : t.kind === 'transfer' ? 'aside' : undefined} onClick={() => setEdit({ t: 'tx', v: t })} />
+  }
+  const go = (next: Tab, m?: string) => { if (m) setMonth(m); setSub(undefined); setTab(next); window.scrollTo(0, 0) }
+  // Budget selalu dibuka di bulan ini, sama seperti ringkasannya.
+  const openSub = (page: Page) => { if (page === 'budget') setMonth(today().slice(0, 7)); setSub({ page, from: tab }); setTab('more'); window.scrollTo(0, 0) }
+  const monthly = !settings && tab !== 'home' && (tab !== 'more' || sub?.page === 'budget')
+
+  const walletList = <WalletList data={data} state={state} onEdit={v => setEdit({ t: 'wallet', v })} />
+  const home = !settings && tab === 'home'
+  const now = todayTitle()
+
+  return <>
+    <main key={settings ? 'settings' + (setting ?? '') : sub?.page ?? tab} className={settings ? 'page settings' : home ? 'page home' : !settings && tab === 'history' ? 'page history' : 'page'}>
+      <header className="top">
+        {(settings ? setting : sub) && <button type="button" className="back" aria-label="Kembali" onClick={settings ? () => openSetting() : closeSub}><Svg d="M15 6l-6 6 6 6" /></button>}
+        {home ? <h1><small>{now.weekday}</small>{now.date}</h1> : <h1>{settings ? setting ? SETTINGS[setting] : 'Pengaturan' : sub ? PAGES[sub.page] : TABS[tab]}</h1>}
+        <div className="tools">
+          {monthly && <button type="button" className="pill" aria-label={`Bulan ${monthName(month)}`} onClick={() => setPicking(true)}>{shortMonth(month)}<Svg d="M7 10l5 5 5-5" /></button>}
+          {settings ? !setting && <button type="button" className="round" aria-label="Selesai" onClick={closeSettings}><Svg d="M6 6l12 12M18 6L6 18" /></button> : !sub &&
+            <button type="button" className="round" aria-label="Pengaturan" onClick={() => setSettings(true)}>
+              <svg className="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0-1.2-2.9H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 2.9-1.2V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.9h.1a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z" />
+              </svg>
+            </button>}
+        </div>
+      </header>
+      {settings ? <>
+        {!setting ? <SettingsMenu data={data} open={openSetting} />
+          : setting === 'wallets' ? walletList
+          : setting === 'categories' ? <div>
+            <Seg options={{ expense: 'Keluar', income: 'Masuk' }} value={kind} onChange={setKind} />
+            <CategoryGrid items={categories.filter(c => c.kind === kind)} state={state} onPick={v => setEdit({ t: 'category', v })} onAdd={() => setEdit({ t: 'category', v: { kind } })} />
+          </div>
+          : setting === 'reminders' ? <Reminders data={data} />
+          : setting === 'data' ? <div><DataTab data={data} refresh={refresh} /></div>
+          : <About />}
+      </> : tab === 'home' ? <>
+        <Home data={data} shortcuts={shortcuts.length > 0 && <div className="shortcuts">{shortcuts.map(r => <button type="button" key={r.id} onClick={() => tap(r)}><b>{ruleName(r, data)}</b><small><Rp n={r.amount} /></small></button>)}<button type="button" className="add" aria-label="Tambah shortcut" onClick={() => setEdit({ t: 'rule', v: newRule(false, wallets[0]!.id) })}><Svg d="M12 5v14M5 12h14" /></button></div>} recent={txs.slice(0, 3).map(t => txRow(t, true))}
+          openHistory={() => go('history', (txs[0]?.date ?? today()).slice(0, 7))}
+          openBudget={() => openSub('budget')}
+          editWallet={w => setEdit({ t: 'wallet', v: w })} />
+      </> : tab === 'history' ? <History txs={shown} row={t => txRow(t)} /> : tab === 'chart' ? <ChartView data={data} month={month} />
+        : sub?.page === 'budget' ? <BudgetView data={data} month={month} state={state} onEdit={v => setEdit({ t: 'budget', v })} />
+        : sub?.page === 'target' ? <TargetView data={data} state={state} onEdit={v => setEdit({ t: 'target', v })} />
+        : sub?.page === 'shortcut' || sub?.page === 'auto' ? <RulesView key={sub.page} data={data} auto={sub.page === 'auto'} state={state} onEdit={v => setEdit({ t: 'rule', v })} />
+        : sub?.page === 'debt' ? <DebtView data={data} state={state} onEdit={v => setEdit({ t: 'debt', v })} />
+        : <More data={data} open={openSub} />}
+    </main>
+    {!settings && <>
+      <Dock tab={tab} go={go} add={addTx} disabled={!wallets.length} />
+    </>}
+    {toast && !exiting && <p className="toast act" role="status">{toast.text}{toast.undo ? <button type="button" onClick={() => undo(toast.undo!)}>Urungkan</button> : null}</p>}
+    {exiting && <p className="toast" role="status">Tekan sekali lagi untuk keluar</p>}
+    {picking && <Sheet onClosed={() => setPicking(false)}>{close => <MonthPicker value={month} onPick={m => { setMonth(m); close() }} />}</Sheet>}
+    {edit && <Sheet onClosed={() => setEdit(undefined)}>{close => edit.t === 'budget'
+      ? <BudgetSheet key="budget" edit={edit.v} data={data} close={close} refresh={refresh} removed={removed} />
+      : edit.t === 'debt'
+      ? <DebtSheet key="debt" debt={edit.v} data={data} close={close} refresh={refresh} removed={removed} />
+      : edit.t === 'rule'
+      ? <RuleSheet key="rule" rule={edit.v} data={data} close={close} refresh={refresh} removed={removed} />
+      : edit.t === 'target'
+      ? <TargetSheet key="target" target={edit.v} data={data} close={close} refresh={refresh} removed={removed}
+          use={() => setEdit({ t: 'tx', use: edit.v.id, v: { kind: 'expense', amount: 0, wallet_id: wallets.find(w => savedIn(moves, edit.v.id!, w.id) > 0)!.id, to_wallet_id: null, category_id: null, priority: null, note: edit.v.name!, date: today() } })} />
+      : edit.t === 'tx'
+      ? <TxSheet key="tx" tx={edit.v} use={edit.use} data={data} close={close} refresh={refresh} removed={removed} />
+      : <Editor key="editor" edit={edit} wallets={wallets} rules={rules} close={close} refresh={refresh} removed={removed}
+          budgeted={edit.t === 'category' && data.budgets.some(b => b.category_id === edit.v.id && b.amount > 0)}
+          used={edit.t === 'wallet' && (wallets.some(w => w.id === edit.v.id && w.saved > 0) || [...data.debts, ...data.payments].some(x => x.wallet_id === edit.v.id) || txs.some(t => t.wallet_id === edit.v.id || t.to_wallet_id === edit.v.id))} />}
+    </Sheet>}
+  </>
+}
+

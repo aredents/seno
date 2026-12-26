@@ -1,0 +1,65 @@
+/* Target */
+.list>*+*{border-top:1px solid rgba(255,255,255,.05)}
+.wallet{display:grid;grid-template-columns:1fr auto;align-items:center}
+.chev{border:0;color:var(--muted);min-width:44px;font-size:20px;transition:transform 150ms var(--ease)}
+.chev[aria-expanded=true]{transform:rotate(90deg)}
+.wallet .collapse{grid-column:1/-1;margin:0}
+dl{display:grid;grid-template-columns:1fr auto;gap:6px;padding:4px var(--space) 12px;font-size:13px;color:var(--muted)}
+dd{color:var(--text)}
+.bar{height:3px;border-radius:2px;background:var(--line)}
+.bar i{display:block;height:100%;border-radius:2px;background:var(--text);transition:width 250ms var(--ease)}
+.move{display:flex;justify-content:space-between;gap:12px;padding:12px var(--space);font-size:13px}
+
+/* Permukaan: bg, kartu, terangkat, tertinggi. Tepi atas kartu menangkap cahaya. */
+.list{border-top-color:var(--edge);border-radius:var(--radius-lg)}
+.sheet{background:var(--card);border-top-color:var(--edge);border-radius:24px 24px 0 0}
+.sheet input,.sheet select{background:var(--raised)}
+.sheet .list{background:var(--raised)}
+.sheet .seg{background:var(--bg)}
+.primary,.sheet header .primary,.days [aria-pressed=true]{background:var(--text);border-color:transparent;color:var(--bg)}
+.lead{display:flex;align-items:center;gap:12px}
+.ico{flex:none;width:20px;height:20px}
+.icons{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.icons button{display:grid;place-items:center;min-height:48px;padding:0;background:var(--raised)}
+.icons [aria-pressed=true]{border-color:var(--text);background:var(--high)}
+
+/* Nav ramping yang diam, tombol catat putih */
+html,body{overscroll-behavior:none}
+.dock{position:fixed;left:16px;right:16px;bottom:calc(var(--sab) + 10px);z-index:6;display:flex;align-items:center;gap:8px;max-width:520px;margin:0 auto}
+nav{position:relative;flex:1;display:grid;grid-template-columns:repeat(4,1fr);padding:3px;border:1px solid var(--line);border-top-color:var(--edge);border-radius:999px;background:rgba(27,27,29,.86);backdrop-filter:blur(20px);box-shadow:0 8px 24px rgba(0,0,0,.5)}
+nav button{position:relative;z-index:1;display:grid;justify-items:center;align-content:center;gap:1px;min-height:46px;padding:0;border:0;border-radius:999px;font-size:10px;color:var(--muted)}
+nav .ico{width:18px;height:18px}
+nav [aria-current]{color:var(--text)}
+nav i{position:absolute;top:3px;left:3px;width:calc((100% - 6px)/4);height:46px;border-radius:999px;background:var(--high);transition:transform 250ms var(--ease)}
+.fab{flex:none;display:grid;place-items:center;width:54px;height:54px;padding:0;border:0;border-radius:50%;background:var(--text);color:var(--bg);box-shadow:0 8px 24px rgba(0,0,0,.5)}
+.fab .ico{width:24px;height:24px}
+
+/* Fade atas dan bawah: konten tidak bercampur dengan status bar dan nav */
+body::before,body::after{content:'';position:fixed;left:0;right:0;z-index:5;pointer-events:none}
+body::before{top:0;height:calc(var(--sat) + 24px);background:linear-gradient(var(--bg) var(--sat),transparent)}
+body::after{bottom:0;height:calc(var(--sab) + 104px);background:linear-gradient(transparent,rgba(10,10,11,.88) 55%,var(--bg))}
+
+/* Kop: judul kiri, pil bulan dan tombol bulat kanan */
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:48px;margin-bottom:16px}
+.top h1{font-size:24px;font-weight:600;letter-spacing:-.035em;line-height:1.15}
+.top small{display:block}
+.top .tools{flex:none;display:flex;align-items:center;gap:8px}
+.tools button{display:flex;align-items:center;justify-content:center;gap:6px;border-radius:999px;background:var(--card);border-top-color:var(--edge);color:var(--text)}
+.tools .round{width:44px;padding:0}
+.tools .pill{padding:0 12px 0 16px;font-weight:500}
+.tools .ico{width:18px;height:18px}
+.pill .ico{width:14px;height:14px;color:var(--muted)}
+.months{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.months button{min-height:52px;border-radius:14px;background:var(--raised)}
+.months .now{border-color:var(--edge)}
+.months [aria-pressed=true]{background:var(--text);border-color:transparent;color:var(--bg);font-weight:600}
+.year{display:flex;justify-content:space-between;align-items:center}
+.year button{display:grid;place-items:center;min-width:44px;border-radius:999px}
+
+/* Rp kecil dan redup, ikut ukuran angkanya */
+em.rp{font-style:normal;font-weight:500;font-size:max(.62em,11px);letter-spacing:0;margin-right:.12em;opacity:.5}
+.nominal em.rp{font-size:.4em;margin-right:.2em}
+.amountbox{display:flex;justify-content:center;align-items:baseline;gap:4px;min-height:96px;font-size:44px;font-weight:600;color:var(--text)}
+.amountbox em.rp{font-size:20px}
+.sheet .amountbox input.money{width:auto;max-width:85%;min-height:96px;padding:0;text-align:left;border-radius:0}
+

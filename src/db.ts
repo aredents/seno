@@ -1,6 +1,8 @@
 import { Capacitor } from '@capacitor/core'
 import { CapacitorSQLite, SQLiteConnection, type SQLiteDBConnection } from '@capacitor-community/sqlite'
 
+import type { Budget, Category, Debt, Move, Payment, Rule, Table, Target, Tx, Wallet } from '@seno/core'
+
 const sqlite = new SQLiteConnection(CapacitorSQLite)
 const NAME = 'seno'
 
@@ -52,6 +54,8 @@ CREATE TABLE payments(id INTEGER PRIMARY KEY, debt_id INTEGER NOT NULL REFERENCE
   amount INTEGER NOT NULL CHECK(amount>0), wallet_id INTEGER REFERENCES wallets(id), date TEXT NOT NULL);
 PRAGMA user_version=6;`
 
+export type * from '@seno/core'
+
 let ready: Promise<SQLiteDBConnection> | undefined
 
 async function open() {
@@ -74,20 +78,7 @@ async function open() {
   return db
 }
 
-export const getDb = () => (ready ??= open())
-
-export type Kind = 'expense' | 'income' | 'transfer'
-export type Wallet = { id: number; name: string; type: 'cash' | 'bank' | 'ewallet'; initial_balance: number; balance: number; saved: number }
-export type Target = { id: number; name: string; amount: number; deadline: string | null }
-// amount positif = setor, negatif = tarik
-export type Move = { id: number; target_id: number; wallet_id: number; amount: number; date: string }
-export type Budget = { id: number; category_id: number; month: string; amount: number }
-type Table = 'wallets' | 'categories' | 'transactions' | 'targets' | 'moves' | 'rules' | 'debts' | 'payments'
-export type Rule = Omit<Tx, 'id' | 'date'> & { id: number; name: string; every: 'day' | 'week' | 'month' | null; day: number; next: string | null; paused: number }
-export type Debt = { id: number; kind: 'owe' | 'lend'; name: string; amount: number; wallet_id: number | null; date: string; deadline: string | null }
-export type Payment = { id: number; debt_id: number; amount: number; wallet_id: number | null; date: string }
-export type Category = { id: number; name: string; kind: 'income' | 'expense'; icon?: string | null }
-export type Tx = { id?: number; kind: Kind; amount: number; wallet_id: number; to_wallet_id: number | null; category_id: number | null; priority: string | null; note: string; date: string }
+export const getDb = () => (ready ??= open().catch(e => { ready = undefined; throw e }))
 
 async function all<T>(sql: string, p: unknown[] = []): Promise<T[]> {
   if (!Capacitor.isNativePlatform()) return [] // pratinjau browser

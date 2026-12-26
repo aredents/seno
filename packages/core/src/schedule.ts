@@ -1,0 +1,41 @@
+import { iso } from './finance'
+import { insert } from './sql'
+import type { Rule, Wallet } from './types'
+
+type Every = NonNullable<Rule['every']>
+// Tanggal yang melewati akhir bulan jatuh di hari terakhir. month mulai dari 0.
+const monthDate = (y: number, month: number, d: number) => iso(Date.UTC(y, month, Math.min(d, new Date(Date.UTC(y, month + 1, 0)).getUTCDate())))
+// Jadwal pertama pada atau setelah `from`. day: tanggal (bulanan) atau hari 0-6 (mingguan).
+export function firstRun(every: Every, day: number, from: string) {
+  const [y, m] = from.split('-').map(Number) as [number, number]
+  if (every === 'day') return from
+  if (every === 'week') return iso(Date.parse(from) + (day - new Date(from).getUTCDay() + 7) % 7 * 86_400_000)
+  const here = monthDate(y, m - 1, day)
+  return here >= from ? here : monthDate(y, m, day)
+}
+// Semua jadwal yang jatuh tempo, urut tanggal (pemasukan dulu). Pengeluaran yang saldonya kurang ditunda.
+export function dueRuns(rules: Rule[], wallets: Wallet[], today: string) {
+  const free = new Map(wallets.map(w => [w.id, w.balance - w.saved]))
+  let queue = rules.filter(r => r.every && !r.paused).map(r => ({ ...r }))
+  const runs: { rule: Rule; date: string }[] = [], moved = new Map<number, string>()
+  while (runs.length < 1000) {
+    const r = queue.filter(r => r.next! <= today).sort((a, b) => a.next!.localeCompare(b.next!) || Number(a.kind === 'expense') - Number(b.kind === 'expense'))[0]
+    if (!r) break
+    const left = free.get(r.wallet_id)!
+    if (r.kind === 'expense' && r.amount > left) { queue = queue.filter(x => x !== r); continue }
+    free.set(r.wallet_id, left + (r.kind === 'income' ? r.amount : -r.amount))
+    runs.push({ rule: r, date: r.next! })
+    r.next = firstRun(r.every!, r.day, iso(Date.parse(r.next!) + 86_400_000))
+    moved.set(r.id, r.next)
+  }
+  return { runs, moved }
+}
+// Transaksi dan penanda jadwal disimpan dalam satu transaksi, jadi tidak dobel dan yang dihapus tidak dibuat ulang.
+export function dueStatements(rules: Rule[], wallets: Wallet[], today: string) {
+  const { runs, moved } = dueRuns(rules, wallets, today)
+  return [
+    ...runs.map(({ rule: r, date }) => insert('transactions', { kind: r.kind, amount: r.amount, wallet_id: r.wallet_id, to_wallet_id: null, category_id: r.category_id, priority: r.priority, note: r.note, date })),
+    ...[...moved].map(([id, next]) => ({ statement: 'UPDATE rules SET next=? WHERE id=?', values: [next, id] as unknown[] })),
+  ]
+}
+

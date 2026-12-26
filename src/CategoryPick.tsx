@@ -1,7 +1,7 @@
 // Pilih kategori: 5 tersering di satu baris, semuanya lewat "Semua" dengan grid yang sama seperti Pengaturan.
 import { useState } from 'react'
 import { createPortal } from 'react-dom'
-import { frequent, type Data } from './data'
+import { frequent, type Data } from '@seno/core'
 import type { Category } from './db'
 import { Icon, iconOf } from './icons'
 import { Sheet } from './motion'

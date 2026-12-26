@@ -1,7 +1,7 @@
 // Beranda ringkas: satu kartu, shortcut, dompet, peringatan budget, transaksi terakhir.
 import { useState, type ReactNode } from 'react'
 import { Blank } from './art'
-import { budgetRows, budgetTone, savedIn, type Data } from './data'
+import { budgetRows, budgetTone, savedIn, type Data } from '@seno/core'
 import { Collapse, useRolling } from './motion'
 import { Meter, Rp, today } from './ui'
 

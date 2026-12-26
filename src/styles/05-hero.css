@@ -1,0 +1,65 @@
+.hero>h2+.empty{margin:28px 0}
+.balance>.seg{margin-top:12px;background:var(--bg)}
+.ends{display:flex;justify-content:space-between;margin-top:4px}
+.total{padding-bottom:18px}
+.total .bar{margin:12px 0 10px}
+.total.warn .bar i{background:var(--warn)}
+.total.over .bar i{background:var(--danger)}
+.total.over .amount{color:var(--danger)}
+.budget .bar i,.goals .bar i{transform-origin:left;animation:bar-in 250ms var(--ease)}
+@keyframes bar-in{from{transform:scaleX(0)}}
+.flow{display:grid;grid-template-columns:repeat(6,1fr);margin-bottom:12px}
+.flow button{display:grid;gap:10px;justify-items:center;border:0;padding:8px 0 0}
+.flow svg{display:block;width:18px;height:112px}
+.flow rect{transform-box:fill-box;transform-origin:bottom;animation:grow 500ms var(--ease) backwards;transition:opacity 150ms}
+@keyframes grow{from{transform:scaleY(0)}}
+.flow [aria-pressed=false] rect{opacity:.4}
+.flow [aria-pressed=true] small{color:var(--text)}
+.flow .inc,.key.inc{fill:var(--in);background:var(--in)}
+.flow .out,.key.out{fill:#7A7A7F;background:#7A7A7F}
+.key{flex:none;width:8px;height:8px;border-radius:2px}
+.split{display:flex;gap:2px;height:6px;margin-bottom:14px}
+.split i{flex-basis:0;min-width:3px;border-radius:2px}
+.must{background:var(--text)}
+.need{background:#A0A0A5}
+.want{background:#5F5F65}
+.none{background:rgba(255,255,255,.16)}
+
+/* Sesi 16: Pengaturan, sheet, ilustrasi, animasi */
+.settings .list{background:none;border:0;border-radius:0}
+.settings .list>*{border-top:1px solid var(--line)}
+.settings .row,.settings dl{padding-inline:0}
+.settings .wallet .row{border:0}
+.settings .head{margin-top:28px}
+.sheet:not(.entry)::before{content:'';justify-self:center;width:36px;height:4px;border-radius:2px;background:var(--high)}
+.blank{display:grid;justify-items:center;gap:10px;margin:28px 0;color:var(--muted);text-align:center}
+.blank svg{width:128px;height:133px;overflow:visible}
+.blank path{fill:var(--bg);stroke:#6A6A70;stroke-width:1;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.hero .blank path{fill:var(--card)}
+.blank .ghost path{fill:none;stroke:var(--text);stroke-dasharray:3 3}
+.blank g{animation:drop 500ms var(--ease) backwards}
+@keyframes drop{from{opacity:0;transform:translateY(-10px)}}
+.page{animation:none}
+.page>:not(.top){animation:page-in 300ms var(--ease) backwards}
+.page>:nth-child(3){animation-delay:40ms}
+.page>:nth-child(4){animation-delay:80ms}
+.page>:nth-child(n+5){animation-delay:120ms}
+.sheet:not(.entry)>*{animation:page-in 300ms var(--ease) 60ms backwards}
+.icons [aria-pressed=true] .ico{animation:pop 250ms var(--ease)}
+@keyframes pop{from{transform:scale(.7)}}
+
+/* Sesi 17: tab Lainnya, sub-halaman, petunjuk keluar */
+.door{display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;min-height:76px;padding:12px 0;text-align:left;border:0;border-top:1px solid var(--line);border-radius:0}
+.door:last-child{border-bottom:1px solid var(--line)}
+.door:active{background:rgba(255,255,255,.04)}
+.door>span:first-child{min-width:0;overflow-wrap:anywhere}
+.door b,.door small{display:block}
+.door b{font-size:16px;font-weight:500}
+.door small{margin-top:2px;font-size:13px}
+.door.warn small{color:var(--warn)}
+.door.over small{color:var(--danger)}
+.top h1{flex:1;min-width:0}
+.top .back{flex:none;display:grid;place-items:center;width:44px;padding:0;border-radius:999px;background:var(--card);border-top-color:var(--edge)}
+.back .ico{width:18px;height:18px}
+.toast{position:fixed;left:50%;bottom:calc(var(--sab) + 82px);z-index:30;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);padding:10px 16px;border:1px solid var(--edge);border-radius:999px;background:var(--high);font-size:13px;text-align:center;pointer-events:none;animation:fade-in 150ms var(--ease)}
+

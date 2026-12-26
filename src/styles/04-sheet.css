@@ -1,0 +1,65 @@
+.sheet input:not([type=file]){border-radius:14px;min-height:52px;padding:0 16px}
+.sheet input:focus{outline:0;border-color:var(--muted)}
+.sheet input.money{min-height:96px;background:transparent;border-color:transparent;text-align:center;font-size:44px;letter-spacing:-.04em}
+.sheet input.money.long{font-size:30px}
+.sheet input.money:focus{border-color:transparent;border-bottom-color:var(--muted)}
+.center{display:block;text-align:center}
+.pick{min-height:52px;border-radius:14px;background:var(--raised);padding:0 16px}
+.month{align-items:center;padding:2px;border:1px solid var(--line);border-radius:999px;background:var(--card)}
+.month button{display:grid;place-items:center;min-height:44px;border-radius:999px}
+.calendar .month{margin-bottom:8px;background:transparent}
+.status{text-align:center}
+
+/* Catatan: panel ringkasan seperti Beranda, baris per hari tanpa kartu */
+.history .summary{margin-top:8px;padding:18px 20px 0}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pair>div{min-width:0}
+.pair p{font-size:22px;font-weight:600;letter-spacing:-.035em;margin-top:2px;overflow-wrap:anywhere}
+.net{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:48px;margin-top:14px;border-top:1px solid var(--line)}
+.net>span{color:var(--muted)}
+.net b{font-weight:500}
+.history .head{margin-top:24px}
+.history .rows .row .ico{display:none}
+.history .rows .row>span:last-child{flex:none;font-weight:500}
+
+/* Seg: pil dengan penanda bergeser */
+.seg{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;padding:3px;border:1px solid var(--line);border-radius:999px;background:var(--card)}
+.seg::before{content:'';position:absolute;top:3px;bottom:3px;left:3px;width:calc((100% - 6px)/var(--n));border-radius:999px;background:var(--high);transform:translateX(calc(var(--i)*100%));transition:transform 250ms var(--ease)}
+.seg button{position:relative;z-index:1;border:0;border-radius:999px;min-height:44px;color:var(--muted)}
+.seg [aria-pressed=true]{color:var(--text)}
+
+/* Garis saldo */
+.trend{position:relative;margin:8px 6px 0 0}
+.trend.scrub{touch-action:pan-y;margin-top:14px}
+.trend svg{display:block;width:100%;height:100%;overflow:visible}
+.trend path{fill:none;stroke:var(--text);stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.trend .cursor{stroke:var(--muted);stroke-width:1}
+.trend i{position:absolute;width:7px;height:7px;margin:-3.5px;border-radius:50%;background:var(--text);box-shadow:0 0 0 4.5px var(--card),0 0 0 5.5px rgba(242,242,243,.25);animation:fade-in 250ms var(--ease) 400ms backwards}
+.wipe{animation:wipe 500ms var(--ease)}
+@keyframes wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+
+/* Baris bergaris tipis: satu gaya untuk semua halaman */
+.rows>.row,.rows>.item,.rows>.meter,.home .wallet{border:0;border-top:1px solid var(--line);border-radius:0}
+.rows>.row,.home .wallet .row,.item{display:flex;width:100%;min-height:54px;padding:8px 0;text-align:left}
+.home .wallet .row{border:0}
+.rows .row .ico{display:none}
+.rows .row>span:last-child,.item b{font-weight:500}
+.item{justify-content:space-between;align-items:center;gap:12px}
+.item>span{display:flex;align-items:center;gap:8px;min-width:0;overflow-wrap:anywhere}
+.item b{flex:none}
+.meter{display:block;width:100%;padding:14px 0;text-align:left}
+.meter>span{display:flex;justify-content:space-between;gap:12px}
+.meter>span>span:first-child{min-width:0;overflow-wrap:anywhere}
+.aside{flex:none;color:var(--muted)}
+.meter .bar{margin:10px 0 8px}
+.meter small{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 12px}
+.meter.warn .bar i{background:var(--warn)}
+.meter.warn .aside{color:var(--warn)}
+.meter.over .bar i{background:var(--danger)}
+.meter.over .aside{color:var(--danger)}
+.meter.enter{overflow:hidden;animation:row-in 250ms var(--ease)}
+.meter.leave{overflow:hidden;pointer-events:none;animation:row-out 250ms var(--ease) 200ms forwards}
+
+/* Grafik, Budget, Target: satu panel di atas, selebihnya baris */
+:root{--warn:#CDB077}
+.budget>.hero,.goals>.hero{margin-top:8px}

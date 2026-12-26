@@ -1,7 +1,7 @@
 import { Blank } from './art'
 // Grafik: panel total saldo dengan garis miring, lalu arus kas dan prioritas sebagai baris bergaris tipis.
 import { useState } from 'react'
-import { balanceTrend, cashFlow, prioritySplit, type Data } from './data'
+import { balanceTrend, cashFlow, prioritySplit, type Data } from '@seno/core'
 import { day, monthName, relDay } from './date'
 import { Plot } from './plot'
 import { fmt, Rp, Seg, today } from './ui'

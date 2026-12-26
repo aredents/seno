@@ -1,11 +1,11 @@
 // Pengaturan: menu pendek, grid kategori, dan halaman Tentang.
 import { libs, version } from 'virtual:about'
-import type { Data } from './data'
+import type { Data } from '@seno/core'
 import type { Category } from './db'
 import { Icon, iconOf, Svg } from './icons'
 import { Door } from './More'
 import { loadPrefs } from './notify'
-import { clock } from './data'
+import { clock } from '@seno/core'
 
 export const SETTINGS = { wallets: 'Dompet', categories: 'Kategori', reminders: 'Pengingat', data: 'Data', about: 'Tentang' } as const
 export type Setting = keyof typeof SETTINGS

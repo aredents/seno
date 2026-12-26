@@ -3,11 +3,11 @@ import { useState } from 'react'
 import { Blank } from './art'
 import { useBack } from './back'
 import { ask } from './confirm'
-import { debtFlows, paidOf, short, type Data } from './data'
+import { debtFlows, paidOf, short, type Data } from '@seno/core'
 import { Calendar, day } from './date'
 import { remove, save, type Debt } from './db'
 import { Collapse } from './motion'
-import { Chip, Chips, Field, Meter, Money, Rp, rupiah, Seg, share, SheetForm, today } from './ui'
+import { Chip, Chips, Field, Meter, Money, Rp, rupiah, Seg, SheetForm, today } from './ui'
 
 const KINDS = { owe: 'Utang', lend: 'Piutang' } as const
 

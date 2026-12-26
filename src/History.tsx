@@ -1,7 +1,7 @@
 import { Blank } from './art'
 // Catatan: satu panel ringkasan bulan, lalu baris per hari berpemisah garis tipis.
 import type { ReactNode } from 'react'
-import type { Data } from './data'
+import type { Data } from '@seno/core'
 import { relDay } from './date'
 import { useRolling } from './motion'
 import { Rp } from './ui'

@@ -1,6 +1,6 @@
 // Jembatan ke NotifyPlugin.java. Pilihan pengingat milik HP ini, jadi tidak ikut backup.
 import { Capacitor, registerPlugin } from '@capacitor/core'
-import { reminderPlan, type Data, type ReminderPrefs } from './data'
+import { reminderPlan, type Data, type ReminderPrefs } from '@seno/core'
 import { today } from './ui'
 
 type Status = { allowed: boolean; xiaomi: boolean }

@@ -3,11 +3,11 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useBack } from './back'
 import { CategoryPick } from './CategoryPick'
 import { ask } from './confirm'
-import { KIND, PRIO, savedIn, short, type Data } from './data'
+import { KIND, PRIO, savedIn, short, type Data } from '@seno/core'
 import { Calendar, day, relDay } from './date'
 import { remove, runAll, save, type Kind, type Tx } from './db'
 import { Svg } from './icons'
-import { Chip, Chips, fmt, rupiah, Seg, today } from './ui'
+import { Chip, Chips, fmt, rupiah, Seg } from './ui'
 
 type Props = { tx: Tx; use?: number; data: Data; close: () => void; refresh: () => Promise<unknown>; removed: (key: string) => void }
 

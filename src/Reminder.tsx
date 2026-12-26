@@ -2,7 +2,7 @@
 import { Capacitor } from '@capacitor/core'
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { budgetAlert, clock, type Data, type ReminderPrefs } from './data'
+import { budgetAlert, clock, type Data, type ReminderPrefs } from '@seno/core'
 import { Sheet } from './motion'
 import { loadPrefs, Notify, storePrefs, syncReminders } from './notify'
 import { Row, today } from './ui'
