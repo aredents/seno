@@ -1,0 +1,38 @@
+import { Blank } from './art'
+// Catatan: satu panel ringkasan bulan, lalu baris per hari berpemisah garis tipis.
+import type { ReactNode } from 'react'
+import type { Data } from './data'
+import { relDay } from './date'
+import { useRolling } from './motion'
+import { Rp } from './ui'
+
+type Txs = Data['txs']
+
+// Transfer tidak dihitung: uangnya hanya pindah dompet.
+const total = (txs: Txs, kind: 'income' | 'expense') => txs.reduce((n, t) => n + (t.kind === kind ? t.amount : 0), 0)
+const Signed = ({ n }: { n: number }) => <Rp n={Math.abs(n)} sign={n > 0 ? '+' : n < 0 ? '−' : ''} />
+
+export function History({ txs, row }: { txs: Txs; row: (t: Txs[number]) => ReactNode }) {
+  const income = useRolling(total(txs, 'income'))
+  const expense = useRolling(total(txs, 'expense'))
+
+  return <>
+    <section className="hero summary">
+      <div className="pair">
+        <div><h2>Masuk</h2><p className="in"><Rp n={income} /></p></div>
+        <div><h2>Keluar</h2><p><Rp n={expense} /></p></div>
+      </div>
+      <div className="net"><span>Selisih</span><b><Signed n={income - expense} /></b></div>
+    </section>
+
+    {!txs.length && <Blank art="tx" text="Belum ada transaksi." />}
+    {[...new Set(txs.map(t => t.date))].map(date => {
+      const list = txs.filter(t => t.date === date)
+      const net = total(list, 'income') - total(list, 'expense')
+      return <section key={date}>
+        <div className="head"><h2>{relDay(date)}</h2>{net !== 0 && <small><Signed n={net} /></small>}</div>
+        <div className="rows">{list.map(row)}</div>
+      </section>
+    })}
+  </>
+}

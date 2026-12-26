@@ -1,0 +1,24 @@
+// Jembatan ke NotifyPlugin.java. Pilihan pengingat milik HP ini, jadi tidak ikut backup.
+import { Capacitor, registerPlugin } from '@capacitor/core'
+import { reminderPlan, type Data, type ReminderPrefs } from './data'
+import { today } from './ui'
+
+type Status = { allowed: boolean; xiaomi: boolean }
+export const Notify = registerPlugin<{
+  sync(o: { plan: ReturnType<typeof reminderPlan> }): Promise<void>
+  status(): Promise<Status>
+  request(): Promise<Status>
+  test(): Promise<void>
+  open(o: { target: 'notifications' | 'autostart' | 'app' }): Promise<void>
+}>('Notify')
+
+const KEY = 'pengingat'
+const START: ReminderPrefs = { evening: { on: false, at: 20 * 60 }, morning: { on: false, at: 7 * 60 } }
+export function loadPrefs(): ReminderPrefs {
+  try { return { ...START, ...JSON.parse(localStorage.getItem(KEY) ?? '{}') } } catch { return START }
+}
+export const storePrefs = (prefs: ReminderPrefs) => localStorage.setItem(KEY, JSON.stringify(prefs))
+
+export async function syncReminders(data: Data, prefs = loadPrefs()) {
+  if (Capacitor.isNativePlatform()) await Notify.sync({ plan: reminderPlan(data, prefs, today()) })
+}

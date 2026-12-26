@@ -1,0 +1,2 @@
+{"appId":"com.seno.app","appName":"Seno","webDir":"dist","backgroundColor":"#0A0A0B",
+"plugins":{"SystemBars":{"style":"DARK"},"CapacitorSQLite":{"androidIsEncryption":false}}}

@@ -1,0 +1,99 @@
+// Beranda ringkas: satu kartu, shortcut, dompet, peringatan budget, transaksi terakhir.
+import { useState, type ReactNode } from 'react'
+import { Blank } from './art'
+import { budgetRows, budgetTone, savedIn, type Data } from './data'
+import { Collapse, useRolling } from './motion'
+import { Meter, Rp, today } from './ui'
+
+type Wallet = Data['wallets'][number]
+
+const Flow = ({ label, value, tone }: { label: string; value: number; tone?: string }) =>
+  <div><span>{label}</span><b className={tone}><Rp n={useRolling(value)} /></b></div>
+
+// Pengeluaran 7 hari terakhir. Ketuk batang untuk melihat nominal hari itu.
+function Week({ txs }: { txs: Data['txs'] }) {
+  const [pick, setPick] = useState(6)
+  const days = Array.from({ length: 7 }, (_, i) => {
+    const d = new Date()
+    d.setDate(d.getDate() - 6 + i)
+    const date = d.toLocaleDateString('sv')
+    return {
+      date, label: d.toLocaleDateString('id-ID', { weekday: 'short' }),
+      spent: txs.reduce((n, t) => n + (t.kind === 'expense' && t.date.startsWith(date) ? t.amount : 0), 0),
+    }
+  })
+  const top = Math.max(1, ...days.map(d => d.spent))
+  const on = days[pick]!
+
+  return <div className="week">
+    <p><span>Keluar {pick === 6 ? 'hari ini' : on.label}</span><span><Rp n={on.spent} /></span></p>
+    <div>{days.map((d, i) =>
+      <button type="button" key={d.date} aria-pressed={pick === i} aria-label={`${d.label}, Rp${d.spent}`} onClick={() => setPick(i)}>
+        <span><i style={{ height: d.spent ? `${Math.max(8, d.spent / top * 100)}%` : 2 }} /></span>
+        <small>{d.label}</small>
+      </button>)}
+    </div>
+  </div>
+}
+
+// Dompet satu baris geser. Ketuk untuk rincian, termasuk dana yang disimpan di Target.
+function Wallets({ data, onEdit }: { data: Data; onEdit: (w: Wallet) => void }) {
+  const [shown, setShown] = useState(0)
+  const [open, setOpen] = useState(false)
+  const w = data.wallets.find(x => x.id === shown)
+  const tap = (id: number) => { setOpen(!(open && id === shown)); setShown(id) }
+
+  return <>
+    <div className="head"><h2>Dompet</h2></div>
+    <div className="purses">{data.wallets.map(x =>
+      <button type="button" key={x.id} aria-expanded={open && shown === x.id} onClick={() => tap(x.id)}>
+        <small>{x.name}</small><b><Rp n={x.balance - x.saved} /></b>
+      </button>)}
+    </div>
+    <Collapse open={open && !!w}>{w && <div className="purse">
+      <dl>
+        <dt>Bisa dipakai</dt><dd><Rp n={w.balance - w.saved} /></dd>
+        {data.targets.map(t => [t, savedIn(data.moves, t.id, w.id)] as const).filter(([, n]) => n).map(([t, n]) =>
+          [<dt key={'t' + t.id}>{t.name}</dt>, <dd key={'d' + t.id}><Rp n={n} /></dd>])}
+        <dt>Total dompet</dt><dd><Rp n={w.balance} /></dd>
+      </dl>
+      <button type="button" onClick={() => onEdit(w)}>Ubah</button>
+    </div>}</Collapse>
+  </>
+}
+
+type Props = { data: Data; recent: ReactNode; shortcuts: ReactNode; openHistory: () => void; openBudget: () => void; editWallet: (w: Wallet) => void }
+
+export function Home({ data, recent, shortcuts, openHistory, openBudget, editWallet }: Props) {
+  const { wallets, txs } = data
+  const month = today().slice(0, 7)
+  const sum = (kind: 'income' | 'expense') => txs.reduce((n, t) => n + (t.kind === kind && t.date.startsWith(month) ? t.amount : 0), 0)
+  const total = useRolling(wallets.reduce((n, w) => n + w.balance - w.saved, 0))
+  // Hanya kategori yang sudah 80% ke atas, yang terparah ditampilkan.
+  const hot = budgetRows(data, month).filter(r => r.limit && budgetTone(r.spent, r.limit))
+    .sort((a, b) => b.spent / b.limit - a.spent / a.limit)
+  const worst = hot[0]
+
+  return <>
+    <section className="hero">
+      <h2>Bisa dipakai</h2>
+      <p className="amount"><Rp n={total} /></p>
+      <div className="flows">
+        <Flow label="Masuk bulan ini" value={sum('income')} tone="in" />
+        <Flow label="Keluar bulan ini" value={sum('expense')} />
+      </div>
+      <Week txs={txs} />
+    </section>
+    {shortcuts}
+    <Wallets data={data} onEdit={editWallet} />
+
+    {worst && <div className="rows alert">
+      <Meter title={`Budget ${worst.category.name}`} held={worst.spent} of={worst.limit} tone={budgetTone(worst.spent, worst.limit)}
+        note={hot.length > 1 ? `+${hot.length - 1} kategori lain` : undefined} onClick={openBudget}
+        aside={<>{worst.spent > worst.limit ? 'Lewat' : 'Sisa'} <Rp n={Math.abs(worst.limit - worst.spent)} /></>} />
+    </div>}
+
+    <div className="head"><h2>Terakhir</h2>{txs.length > 0 && <button type="button" onClick={openHistory}>Semua</button>}</div>
+    {txs.length ? <div className="rows">{recent}</div> : <Blank art="tx" text="Belum ada transaksi." />}
+  </>
+}
