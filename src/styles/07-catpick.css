@@ -2,3 +2,10 @@
 .sheet .cats{margin-top:0}
 .sheet .cats button{background:var(--raised)}
 .sheet .cats button[aria-pressed=true]{background:var(--text);border-color:transparent;color:var(--bg);font-weight:500}
+
+/* Sesi 28: hasil audit */
+.hero{border-radius:var(--radius-lg)}
+nav button{font-size:11px}
+.rows>.row>span:last-child{flex:none;white-space:nowrap}
+.lead>span{min-width:0}
+.home .rows small,.history .rows small{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}

@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
-import { iconOf, Svg } from './icons'
+import { Icon, iconOf, Svg } from './icons'
 import { DataTab } from './DataTab'
 import { Reminders } from './Reminder'
 import { PRIO, savedIn, short, type Data } from '@seno/core'
 import { TxSheet } from './TxSheet'
-import { Row, Rp, Seg, today } from './ui'
+import { Row, Rp, Seg, today, rupiah } from './ui'
 import { day, monthName, MonthPicker, shortMonth, todayTitle } from './date'
 import { Sheet } from './motion'
 import { TargetSheet, TargetView } from './Target'
@@ -60,7 +60,7 @@ export function App() {
     const lack = short(wallets, [tx])
     try {
       if (lack) notify(`Saldo bisa dipakai di ${lack.name} tidak cukup`)
-      else { const id = await save('transactions', tx); await refresh(); notify('Tercatat', id) }
+      else { const id = await save('transactions', tx); await refresh(); notify(`Tercatat ${rupiah(r.amount)}`, id) }
     } catch (e: any) { notify(String(e?.message ?? e)) }
     setTimeout(() => { tapped.current = false }, 1000)
   }
@@ -120,7 +120,7 @@ export function App() {
           : setting === 'data' ? <div><DataTab data={data} refresh={refresh} /></div>
           : <About />}
       </> : tab === 'home' ? <>
-        <Home data={data} shortcuts={shortcuts.length > 0 && <div className="shortcuts">{shortcuts.map(r => <button type="button" key={r.id} onClick={() => tap(r)}><b>{ruleName(r, data)}</b><small><Rp n={r.amount} /></small></button>)}<button type="button" className="add" aria-label="Tambah shortcut" onClick={() => setEdit({ t: 'rule', v: newRule(false, wallets[0]!.id) })}><Svg d="M12 5v14M5 12h14" /></button></div>} recent={txs.slice(0, 3).map(t => txRow(t, true))}
+        <Home data={data} shortcuts={shortcuts.length > 0 && <div className="shortcuts">{shortcuts.map(r => <button type="button" key={r.id} aria-label={`${ruleName(r, data)}, ${rupiah(r.amount)}`} onClick={() => tap(r)}><i><Icon id={r.kind === 'transfer' ? 'swap' : iconOf(categories.find(c => c.id === r.category_id))} /></i><span>{ruleName(r, data)}</span></button>)}<button type="button" className="add" aria-label="Tambah shortcut" onClick={() => setEdit({ t: 'rule', v: newRule(false, wallets[0]!.id) })}><i><Svg d="M12 5v14M5 12h14" /></i><span>Tambah</span></button></div>} recent={txs.slice(0, 3).map(t => txRow(t, true))}
           openHistory={() => go('history', (txs[0]?.date ?? today()).slice(0, 7))}
           openBudget={() => openSub('budget')}
           editWallet={w => setEdit({ t: 'wallet', v: w })} />
