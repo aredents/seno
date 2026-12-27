@@ -21,6 +21,7 @@ class Sheet {
   private data: object[][] = []
   readonly extra: Required<Extras> = { charts: [], formulas: {}, breaks: [] }
   private anchor = 3
+  private blocks: [number, number][] = [] // [judul kolom, akhir tabel]
   private page = 0 // baris pertama halaman cetak yang sedang diisi
   readonly name: string
   private widths: number[]
@@ -53,6 +54,7 @@ class Sheet {
     const first = this.next
     for (let i = 0; i < count; i++) this.row(rows(this.next, i))
     if (!count) this.row([L.excel.noData])
+    this.blocks.push([first - 1, this.next])
     return first
   }
   // Grafik ditumpuk di kanan tabel.
@@ -60,7 +62,13 @@ class Sheet {
     if (!chart.cats.values.length) return
     const rows = Math.ceil(height / 18) + 2
     // Satu halaman mendatar memuat dua grafik; grafik tidak dipotong di tengah.
-    if (this.anchor + rows - this.page > 46 && this.anchor > 3) this.extra.breaks.push(this.page = this.anchor - 1)
+    if (this.anchor + rows - this.page > 46 && this.anchor > 3) {
+      // Ganti halaman tidak memisahkan judul tabel dari isinya, selama grafiknya masih muat.
+      let at = this.anchor - 1
+      const split = this.blocks.find(([a, b]) => at > a && at < b)
+      if (split && split[0] > this.page && this.anchor + rows - split[0] <= 46) at = split[0]
+      this.extra.breaks.push(this.page = at)
+    }
     this.extra.charts.push({ ...chart, at: { col: this.widths.length + 1, row: this.anchor }, width: 640, height })
     this.anchor += rows
   }
@@ -267,6 +275,7 @@ function budgets(data: Data, period: Period, today: string): Report {
   summary.title(`Seno · ${x.files.budgets}`, periodLabel(period, today))
   const [month, category, limit, spent, left] = x.budgetHeaders
   const current = rows.map((r, i) => ({ ...r, source: i + 2 })).filter(r => r.month === now).sort((a, b) => b.spent - a.spent)
+  summary.row([periodLabel('month', today)], true)
   const currentAt = summary.table([category!, limit!, spent!, left!], (row, i) => {
     const r = current[i]!
     return [r.name, money(r.limit, `${sheet}!C${r.source}`), money(r.spent, `${sheet}!D${r.source}`), money(r.limit - r.spent, `B${row + 1}-C${row + 1}`)]

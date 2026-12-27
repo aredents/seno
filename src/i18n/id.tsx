@@ -25,12 +25,12 @@ export const id: Text = {
     spentToday: 'Keluar hari ini', spentOn: day => `Keluar ${day}`,
     walletTotal: 'Total dompet', budgetOf: name => `Budget ${name}`,
     moreCategories: n => `+${n} kategori lain`, recent: 'Terakhir', addShortcut: 'Tambah shortcut',
-    noTx: 'Belum ada transaksi.',
+    noTxMonth: 'Belum ada transaksi di bulan ini.', noTx: 'Belum ada transaksi.',
   },
   chart: {
     totalBalance: 'Total saldo', since: (amount, date) => <>{amount} sejak {date}</>,
     trend: (a, b) => `Total saldo termasuk target, ${a} sampai ${b}`,
-    range: { '1': '1B', '3': '3B', '12': '1T' }, cashFlow: 'Arus Kas', noExpense: 'Belum ada pengeluaran.',
+    range: { '1': '1B', '3': '3B', '12': '1T' }, cashFlow: 'Arus Kas', noFlow: 'Tidak ada transaksi dalam 6 bulan ini.', withGoals: (n: import("react").ReactNode) => <>Termasuk dana target {n}</>, noExpense: 'Belum ada pengeluaran.',
     monthSummary: (month, income, expense) => `${month}, masuk ${income}, keluar ${expense}`,
     net: 'Selisih',
   },
@@ -115,7 +115,7 @@ export const id: Text = {
   editor: {
     addWallet: 'Tambah dompet', editWallet: 'Ubah dompet', addCategory: 'Tambah kategori', editCategory: 'Ubah kategori',
     inGoals: 'Sebagian saldo ini sudah ada di target', negative: 'Saldo dompet akan jadi minus',
-    enterName: 'Isi nama', walletUsed: 'Dompet masih punya transaksi, dana target, atau utang piutang.', lastWallet: 'Minimal harus ada satu dompet',
+    nameTaken: 'Nama sudah dipakai', enterName: 'Isi nama', walletUsed: 'Dompet masih punya transaksi, dana target, atau utang piutang.', lastWallet: 'Minimal harus ada satu dompet',
     deleteWallet: name => `Hapus dompet ${name}?`, deleteCategory: name => `Hapus kategori ${name}?`,
     categoryBody: budgeted => `Transaksinya tetap ada, tanpa kategori.${budgeted ? ' Budgetnya ikut terhapus.' : ''}`,
     linked: n => `${n} shortcut atau jadwal yang memakai dompet ini ikut terhapus.`,

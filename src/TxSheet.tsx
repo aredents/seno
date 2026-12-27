@@ -42,6 +42,8 @@ const Line = ({ label, children }: { label: string; children: ReactNode }) =>
 export function TxSheet({ tx, use, data, close, refresh, removed }: Props) {
   const { wallets, moves } = data
   const [v, setV] = useState(tx)
+  // Saat mengubah "Pakai target", catatan tariknya sendiri tidak ikut mengurangi dana tersedia.
+  const others = tx.id ? moves.filter(m => m.tx_id !== tx.id) : moves
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const [picking, setPicking] = useState(false)
@@ -79,11 +81,15 @@ export function TxSheet({ tx, use, data, close, refresh, removed }: Props) {
     const next = { ...v, to_wallet_id: transfer ? v.to_wallet_id : null,
       category_id: transfer ? null : v.category_id, priority: expense ? v.priority : null, note: v.note.trim() }
     if (use) {
-      const held = savedIn(moves, use, v.wallet_id)
+      const held = savedIn(others, use, v.wallet_id)
       if (v.amount > held) return setError(T.tx.goalInWallet(rupiah(held)))
-      return act(() => runAll([
-        { statement: 'INSERT INTO moves(target_id,wallet_id,amount,date) VALUES(?,?,?,?)', values: [use, v.wallet_id, -v.amount, v.date] },
-        { statement: 'INSERT INTO transactions(kind,amount,wallet_id,category_id,priority,note,date) VALUES(?,?,?,?,?,?,?)', values: ['expense', v.amount, v.wallet_id, next.category_id, next.priority, next.note, v.date] },
+      const row = [v.amount, v.wallet_id, next.category_id, next.priority, next.note, v.date]
+      return act(() => runAll(tx.id ? [
+        { statement: 'UPDATE transactions SET amount=?,wallet_id=?,category_id=?,priority=?,note=?,date=? WHERE id=?', values: [...row, tx.id] },
+        { statement: 'UPDATE moves SET wallet_id=?,amount=?,date=? WHERE tx_id=?', values: [v.wallet_id, -v.amount, v.date, tx.id] },
+      ] : [
+        { statement: "INSERT INTO transactions(kind,amount,wallet_id,category_id,priority,note,date) VALUES('expense',?,?,?,?,?,?)", values: row },
+        { statement: 'INSERT INTO moves(target_id,wallet_id,amount,date,tx_id) VALUES(?,?,?,?,last_insert_rowid())', values: [use, v.wallet_id, -v.amount, v.date] },
       ]))
     }
     const lack = short(wallets, [next], v.id ? [tx] : [])
@@ -99,14 +105,14 @@ export function TxSheet({ tx, use, data, close, refresh, removed }: Props) {
 
   // Dompet asal yang pindah ke dompet tujuan menukar keduanya.
   const from = (id: number) => set({ wallet_id: id, to_wallet_id: id === v.to_wallet_id ? v.wallet_id : v.to_wallet_id })
-  const sources = use ? wallets.filter(w => w.id === v.wallet_id || savedIn(moves, use, w.id) > 0) : wallets
+  const sources = use ? wallets.filter(w => w.id === v.wallet_id || savedIn(others, use, w.id) > 0) : wallets
   const text = v.amount ? fmt.format(v.amount) : '0'
   const size = text.length <= 9 ? '' : text.length <= 13 ? ' long' : ' longest'
 
   return <form className="sheet entry" onSubmit={e => { e.preventDefault(); submit() }}>
     <header>
       <button type="button" className="quiet" onClick={close}>{T.common.cancel}</button>
-      <h2>{use ? T.tx.useGoal : tx.id ? T.tx.edit : T.tx.new}</h2>
+      <h2>{tx.id ? T.tx.edit : use ? T.tx.useGoal : T.tx.new}</h2>
       {tx.id ? <button type="button" className="quiet danger" disabled={busy} onClick={del}>{T.common.delete}</button> : <span />}
     </header>
     {!use && <Seg options={L.kind} value={v.kind as Kind} onChange={kind => set({ kind, category_id: null })} />}

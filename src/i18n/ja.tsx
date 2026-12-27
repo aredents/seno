@@ -25,12 +25,12 @@ export const ja: Text = {
     spentToday: '今日の支出', spentOn: day => `${day}曜日の支出`,
     walletTotal: '財布の合計', budgetOf: name => `${name}の予算`,
     moreCategories: n => `ほか${n}件`, recent: '最近の取引', addShortcut: 'ショートカットを追加',
-    noTx: '取引はまだありません。',
+    noTxMonth: 'この月の取引はありません。', noTx: '取引はまだありません。',
   },
   chart: {
     totalBalance: '総残高', since: (amount, date) => <>{date}から {amount}</>,
     trend: (a, b) => `目標分を含む総残高、${a}から${b}まで`,
-    range: { '1': '1か月', '3': '3か月', '12': '1年' }, cashFlow: '収支の推移', noExpense: '支出はまだありません。',
+    range: { '1': '1か月', '3': '3か月', '12': '1年' }, cashFlow: '収支の推移', noFlow: 'この6か月の取引はありません。', withGoals: (n: import("react").ReactNode) => <>目標の資金を含む {n}</>, noExpense: '支出はまだありません。',
     monthSummary: (month, income, expense) => `${month}、収入${income}、支出${expense}`,
     net: '収支',
   },
@@ -115,7 +115,7 @@ export const ja: Text = {
   editor: {
     addWallet: '財布を追加', editWallet: '財布を編集', addCategory: 'カテゴリを追加', editCategory: 'カテゴリを編集',
     inGoals: '残高の一部はすでに目標に入っています', negative: '財布の残高がマイナスになります',
-    enterName: '名前を入力してください', walletUsed: 'この財布には取引、目標のお金、または貸し借りが残っています。', lastWallet: '財布は1つ以上必要です',
+    nameTaken: 'その名前は使われています', enterName: '名前を入力してください', walletUsed: 'この財布には取引、目標のお金、または貸し借りが残っています。', lastWallet: '財布は1つ以上必要です',
     deleteWallet: name => `財布「${name}」を削除しますか？`, deleteCategory: name => `カテゴリ「${name}」を削除しますか？`,
     categoryBody: budgeted => `取引はカテゴリなしで残ります。${budgeted ? '予算も削除されます。' : ''}`,
     linked: n => `この財布を使うショートカット・定期取引${n}件も削除されます。`,

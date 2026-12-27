@@ -37,6 +37,7 @@ export function App() {
   const [kind, setKind] = useState<Category['kind']>('expense')
   const [edit, setEdit] = useState<Edit>()
   const [picking, setPicking] = useState(false)
+  const [budgetMonth, setBudgetMonth] = useState('')
   // Hanya untuk menggambar ulang; teksnya sendiri dibaca dari kamus aktif.
   const [, setLanguage] = useState<Lang>()
   useEffect(() => {
@@ -86,13 +87,15 @@ export function App() {
       title={t.kind === 'transfer' ? L.kind.transfer : category?.name ?? L.noCategory}
       sub={[dated && day(t.date), t.kind === 'transfer' ? T.app.transferRoute(wName(t.wallet_id), wName(t.to_wallet_id)) : wName(t.wallet_id), t.priority && L.priority[t.priority as keyof typeof L.priority], t.note].filter(Boolean).join(T.common.separator)}
       value={<Rp n={t.amount} sign={t.kind === 'income' ? '+' : t.kind === 'expense' ? '−' : ''} />}
-      tone={t.kind === 'income' ? 'in' : t.kind === 'transfer' ? 'aside' : undefined} onClick={() => setEdit({ t: 'tx', v: t })} />
+      tone={t.kind === 'income' ? 'in' : t.kind === 'transfer' ? 'aside' : undefined} onClick={() => setEdit({ t: 'tx', v: t, use: moves.find(m => m.tx_id === t.id)?.target_id })} />
   }
   const go = (next: Tab, m?: string) => { if (m) setMonth(m); setSub(undefined); setTab(next); window.scrollTo(0, 0) }
   // Budget selalu dibuka di bulan ini, sama seperti ringkasannya.
-  const openSub = (page: Page) => { if (page === 'budget') setMonth(today().slice(0, 7)); setSub({ page, from: tab }); setTab('more'); window.scrollTo(0, 0) }
+  const openSub = (page: Page) => { if (page === 'budget') setBudgetMonth(today().slice(0, 7)); setSub({ page, from: tab }); setTab('more'); window.scrollTo(0, 0) }
   const monthly = !settings && tab !== 'home' && (tab !== 'more' || sub?.page === 'budget')
 
+  const inBudget = sub?.page === 'budget'
+  const picked = inBudget ? budgetMonth : month
   const walletList = <WalletList data={data} state={state} onEdit={v => setEdit({ t: 'wallet', v })} />
   const home = !settings && tab === 'home'
   const now = todayTitle()
@@ -115,7 +118,7 @@ export function App() {
         {(settings ? setting : sub) && <button type="button" className="back" aria-label={T.common.back} onClick={settings ? () => openSetting() : closeSub}><Svg d="M15 6l-6 6 6 6" /></button>}
         {home ? <h1><small>{now.weekday}</small>{now.date}</h1> : <h1>{settings ? setting ? T.settings.pages[setting] : T.app.settings : sub ? T.more.pages[sub.page] : T.app.tabs[tab]}</h1>}
         <div className="tools">
-          {monthly && <button type="button" className="pill" aria-label={T.app.month(monthName(month))} onClick={() => setPicking(true)}>{shortMonth(month)}<Svg d="M7 10l5 5 5-5" /></button>}
+          {monthly && <button type="button" className="pill" aria-label={T.app.month(monthName(picked))} onClick={() => setPicking(true)}>{shortMonth(picked)}<Svg d="M7 10l5 5 5-5" /></button>}
           {settings ? !setting && <button type="button" className="round" aria-label={T.common.done} onClick={closeSettings}><Svg d="M6 6l12 12M18 6L6 18" /></button> : !sub &&
             <button type="button" className="round" aria-label={T.app.settings} onClick={() => setSettings(true)}>
               <svg className="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -140,8 +143,8 @@ export function App() {
           openHistory={() => go('history', (txs[0]?.date ?? today()).slice(0, 7))}
           openBudget={() => openSub('budget')}
           editWallet={w => setEdit({ t: 'wallet', v: w })} />
-      </> : tab === 'history' ? <History txs={shown} row={t => txRow(t)} /> : tab === 'chart' ? <ChartView data={data} month={month} />
-        : sub?.page === 'budget' ? <BudgetView data={data} month={month} state={state} onEdit={v => setEdit({ t: 'budget', v })} />
+      </> : tab === 'history' ? <History any={txs.length > 0} txs={shown} row={t => txRow(t)} /> : tab === 'chart' ? <ChartView data={data} month={month} />
+        : sub?.page === 'budget' ? <BudgetView data={data} month={budgetMonth} state={state} onEdit={v => setEdit({ t: 'budget', v })} />
         : sub?.page === 'target' ? <TargetView data={data} state={state} onEdit={v => setEdit({ t: 'target', v })} />
         : sub?.page === 'shortcut' || sub?.page === 'auto' ? <RulesView key={sub.page} data={data} auto={sub.page === 'auto'} state={state} onEdit={v => setEdit({ t: 'rule', v })} />
         : sub?.page === 'debt' ? <DebtView data={data} state={state} onEdit={v => setEdit({ t: 'debt', v })} />
@@ -152,7 +155,7 @@ export function App() {
     </>}
     {toast && !exiting && <p className="toast act" role="status">{toast.text}{toast.undo ? <button type="button" onClick={() => undo(toast.undo!)}>{T.app.undo}</button> : null}</p>}
     {exiting && <p className="toast" role="status">{T.app.pressAgain}</p>}
-    {picking && <Sheet onClosed={() => setPicking(false)}>{close => <MonthPicker value={month} onPick={m => { setMonth(m); close() }} />}</Sheet>}
+    {picking && <Sheet onClosed={() => setPicking(false)}>{close => <MonthPicker value={picked} onPick={m => { (inBudget ? setBudgetMonth : setMonth)(m); close() }} />}</Sheet>}
     {edit && <Sheet onClosed={() => setEdit(undefined)}>{close => edit.t === 'budget'
       ? <BudgetSheet key="budget" edit={edit.v} data={data} close={close} refresh={refresh} removed={removed} />
       : edit.t === 'debt'
@@ -164,7 +167,8 @@ export function App() {
           use={() => setEdit({ t: 'tx', use: edit.v.id, v: { kind: 'expense', amount: 0, wallet_id: wallets.find(w => savedIn(moves, edit.v.id!, w.id) > 0)!.id, to_wallet_id: null, category_id: null, priority: null, note: edit.v.name!, date: today() } })} />
       : edit.t === 'tx'
       ? <TxSheet key="tx" tx={edit.v} use={edit.use} data={data} close={close} refresh={refresh} removed={removed} />
-      : <Editor key="editor" edit={edit} wallets={wallets} rules={rules} close={close} refresh={refresh} removed={removed}
+      : <Editor key="editor" edit={edit}
+          taken={(edit.t === 'wallet' ? wallets : categories.filter(c => c.kind === (edit.v as Partial<Category>).kind)).filter(x => x.id !== edit.v.id).map(x => x.name.trim().toLowerCase())} wallets={wallets} rules={rules} close={close} refresh={refresh} removed={removed}
           budgeted={edit.t === 'category' && data.budgets.some(b => b.category_id === edit.v.id && b.amount > 0)}
           used={edit.t === 'wallet' && (wallets.some(w => w.id === edit.v.id && w.saved > 0) || [...data.debts, ...data.payments].some(x => x.wallet_id === edit.v.id) || txs.some(t => t.wallet_id === edit.v.id || t.to_wallet_id === edit.v.id))} />}
     </Sheet>}

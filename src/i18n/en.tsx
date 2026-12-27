@@ -28,12 +28,12 @@ export const en = {
     spentToday: 'Spent today', spentOn: (day: string) => `Spent ${day}`,
     walletTotal: 'Wallet total', budgetOf: (name: string) => `${name} budget`,
     moreCategories: (n: number) => `+${n} more`, recent: 'Recent', addShortcut: 'Add shortcut',
-    noTx: 'No transactions yet.',
+    noTxMonth: 'No transactions this month.', noTx: 'No transactions yet.',
   },
   chart: {
     totalBalance: 'Total balance', since: (amount: ReactNode, date: string) => <>{amount} since {date}</>,
     trend: (a: string, b: string) => `Total balance including goals, ${a} to ${b}`,
-    range: { '1': '1M', '3': '3M', '12': '1Y' }, cashFlow: 'Cash flow', noExpense: 'No expenses yet.',
+    range: { '1': '1M', '3': '3M', '12': '1Y' }, cashFlow: 'Cash flow', noFlow: 'No transactions in these 6 months.', withGoals: (n: import("react").ReactNode) => <>Includes goal funds {n}</>, noExpense: 'No expenses yet.',
     monthSummary: (month: string, income: string, expense: string) => `${month}, income ${income}, expense ${expense}`,
     net: 'Net',
   },
@@ -119,7 +119,7 @@ export const en = {
   editor: {
     addWallet: 'Add wallet', editWallet: 'Edit wallet', addCategory: 'Add category', editCategory: 'Edit category',
     inGoals: 'Part of this balance is already in goals', negative: 'The wallet balance would go negative',
-    enterName: 'Enter a name', walletUsed: 'This wallet still has transactions, goal money, or debts.', lastWallet: 'You need at least one wallet',
+    nameTaken: 'That name is already used', enterName: 'Enter a name', walletUsed: 'This wallet still has transactions, goal money, or debts.', lastWallet: 'You need at least one wallet',
     deleteWallet: (name: string) => `Delete wallet ${name}?`, deleteCategory: (name: string) => `Delete category ${name}?`,
     categoryBody: (budgeted: boolean) => `Its transactions are kept, without a category.${budgeted ? ' Its budget is deleted too.' : ''}`,
     linked: (n: number) => `${many(n, 'shortcut or schedule')} using this wallet will be deleted too.`,

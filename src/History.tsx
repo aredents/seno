@@ -13,7 +13,7 @@ type Txs = Data['txs']
 const total = (txs: Txs, kind: 'income' | 'expense') => txs.reduce((n, t) => n + (t.kind === kind ? t.amount : 0), 0)
 const Signed = ({ n }: { n: number }) => <Rp n={Math.abs(n)} sign={n > 0 ? '+' : n < 0 ? '−' : ''} />
 
-export function History({ txs, row }: { txs: Txs; row: (t: Txs[number]) => ReactNode }) {
+export function History({ txs, row, any }: { any: boolean; txs: Txs; row: (t: Txs[number]) => ReactNode }) {
   const income = useRolling(total(txs, 'income'))
   const expense = useRolling(total(txs, 'expense'))
 
@@ -26,7 +26,7 @@ export function History({ txs, row }: { txs: Txs; row: (t: Txs[number]) => React
       <div className="net"><span>{T.chart.net}</span><b><Signed n={income - expense} /></b></div>
     </section>
 
-    {!txs.length && <Blank art="tx" text={T.home.noTx} />}
+    {!txs.length && <Blank art="tx" text={any ? T.home.noTxMonth : T.home.noTx} />}
     {[...new Set(txs.map(t => t.date))].map(date => {
       const list = txs.filter(t => t.date === date)
       const net = total(list, 'income') - total(list, 'expense')

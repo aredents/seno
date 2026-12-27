@@ -1,7 +1,7 @@
 import { Blank } from './art'
 // Grafik: panel total saldo dengan garis miring, lalu arus kas dan prioritas sebagai baris bergaris tipis.
 import { useState } from 'react'
-import { balanceTrend, cashFlow, L, prioritySplit, type Data } from '@seno/core'
+import { balanceTrend, cashFlow, iso, L, prioritySplit, type Data } from '@seno/core'
 import { T } from './i18n'
 import { day, monthName, relDay } from './date'
 import { Plot } from './plot'
@@ -9,10 +9,15 @@ import { fmt, Rp, Seg, today } from './ui'
 
 const sign = (n: number) => n > 0 ? '+' : n < 0 ? '−' : ''
 
-function Balance({ data }: { data: Data }) {
+function Balance({ data, month }: { data: Data; month: string }) {
   const [range, setRange] = useState<'1' | '3' | '12'>('1')
   const [at, setAt] = useState<number>() // titik yang sedang disentuh
-  const all = balanceTrend(data, Number(range), today())
+  // Berakhir di akhir bulan yang dipilih, paling jauh hari ini.
+  const monthEnd = iso(Date.UTC(Number(month.slice(0, 4)), Number(month.slice(5)), 0))
+  const past = monthEnd < today(), end = past ? monthEnd : today()
+  const upTo = <T extends { date: string }>(list: T[]) => past ? list.filter(x => x.date <= end) : list
+  const all = balanceTrend({ wallets: data.wallets, txs: upTo(data.txs), debts: upTo(data.debts), payments: upTo(data.payments) }, Number(range), end)
+  const saved = data.wallets.reduce((n, w) => n + w.saved, 0)
   // Hanya hari saat saldo berubah yang jadi titik, jaraknya sama rata: tidak ada bagian datar.
   const points = all.filter((p, i) => !i || p.total !== all[i - 1]!.total)
   if (points.length === 1 && all.length > 1) points.push(all.at(-1)!)
@@ -23,12 +28,13 @@ function Balance({ data }: { data: Data }) {
 
   return <section className="hero balance">
     <h2>{T.chart.totalBalance}</h2>
-    {!shown || !first || !last ? <Blank art="chart" text={T.home.noTx} /> : <>
+    {!shown || !first || !last ? <Blank art="chart" text={data.txs.length ? T.home.noTxMonth : T.home.noTx} /> : <>
       <p className="amount"><Rp n={shown.total} /></p>
       <small>{at === undefined
         ? T.chart.since(<Rp n={Math.abs(diff)} sign={sign(diff)} />, day(first.date, true))
         : day(shown.date, true)}</small>
-      <Plot key={range} values={points.map(p => p.total)} height={148} at={at} onScrub={setAt}
+      {!past && saved > 0 && <small>{T.chart.withGoals(<Rp n={saved} />)}</small>}
+      <Plot key={range + month} values={points.map(p => p.total)} height={148} at={at} onScrub={setAt}
         label={T.chart.trend(day(first.date, true), day(last.date, true))} />
       <div className="ends"><small>{relDay(first.date)}</small><small>{relDay(last.date)}</small></div>
     </>}
@@ -54,6 +60,7 @@ function Months({ txs, month }: { txs: Data['txs']; month: string }) {
 
   return <>
     <div className="head"><h2>{T.chart.cashFlow}</h2><small>{monthName(picked)}</small></div>
+    {rows.every(r => !r.income && !r.expense) ? <Blank art="chart" text={txs.length ? T.chart.noFlow : T.home.noTx} /> : <>
     <div className="flow">{rows.map((r, i) =>
       <button type="button" key={r.month} aria-pressed={r.month === picked} onClick={() => setPicked(r.month)}
         aria-label={T.chart.monthSummary(monthName(r.month), fmt.format(r.income), fmt.format(r.expense))}>
@@ -69,6 +76,7 @@ function Months({ txs, month }: { txs: Data['txs']; month: string }) {
       <Key tone="out" name={L.kind.expense} value={row.expense} />
       <Key name={T.chart.net} value={row.income - row.expense} signed />
     </div>
+    </>}
 
     <div className="head"><h2>{T.common.priority}</h2><small>{monthName(picked)}</small></div>
     {!total ? <Blank art="budget" text={T.chart.noExpense} /> : <>
@@ -82,7 +90,7 @@ function Months({ txs, month }: { txs: Data['txs']; month: string }) {
 
 export function ChartView({ data, month }: { data: Data; month: string }) {
   return <>
-    <Balance data={data} />
+    <Balance data={data} month={month} />
     <Months key={month} txs={data.txs} month={month} />
   </>
 }

@@ -41,7 +41,7 @@ export function RuleSheet({ rule, data, close, refresh, removed }: { rule: Parti
     setBusy(true)
     try { await job(); close() } catch (e: any) { setError(String(e?.message ?? e)); setBusy(false) }
   }
-  const submit = () => {
+  const submit = (paused = v.paused) => {
     if (!v.amount) return setError(T.common.enterAmount)
     if (transfer && (!v.to_wallet_id || v.to_wallet_id === v.wallet_id)) return setError(T.rules.pickDestination)
     if (v.every === 'month' && !v.day) return setError(T.rules.enterDay)
@@ -49,20 +49,17 @@ export function RuleSheet({ rule, data, close, refresh, removed }: { rule: Parti
     let next = v.next ?? null
     if (v.every && (!rule.id || v.every !== rule.every || v.day !== rule.day)) {
       const from = new Date(today() + 'T00:00Z')
-      if (rule.next && rule.next > today()) from.setUTCDate(from.getUTCDate() + 1)
+      if (rule.last && rule.last >= today()) from.setUTCDate(from.getUTCDate() + 1)
       next = firstRun(v.every, v.day, from.toISOString().slice(0, 10))
     }
+    // Dilanjutkan: jadwal yang lewat selama jeda dilewati.
+    if (v.every && v.paused && !paused && next! < today()) next = firstRun(v.every, v.day, today())
     act(async () => {
-      await save('rules', { ...v, next, name: v.name.trim(), note: v.note.trim(), to_wallet_id: transfer ? v.to_wallet_id : null,
+      await save('rules', { ...v, paused, next, name: v.name.trim(), note: v.note.trim(), to_wallet_id: transfer ? v.to_wallet_id : null,
         category_id: transfer ? null : v.category_id, priority: v.kind === 'expense' ? v.priority : null })
       await refresh()
     })
   }
-  const pause = () => act(async () => {
-    // Saat dilanjutkan, jadwal yang lewat selama jeda dilewati.
-    await save('rules', { id: v.id, paused: v.paused ? 0 : 1, ...(v.paused && v.next! < today() ? { next: firstRun(rule.every!, rule.day!, today()) } : {}) })
-    await refresh()
-  })
   const del = async () => {
     if (await ask({ title: T.rules.deleteTitle(ruleName(v, data)), body: T.rules.deleteBody, action: T.common.delete, danger: true }))
       act(async () => { await remove('rules', v.id); removed('rules' + v.id) })
@@ -72,7 +69,7 @@ export function RuleSheet({ rule, data, close, refresh, removed }: { rule: Parti
     <Chips label={label}>{data.wallets.map(w => <Chip key={w.id} on={value === w.id} onClick={() => pick(w.id)}>{w.name}</Chip>)}</Chips>
   </>
 
-  return <SheetForm title={auto ? (v.id ? T.rules.editSchedule : T.rules.addSchedule) : v.id ? T.rules.editShortcut : T.rules.addShortcut} close={close} onSubmit={submit} onDelete={v.id ? del : undefined} busy={busy} error={error}>
+  return <SheetForm title={auto ? (v.id ? T.rules.editSchedule : T.rules.addSchedule) : v.id ? T.rules.editShortcut : T.rules.addShortcut} close={close} onSubmit={() => submit()} onDelete={v.id ? del : undefined} busy={busy} error={error}>
     <Seg options={auto ? { expense: L.kind.expense, income: L.kind.income } as Record<Rule['kind'], string> : L.kind} value={v.kind} onChange={kind => set({ kind, category_id: null })} />
     <Money value={v.amount} onChange={amount => set({ amount })} auto={!v.id} />
     <Field label={T.common.name}><input value={v.name} maxLength={24} placeholder={T.common.optional} onChange={e => set({ name: e.target.value })} /></Field>
@@ -84,7 +81,7 @@ export function RuleSheet({ rule, data, close, refresh, removed }: { rule: Parti
       <Seg options={T.rules.every} value={v.every!} onChange={every => set({ every, day: every === 'month' ? Number(today().slice(8)) : every === 'week' ? new Date().getDay() : 0 })} />
       {v.every === 'week' && <Chips label={T.rules.weekday}>{[1, 2, 3, 4, 5, 6, 0].map(d => <Chip key={d} on={v.day === d} onClick={() => set({ day: d })}>{L.date.weekdays[d]}</Chip>)}</Chips>}
       {v.every === 'month' && <Field label={T.rules.monthDay}><input inputMode="numeric" value={v.day || ''} onChange={e => set({ day: Math.min(31, Number(e.target.value.replace(/\D/g, '').slice(-2))) })} onBlur={() => v.day || set({ day: 1 })} /></Field>}
-      {v.id && <button type="button" disabled={busy} onClick={pause}>{v.paused ? T.rules.resume : T.rules.pause}</button>}
+      {v.id && <button type="button" disabled={busy} onClick={() => submit(v.paused ? 0 : 1)}>{v.paused ? T.rules.resume : T.rules.pause}</button>}
     </>}
   </SheetForm>
 }

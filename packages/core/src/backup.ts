@@ -32,7 +32,7 @@ export function parseBackup(json: string): Backup {
     return set
   }
   const wallets = ids(b.wallets), categories = ids(b.categories)
-  ids(b.transactions)
+  const txIds = ids(b.transactions)
   const targets = ids(b.targets)
   ids(b.moves)
   ids(b.budgets)
@@ -52,7 +52,7 @@ export function parseBackup(json: string): Backup {
     && b.moves.every((m: any) => {
       const key = `${m.target_id}:${m.wallet_id}`
       held.set(key, (held.get(key) ?? 0) + m.amount)
-      return targets.has(m.target_id) && wallets.has(m.wallet_id) && isAmount(Math.abs(m.amount)) && toDate(m.date) === m.date
+      return targets.has(m.target_id) && wallets.has(m.wallet_id) && isAmount(Math.abs(m.amount)) && toDate(m.date) === m.date && (m.tx_id == null || txIds.has(m.tx_id))
     }) && [...held.values()].every(n => n >= 0)
   const expense = new Set(ok ? b.categories.filter((c: any) => c.kind === 'expense').map((c: any) => c.id) : [])
   const slots = new Set<string>()
@@ -65,7 +65,7 @@ export function parseBackup(json: string): Backup {
   const rulesOk = ok && b.rules.every((r: any) => typeof r.name === 'string' && typeof r.note === 'string' && Object.hasOwn(L.kind, r.kind) && isAmount(r.amount)
     && wallets.has(r.wallet_id) && (r.kind === 'transfer' ? wallets.has(r.to_wallet_id) && r.to_wallet_id !== r.wallet_id && r.every === null : r.to_wallet_id === null)
     && (r.category_id === null || categories.has(r.category_id)) && (r.priority === null || Object.hasOwn(L.priority, r.priority))
-    && Number.isInteger(r.day) && r.day >= 0 && r.day <= 31 && (r.paused === 0 || r.paused === 1)
+    && Number.isInteger(r.day) && r.day >= 0 && r.day <= 31 && (r.paused === 0 || r.paused === 1) && (r.last == null || toDate(r.last) === r.last)
     && (r.every === null || (['day', 'week', 'month'].includes(r.every) && toDate(r.next) === r.next && r.next !== null && (r.every !== 'month' || r.day > 0))))
   const source = (x: any) => (x.wallet_id === null || wallets.has(x.wallet_id)) && isAmount(x.amount) && toDate(x.date) === x.date && x.date !== null
   const debtsOk = b.debts.every((d: any) => name(d) && (d.kind === 'owe' || d.kind === 'lend') && source(d) && (d.deadline === null || toDate(d.deadline) === d.deadline))
@@ -82,12 +82,12 @@ export const restoreStatements = (b: Backup): Statement[] => [
   ...b.categories.map(({ id, name, kind, icon }) => insert('categories', { id, name, kind, icon: typeof icon === 'string' ? icon : null })),
   ...b.transactions.map(({ id, kind, amount, wallet_id, to_wallet_id, category_id, priority, note, date }) =>
     insert('transactions', { id, kind, amount, wallet_id, to_wallet_id, category_id, priority, note, date })),
-  ...b.rules.map(({ id, name, kind, amount, wallet_id, to_wallet_id, category_id, priority, note, every, day, next, paused }) =>
-    insert('rules', { id, name, kind, amount, wallet_id, to_wallet_id, category_id, priority, note, every, day, next, paused })),
+  ...b.rules.map(({ id, name, kind, amount, wallet_id, to_wallet_id, category_id, priority, note, every, day, next, paused, last }) =>
+    insert('rules', { id, name, kind, amount, wallet_id, to_wallet_id, category_id, priority, note, every, day, next, paused, last: last ?? null })),
   ...b.debts.map(({ id, kind, name, amount, wallet_id, date, deadline }) => insert('debts', { id, kind, name, amount, wallet_id, date, deadline })),
   ...b.payments.map(({ id, debt_id, amount, wallet_id, date }) => insert('payments', { id, debt_id, amount, wallet_id, date })),
   ...b.budgets.map(({ id, category_id, month, amount }) => insert('budgets', { id, category_id, month, amount })),
   ...b.targets.map(({ id, name, amount, deadline }) => insert('targets', { id, name, amount, deadline })),
-  ...b.moves.map(({ id, target_id, wallet_id, amount, date }) => insert('moves', { id, target_id, wallet_id, amount, date })),
+  ...b.moves.map(({ id, target_id, wallet_id, amount, date, tx_id }) => insert('moves', { id, target_id, wallet_id, amount, date, tx_id: tx_id ?? null })),
 ]
 

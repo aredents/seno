@@ -35,6 +35,7 @@ export function dueStatements(rules: Rule[], wallets: Wallet[], today: string) {
   const { runs, moved } = dueRuns(rules, wallets, today)
   return [
     ...runs.map(({ rule: r, date }) => insert('transactions', { kind: r.kind, amount: r.amount, wallet_id: r.wallet_id, to_wallet_id: null, category_id: r.category_id, priority: r.priority, note: r.note, date })),
+    ...runs.map(({ rule, date }) => ({ statement: 'UPDATE rules SET last=? WHERE id=?', values: [date, rule.id] as unknown[] })),
     ...[...moved].map(([id, next]) => ({ statement: 'UPDATE rules SET next=? WHERE id=?', values: [next, id] as unknown[] })),
   ]
 }

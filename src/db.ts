@@ -55,6 +55,14 @@ CREATE TABLE payments(id INTEGER PRIMARY KEY, debt_id INTEGER NOT NULL REFERENCE
   amount INTEGER NOT NULL CHECK(amount>0), wallet_id INTEGER REFERENCES wallets(id), date TEXT NOT NULL);
 PRAGMA user_version=6;`
 
+// last = tanggal terakhir jadwal tercatat. tx_id menautkan "Pakai target": hapus transaksi, dana kembali.
+const V7 = `
+ALTER TABLE rules ADD COLUMN last TEXT;
+ALTER TABLE moves ADD COLUMN tx_id INTEGER REFERENCES transactions(id) ON DELETE CASCADE;
+UPDATE rules SET last=date('now','localtime') WHERE every IS NOT NULL AND EXISTS(SELECT 1 FROM transactions t
+  WHERE t.date=date('now','localtime') AND t.kind=rules.kind AND t.amount=rules.amount AND t.wallet_id=rules.wallet_id);
+PRAGMA user_version=7;`
+
 export type * from '@seno/core'
 
 let ready: Promise<SQLiteDBConnection> | undefined
@@ -74,6 +82,7 @@ async function open() {
   if (v < 4) await db.execute(V4)
   if (v < 5) await db.execute(V5)
   if (v < 6) await db.execute(V6)
+  if (v < 7) await db.execute(V7)
   // Perbaikan data: tanggal 0 sama dengan akhir bulan.
   await db.run("UPDATE rules SET day=31 WHERE every='month' AND day=0", [])
   return db

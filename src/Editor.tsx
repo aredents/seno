@@ -9,7 +9,7 @@ import { save, remove, type Rule, type Category, type Debt, type Target, type Tx
 
 export type Edit = { t: 'debt'; v: Partial<Debt> } | { t: 'rule'; v: Partial<Rule> } | { t: 'tx'; v: Tx; use?: number } | { t: 'target'; v: Partial<Target> } | { t: 'budget'; v: BudgetEdit } | { t: 'wallet'; v: Partial<Wallet> } | { t: 'category'; v: Partial<Category> }
 
-export function Editor({ edit, wallets, rules, budgeted, used, close, refresh, removed }: { edit: Extract<Edit, { t: 'wallet' | 'category' }>; wallets: Wallet[]; rules: Rule[]; budgeted: boolean; used: boolean; close: () => void; refresh: () => Promise<unknown>; removed: (key: string) => void }) {
+export function Editor({ edit, taken, wallets, rules, budgeted, used, close, refresh, removed }: { edit: Extract<Edit, { t: 'wallet' | 'category' }>; wallets: Wallet[]; rules: Rule[]; budgeted: boolean; taken: string[]; used: boolean; close: () => void; refresh: () => Promise<unknown>; removed: (key: string) => void }) {
   const [v, setV] = useState<any>(edit.v)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -24,6 +24,7 @@ export function Editor({ edit, wallets, rules, budgeted, used, close, refresh, r
     if (lack) return setError(lack.saved > 0 ? T.editor.inGoals : T.editor.negative)
     const name = (v.name ?? '').trim()
     if (!name) return setError(T.editor.enterName)
+    if (taken.includes(name.toLowerCase())) return setError(T.editor.nameTaken)
     const data = edit.t === 'wallet'
       ? { id: v.id, name, type: v.type, initial_balance: v.initial_balance ?? 0 }
       : { id: v.id, name, kind: v.kind, icon: iconOf(v) }
