@@ -2,3 +2,5 @@ node_modules
 dist
 *.jks
 *.keystore
+seno-uji-1tahun.json
+AGENTS.md
