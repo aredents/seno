@@ -1,5 +1,6 @@
 import { budgetRows, paidOf, savedIn } from './finance'
-import { KIND, PRIO, TYPE } from './labels'
+import { findNamed } from './defaults'
+import { L, MESSAGES } from './i18n'
 import { insert } from './sql'
 import type { Category, Data, Statement, Tx } from './types'
 
@@ -7,7 +8,6 @@ export type Period = 'month' | 'year' | 'all'
 export type ImportRow = Omit<Tx, 'id' | 'category_id'> & { category: string | null }
 export type NewCategory = Omit<Category, 'id'>
 
-const HEADERS = ['Tanggal', 'Jenis', 'Nominal', 'Dompet', 'Ke dompet', 'Kategori', 'Prioritas', 'Catatan']
 const MAX = 9_999_999_999_999 // sama dengan batas 13 digit di form
 
 const head = (titles: string[]) => titles.map(value => ({ value, fontWeight: 'bold' as const, backgroundColor: '#E8EAED' }))
@@ -18,12 +18,12 @@ const cols = (...widths: number[]) => widths.map(width => ({ width }))
 function txSheet(data: Data, txs: Required<Tx>[]) {
   const wallet = (id: number | null) => data.wallets.find(w => w.id === id)?.name ?? null
   return {
-    sheet: 'Transaksi', stickyRowsCount: 1, columns: cols(13, 11, 16, 18, 18, 18, 11, 40),
-    data: [head(HEADERS), ...txs.map(t => [
+    sheet: L.excel.sheets.tx, stickyRowsCount: 1, columns: cols(13, 11, 16, 18, 18, 18, 11, 40),
+    data: [head(L.excel.txHeaders), ...txs.map(t => [
       { value: new Date(t.date + 'T00:00Z'), type: Date, format: 'yyyy-mm-dd' },
-      KIND[t.kind], num(t.amount), wallet(t.wallet_id), wallet(t.to_wallet_id),
+      L.kind[t.kind], num(t.amount), wallet(t.wallet_id), wallet(t.to_wallet_id),
       data.categories.find(c => c.id === t.category_id)?.name ?? null,
-      t.priority ? PRIO[t.priority as keyof typeof PRIO] : null,
+      t.priority ? L.priority[t.priority as keyof typeof L.priority] : null,
       t.note || null,
     ])],
   }
@@ -41,30 +41,30 @@ export function exportSheets(data: Data, period: Period, today: string) {
   const income = total(txs.filter(t => t.kind === 'income'))
   const expenses = txs.filter(t => t.kind === 'expense')
   const perCategory = [null, ...data.categories.map(c => c.id)]
-    .map(id => [data.categories.find(c => c.id === id)?.name ?? 'Tanpa kategori', total(expenses.filter(t => t.category_id === id))] as const)
+    .map(id => [data.categories.find(c => c.id === id)?.name ?? L.noCategory, total(expenses.filter(t => t.category_id === id))] as const)
     .filter(([, n]) => n).sort((a, b) => b[1] - a[1])
-  const label = period === 'all' ? 'Semua' : period === 'year' ? prefix
-    : new Date(today + 'T00:00').toLocaleDateString('id-ID', { month: 'long', year: 'numeric' })
+  const x = L.excel
+  const label = period === 'all' ? x.all : period === 'year' ? prefix : L.date.monthYear(Number(today.slice(5, 7)) - 1, Number(today.slice(0, 4)))
   const summary = {
-    sheet: 'Ringkasan', columns: cols(28, 18),
+    sheet: x.sheets.summary, columns: cols(28, 18),
     data: [
-      [bold('Periode'), label], [],
-      ['Masuk', num(income)], ['Keluar', num(total(expenses))], ['Selisih', num(income - total(expenses))],
-      ['Total saldo saat ini', num(data.wallets.reduce((n, w) => n + w.balance, 0))], [],
-      head(['Keluar per kategori', 'Jumlah']), ...perCategory.map(([name, n]) => [name, num(n)]), [],
-      head(['Keluar per prioritas', 'Jumlah']),
-      ...Object.entries(PRIO).map(([key, name]) => [name, num(total(expenses.filter(t => t.priority === key)))]),
-      ['Tanpa label', num(total(expenses.filter(t => !t.priority)))],
+      [bold(x.period), label], [],
+      [L.kind.income, num(income)], [L.kind.expense, num(total(expenses))], [x.net, num(income - total(expenses))],
+      [x.balanceNow, num(data.wallets.reduce((n, w) => n + w.balance, 0))], [],
+      head([x.byCategory, x.total]), ...perCategory.map(([name, n]) => [name, num(n)]), [],
+      head([x.byPriority, x.total]),
+      ...Object.entries(L.priority).map(([key, name]) => [name, num(total(expenses.filter(t => t.priority === key)))]),
+      [L.noLabel, num(total(expenses.filter(t => !t.priority)))],
     ],
   }
   const wallets = {
-    sheet: 'Dompet', stickyRowsCount: 1, columns: cols(22, 12, 16, 18, 16, 16),
-    data: [head(['Nama', 'Tipe', 'Saldo awal', 'Saldo saat ini', 'Di target', 'Bisa dipakai']),
-      ...data.wallets.map(w => [w.name, TYPE[w.type], num(w.initial_balance), num(w.balance), num(w.saved), num(w.balance - w.saved)])],
+    sheet: x.sheets.wallets, stickyRowsCount: 1, columns: cols(22, 12, 16, 18, 16, 16),
+    data: [head(x.walletHeaders),
+      ...data.wallets.map(w => [w.name, L.walletType[w.type], num(w.initial_balance), num(w.balance), num(w.saved), num(w.balance - w.saved)])],
   }
   const targets = {
-    sheet: 'Target', stickyRowsCount: 1, columns: cols(28, 16, 16, 13),
-    data: [head(['Nama', 'Target', 'Terkumpul', 'Tenggat']),
+    sheet: x.sheets.targets, stickyRowsCount: 1, columns: cols(28, 16, 16, 13),
+    data: [head(x.targetHeaders),
       ...data.targets.map(t => [t.name, num(t.amount), num(savedIn(data.moves, t.id)), t.deadline])],
   }
   // Bulan yang ikut: bulan ini, Januari sampai sekarang, atau sejak budget pertama.
@@ -73,32 +73,32 @@ export function exportSheets(data: Data, period: Period, today: string) {
   let m = period === 'month' ? last : period === 'year' ? `${prefix}-01` : data.budgets.map(b => b.month).sort()[0] ?? last
   for (; m <= last; m = nextMonth(m)) months.push(m)
   const budgets = {
-    sheet: 'Budget', stickyRowsCount: 1, columns: cols(11, 24, 16, 16, 16),
-    data: [head(['Bulan', 'Kategori', 'Limit', 'Terpakai', 'Sisa']),
+    sheet: x.sheets.budgets, stickyRowsCount: 1, columns: cols(11, 24, 16, 16, 16),
+    data: [head(x.budgetHeaders),
       ...months.flatMap(month => budgetRows(data, month).filter(r => r.limit)
         .map(r => [month, r.category.name, num(r.limit), num(r.spent), num(r.limit - r.spent)]))],
   }
   const rules = {
-    sheet: 'Jadwal', stickyRowsCount: 1, columns: cols(24, 11, 16, 18, 14, 13),
-    data: [head(['Nama', 'Jenis', 'Nominal', 'Dompet', 'Jadwal', 'Berikutnya']),
-      ...data.rules.map(r => [r.name || r.note || null, KIND[r.kind], num(r.amount), data.wallets.find(w => w.id === r.wallet_id)?.name ?? null,
-        r.every ? { day: 'Harian', week: 'Mingguan', month: 'Bulanan' }[r.every] : 'Shortcut', r.next])],
+    sheet: x.sheets.rules, stickyRowsCount: 1, columns: cols(24, 11, 16, 18, 14, 13),
+    data: [head(x.ruleHeaders),
+      ...data.rules.map(r => [r.name || r.note || null, L.kind[r.kind], num(r.amount), data.wallets.find(w => w.id === r.wallet_id)?.name ?? null,
+        r.every ? x.every[r.every] : x.shortcut, r.next])],
   }
   const debts = {
-    sheet: 'Utang Piutang', stickyRowsCount: 1, columns: cols(24, 10, 16, 16, 16, 18, 13, 13),
-    data: [head(['Nama', 'Jenis', 'Nominal', 'Terbayar', 'Sisa', 'Dompet', 'Tanggal', 'Tenggat']),
-      ...data.debts.map(d => { const paid = paidOf(data.payments, d.id); return [d.name, d.kind === 'owe' ? 'Utang' : 'Piutang', num(d.amount), num(paid), num(d.amount - paid), data.wallets.find(w => w.id === d.wallet_id)?.name ?? null, d.date, d.deadline] })],
+    sheet: x.sheets.debts, stickyRowsCount: 1, columns: cols(24, 10, 16, 16, 16, 18, 13, 13),
+    data: [head(x.debtHeaders),
+      ...data.debts.map(d => { const paid = paidOf(data.payments, d.id); return [d.name, d.kind === 'owe' ? x.owe : x.lend, num(d.amount), num(paid), num(d.amount - paid), data.wallets.find(w => w.id === d.wallet_id)?.name ?? null, d.date, d.deadline] })],
   }
   return [summary, txSheet(data, txs), wallets, targets, budgets, rules, debts]
 }
 
 export function templateSheets(data: Data) {
-  const lists = [Object.values(KIND), data.wallets.map(w => w.name),
+  const lists = [Object.values(L.kind), data.wallets.map(w => w.name),
     data.categories.filter(c => c.kind === 'expense').map(c => c.name),
-    data.categories.filter(c => c.kind === 'income').map(c => c.name), Object.values(PRIO)] as string[][]
+    data.categories.filter(c => c.kind === 'income').map(c => c.name), Object.values(L.priority)] as string[][]
   const options = {
-    sheet: 'Isian', columns: cols(12, 18, 20, 20, 12),
-    data: [head(['Jenis', 'Dompet', 'Kategori keluar', 'Kategori masuk', 'Prioritas']),
+    sheet: L.excel.sheets.options, columns: cols(12, 18, 20, 20, 12),
+    data: [head(L.excel.optionHeaders),
       ...Array.from({ length: Math.max(...lists.map(l => l.length)) }, (_, i) => lists.map(l => l[i] ?? null))],
   }
   return [txSheet(data, []), options]
@@ -106,7 +106,16 @@ export function templateSheets(data: Data) {
 
 const text = (v: unknown) => v == null ? '' : String(v).trim()
 const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase()
-const keyOf = <T,>(labels: Record<string, string>, v: string) => Object.keys(labels).find(k => same(labels[k]!, v)) as T | undefined
+// Template dan hasil export dari bahasa mana pun tetap bisa diimpor.
+const keyOf = <K extends string>(pick: 'kind' | 'priority', v: string) => {
+  for (const m of Object.values(MESSAGES)) {
+    const found = Object.entries(m[pick]).find(([, label]) => same(label, v))
+    if (found) return found[0] as K
+  }
+  return undefined
+}
+export const findTxSheet = <S extends { sheet: string }>(sheets: S[]) =>
+  sheets.find(s => Object.values(MESSAGES).some(m => m.excel.sheets.tx === s.sheet))
 
 // Menerima tanggal Excel, 2026-12-24, atau 24/12/2026.
 export function toDate(v: unknown): string | null {
@@ -126,7 +135,7 @@ function toAmount(v: unknown): number | null {
 
 // Semua atau tidak sama sekali: kalau ada errors, jangan simpan apa pun.
 export function parseImport(rows: unknown[][], data: Data) {
-  if (!HEADERS.every((h, i) => same(text(rows[0]?.[i]), h))) throw new Error('Bukan template Seno')
+  if (!Object.values(MESSAGES).some(m => m.excel.txHeaders.every((h, i) => same(text(rows[0]?.[i]), h)))) throw new Error(L.import.notTemplate)
   const txs: ImportRow[] = [], categories: NewCategory[] = [], errors: string[] = []
   let skipped = 0
 
@@ -140,17 +149,17 @@ export function parseImport(rows: unknown[][], data: Data) {
 
   rows.slice(1).forEach((row, i) => {
     if (row.every(v => !text(v))) return
-    const fail = (message: string) => { errors.push(`Baris ${i + 2}: ${message}`) }
+    const fail = (message: string) => { errors.push(L.import.row(i + 2, message)) }
     const [rawDate, rawKind, rawAmount] = row
     const [, , , from, to, category, prio, note] = row.map(text) as string[]
-    const date = toDate(rawDate), kind = keyOf<Tx['kind']>(KIND, text(rawKind)), amount = toAmount(rawAmount)
-    if (!date) return fail('tanggal tidak valid')
-    if (!kind) return fail('jenis harus Keluar, Masuk, atau Transfer')
-    if (!amount) return fail('nominal harus bilangan bulat di atas 0')
+    const date = toDate(rawDate), kind = keyOf<Tx['kind']>('kind', text(rawKind)), amount = toAmount(rawAmount)
+    if (!date) return fail(L.import.badDate)
+    if (!kind) return fail(L.import.badKind(Object.values(L.kind)))
+    if (!amount) return fail(L.import.badAmount)
     const wallet = (name = '') => {
-      const found = data.wallets.filter(w => same(w.name, name))
+      const found = findNamed(data.wallets, 'wallets', name)
       if (found.length === 1) return found[0]!.id
-      fail(found.length ? `ada lebih dari satu dompet "${name}"` : `dompet "${name}" tidak ada`)
+      fail(found.length ? L.import.manyWallets(name) : L.import.noWallet(name))
     }
     const wallet_id = wallet(from)
     if (!wallet_id) return
@@ -158,19 +167,19 @@ export function parseImport(rows: unknown[][], data: Data) {
     if (kind === 'transfer') {
       const id = wallet(to)
       if (!id) return
-      if (id === wallet_id) return fail('dompet tujuan harus berbeda')
+      if (id === wallet_id) return fail(L.import.sameWallet)
       to_wallet_id = id
-    } else if (to) return fail('"Ke dompet" hanya untuk Transfer')
+    } else if (to) return fail(L.import.toOnlyTransfer)
     let priority: string | null = null
     if (kind === 'expense' && prio) {
-      priority = keyOf<string>(PRIO, prio) ?? null
-      if (!priority) return fail('prioritas harus Must, Need, atau Want')
+      priority = keyOf('priority', prio) ?? null
+      if (!priority) return fail(L.import.badPriority(Object.values(L.priority)))
     }
-    if ((note ?? '').length > 120) return fail('catatan lebih dari 120 huruf')
+    if ((note ?? '').length > 120) return fail(L.import.longNote)
     let name: string | null = null
     if (kind !== 'transfer' && category) {
-      if (category.length > 40) return fail('nama kategori lebih dari 40 huruf')
-      const known = [...data.categories, ...categories].find(c => c.kind === kind && same(c.name, category))
+      if (category.length > 40) return fail(L.import.longCategory)
+      const known = findNamed([...data.categories, ...categories].filter(c => c.kind === kind), kind, category)[0]
       if (!known) categories.push({ name: category, kind })
       name = known?.name ?? category
     }

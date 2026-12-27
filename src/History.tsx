@@ -1,7 +1,8 @@
 import { Blank } from './art'
 // Catatan: satu panel ringkasan bulan, lalu baris per hari berpemisah garis tipis.
 import type { ReactNode } from 'react'
-import type { Data } from '@seno/core'
+import { L, type Data } from '@seno/core'
+import { T } from './i18n'
 import { relDay } from './date'
 import { useRolling } from './motion'
 import { Rp } from './ui'
@@ -19,13 +20,13 @@ export function History({ txs, row }: { txs: Txs; row: (t: Txs[number]) => React
   return <>
     <section className="hero summary">
       <div className="pair">
-        <div><h2>Masuk</h2><p className="in"><Rp n={income} /></p></div>
-        <div><h2>Keluar</h2><p><Rp n={expense} /></p></div>
+        <div><h2>{L.kind.income}</h2><p className="in"><Rp n={income} /></p></div>
+        <div><h2>{L.kind.expense}</h2><p><Rp n={expense} /></p></div>
       </div>
-      <div className="net"><span>Selisih</span><b><Signed n={income - expense} /></b></div>
+      <div className="net"><span>{T.chart.net}</span><b><Signed n={income - expense} /></b></div>
     </section>
 
-    {!txs.length && <Blank art="tx" text="Belum ada transaksi." />}
+    {!txs.length && <Blank art="tx" text={T.home.noTx} />}
     {[...new Set(txs.map(t => t.date))].map(date => {
       const list = txs.filter(t => t.date === date)
       const net = total(list, 'income') - total(list, 'expense')

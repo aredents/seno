@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { dueStatements } from '@seno/core'
 import { load, runAll } from './db'
+import { T } from './i18n'
 import { syncReminders } from './notify'
 import { today } from './ui'
 
@@ -26,7 +27,7 @@ export function useStore() {
       const count = next.txs.length
       next = await load()
       const added = next.txs.length - count
-      if (added) notify(`${added} transaksi otomatis tercatat`)
+      if (added) notify(T.app.autoRecorded(added))
     }
     return next
   }

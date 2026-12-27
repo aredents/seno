@@ -4,23 +4,24 @@ import { Blank } from './art'
 import { useBack } from './back'
 import { ask } from './confirm'
 import { debtFlows, paidOf, short, type Data } from '@seno/core'
+import { T } from './i18n'
 import { Calendar, day } from './date'
 import { remove, save, type Debt } from './db'
 import { Collapse } from './motion'
 import { Chip, Chips, Field, Meter, Money, Rp, rupiah, Seg, SheetForm, today } from './ui'
 
-const KINDS = { owe: 'Utang', lend: 'Piutang' } as const
+const KINDS = ['owe', 'lend'] as const
 
 export function DebtView({ data, onEdit, state }: { data: Data; onEdit: (d: Partial<Debt>) => void; state: (key: string) => 'enter' | 'leave' | undefined }) {
   // Yang belum lunas di atas.
   const list = data.debts.map(d => ({ ...d, paid: paidOf(data.payments, d.id) })).sort((a, b) => Number(a.paid >= a.amount) - Number(b.paid >= b.amount))
   return <div>
-    {(Object.keys(KINDS) as Debt['kind'][]).map(kind => {
+    {KINDS.map(kind => {
       const rows = list.filter(d => d.kind === kind)
       return <section key={kind}>
-        <div className="head"><h2>{KINDS[kind]}</h2><button type="button" onClick={() => onEdit({ kind })}>Tambah</button></div>
-        {!rows.length ? <Blank art="tx" text={`Belum ada ${KINDS[kind].toLowerCase()}.`} /> : <div className="rows">{rows.map(({ paid, ...d }) =>
-          <Meter key={d.id} state={state('debts' + d.id)} title={d.name} aside={paid >= d.amount ? 'Lunas' : <Rp n={d.amount - paid} />} held={paid} of={d.amount}
+        <div className="head"><h2>{T.debt.kinds[kind]}</h2><button type="button" onClick={() => onEdit({ kind })}>{T.common.add}</button></div>
+        {!rows.length ? <Blank art="tx" text={T.debt.none[kind]} /> : <div className="rows">{rows.map(({ paid, ...d }) =>
+          <Meter key={d.id} state={state('debts' + d.id)} title={d.name} aside={paid >= d.amount ? T.debt.paid : <Rp n={d.amount - paid} />} held={paid} of={d.amount}
             tone={paid < d.amount && d.deadline && d.deadline < today() ? 'over' : undefined}
             note={d.deadline ? day(d.deadline, true) : undefined} onClick={() => onEdit(d)} />)}</div>}
       </section>
@@ -51,7 +52,7 @@ export function DebtSheet({ debt, data, close, refresh, removed }: Props) {
   const flow = (value: number, wallet: number) => ({ kind: out ? 'expense' as const : 'income' as const, amount: value, wallet_id: wallet, to_wallet_id: null })
   const enough = (wallet: number | null, value: number, old = 0) => {
     const lack = wallet ? short(data.wallets, [flow(value, wallet)], old ? [flow(old, wallet)] : []) : undefined
-    if (lack) setError(`Saldo bisa dipakai di ${lack.name} tidak cukup`)
+    if (lack) setError(T.app.notEnough(lack.name))
     return !lack
   }
 
@@ -61,13 +62,13 @@ export function DebtSheet({ debt, data, close, refresh, removed }: Props) {
   }
   const submit = () => {
     if (mode === 'pay') {
-      if (!amount) return setError('Isi nominal')
-      if (amount > rest) return setError(`Maksimal ${rupiah(rest)}`)
+      if (!amount) return setError(T.common.enterAmount)
+      if (amount > rest) return setError(T.target.max(rupiah(rest)))
       if (!enough(wallet_id, amount)) return
       return act(() => save('payments', { debt_id: id, amount, wallet_id, date: today() }))
     }
-    if (!name.trim() || !total) return setError('Isi nama dan nominal')
-    if (total < paid) return setError(`Minimal ${rupiah(paid)}, sudah dibayar`)
+    if (!name.trim() || !total) return setError(T.debt.nameAndAmount)
+    if (total < paid) return setError(T.debt.minPaid(rupiah(paid)))
     if (!enough(id ? debt.wallet_id! : wallet_id, total, id ? debt.amount : 0)) return
     act(() => save('debts', id ? { id, name: name.trim(), amount: total, deadline } : { kind, name: name.trim(), amount: total, wallet_id, date: today(), deadline }))
   }
@@ -75,37 +76,37 @@ export function DebtSheet({ debt, data, close, refresh, removed }: Props) {
   // Menghapus membalik arus uangnya, jadi saldo diperiksa dulu.
   const erase = async (title: string, flows: ReturnType<typeof debtFlows>, job: () => Promise<unknown>) => {
     const lack = short(data.wallets, [], flows)
-    if (lack) return setError(`Tidak bisa dihapus, saldo bisa dipakai di ${lack.name} tidak cukup`)
-    if (await ask({ title, body: 'Saldo dompet dikembalikan.', action: 'Hapus', danger: true })) job()
+    if (lack) return setError(T.debt.cantDelete(lack.name))
+    if (await ask({ title, body: T.debt.restores, action: T.common.delete, danger: true })) job()
   }
-  const del = () => erase(`Hapus ${KINDS[kind].toLowerCase()} ${debt.name}?`, debtFlows(data).filter(f => f.debt_id === id),
+  const del = () => erase(T.debt.delete[kind](debt.name!), debtFlows(data).filter(f => f.debt_id === id),
     () => remove('debts', id!).then(() => { removed('debts' + id); close() }, e => setError(String(e?.message ?? e))))
 
   const chips = <>
-    <small className="center">{out ? 'Dari dompet' : 'Ke dompet'}</small>
-    <Chips key={mode} label="Dompet">
+    <small className="center">{out ? T.common.fromWallet : T.common.toWallet}</small>
+    <Chips key={mode} label={T.common.wallet}>
       {data.wallets.map(w => <Chip key={w.id} on={picked === w.id} onClick={() => { setPicked(w.id); setError('') }}>{w.name}<small><Rp n={w.balance - w.saved} /></small></Chip>)}
-      <Chip on={!picked} onClick={() => { setPicked(0); setError('') }}>Tanpa dompet</Chip>
+      <Chip on={!picked} onClick={() => { setPicked(0); setError('') }}>{T.debt.noWallet}</Chip>
     </Chips>
   </>
 
-  return <SheetForm title={id ? debt.name! : `Tambah ${KINDS[kind].toLowerCase()}`} close={close} onSubmit={submit} onDelete={id && mode === 'edit' ? del : undefined} busy={busy} error={error}>
-    {id && rest > 0 && <Seg options={{ pay: kind === 'owe' ? 'Bayar' : 'Terima', edit: 'Ubah' }} value={mode} onChange={m => { setMode(m); setError('') }} />}
+  return <SheetForm title={id ? debt.name! : T.debt.add[kind]} close={close} onSubmit={submit} onDelete={id && mode === 'edit' ? del : undefined} busy={busy} error={error}>
+    {id && rest > 0 && <Seg options={{ pay: kind === 'owe' ? T.debt.pay : T.debt.receive, edit: T.common.edit }} value={mode} onChange={m => { setMode(m); setError('') }} />}
     {mode === 'pay' ? <>
       <Money value={amount} onChange={setAmount} />
-      <button type="button" onClick={() => setAmount(rest)}>Lunasi {rupiah(rest)}</button>
+      <button type="button" onClick={() => setAmount(rest)}>{T.debt.payOff(rupiah(rest))}</button>
       {chips}
     </> : <>
-      <Field label={kind === 'owe' ? 'Pinjam dari' : 'Dipinjam oleh'}><input value={name} maxLength={40} onChange={e => setName(e.target.value)} /></Field>
-      <Field label="Nominal"><Money value={total} onChange={setTotal} /></Field>
+      <Field label={kind === 'owe' ? T.debt.borrowedFrom : T.debt.lentTo}><input value={name} maxLength={40} onChange={e => setName(e.target.value)} /></Field>
+      <Field label={T.common.amount}><Money value={total} onChange={setTotal} /></Field>
       {!id && chips}
-      <button type="button" className="pick" aria-expanded={picking} onClick={() => setPicking(!picking)}><span>Tenggat</span>{deadline ? day(deadline, true) : 'Tidak ada'}</button>
+      <button type="button" className="pick" aria-expanded={picking} onClick={() => setPicking(!picking)}><span>{T.common.deadline}</span>{deadline ? day(deadline, true) : T.common.noDeadline}</button>
       <Collapse open={picking}><Calendar value={deadline ?? today()} onPick={d => { setDeadline(d); setPicking(false) }} /></Collapse>
-      {deadline && <button type="button" onClick={() => setDeadline(null)}>Hapus tenggat</button>}
+      {deadline && <button type="button" onClick={() => setDeadline(null)}>{T.common.removeDeadline}</button>}
     </>}
     {id && <div className="list">{data.payments.filter(p => p.debt_id === id).map(p =>
-      <button type="button" key={p.id} className="row" aria-label="Hapus pembayaran" onClick={() => erase('Hapus pembayaran ini?', p.wallet_id ? [{ ...flow(0, p.wallet_id), kind: kind === 'owe' ? 'expense' as const : 'income' as const, amount: p.amount, debt_id: id, date: p.date }] : [], () => act(() => remove('payments', p.id)))}>
-        <span>{day(p.date, true)}, {data.wallets.find(w => w.id === p.wallet_id)?.name ?? 'Tanpa dompet'}</span><span><Rp n={p.amount} /></span>
+      <button type="button" key={p.id} className="row" aria-label={T.debt.deletePayment} onClick={() => erase(T.debt.deletePaymentTitle, p.wallet_id ? [{ ...flow(0, p.wallet_id), kind: kind === 'owe' ? 'expense' as const : 'income' as const, amount: p.amount, debt_id: id, date: p.date }] : [], () => act(() => remove('payments', p.id)))}>
+        <span>{day(p.date, true)}{T.common.separator}{data.wallets.find(w => w.id === p.wallet_id)?.name ?? T.debt.noWallet}</span><span><Rp n={p.amount} /></span>
       </button>)}</div>}
   </SheetForm>
 }

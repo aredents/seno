@@ -1,3 +1,4 @@
+import { T } from './i18n'
 import { Capacitor, registerPlugin } from '@capacitor/core'
 
 // Plugin native sendiri (FilesPlugin.java): dialog "Simpan ke" bawaan Android, tanpa izin penyimpanan.
@@ -13,8 +14,9 @@ export async function saveFile(name: string, blob: Blob) {
   const data = await new Promise<string>((resolve, reject) => {
     const reader = new FileReader()
     reader.onload = () => resolve(String(reader.result).split(',')[1] ?? '')
-    reader.onerror = () => reject(new Error('Gagal menyiapkan file'))
+    reader.onerror = () => reject(new Error(T.file.prepare))
     reader.readAsDataURL(blob)
   })
-  return (await Files.save({ name, mime: blob.type, data })).saved
+  // Pesan dari sisi Android berbahasa Inggris; yang tampil ke pengguna diterjemahkan lewat kodenya.
+  return (await Files.save({ name, mime: blob.type, data }).catch(e => { throw new Error(e?.code === 'CLOSED' ? T.file.closed : T.file.save) })).saved
 }

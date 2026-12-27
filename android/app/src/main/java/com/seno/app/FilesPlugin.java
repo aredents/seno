@@ -25,7 +25,7 @@ public class FilesPlugin extends Plugin {
         String mime = call.getString("mime");
         String data = call.getString("data");
         if (name == null || mime == null || data == null) {
-            call.reject("Data file kosong");
+            call.reject("Empty file data");
             return;
         }
         pending = Base64.decode(data, Base64.DEFAULT);
@@ -54,13 +54,13 @@ public class FilesPlugin extends Plugin {
             return;
         }
         if (bytes == null) {
-            call.reject("Aplikasi sempat ditutup sistem, ulangi");
+            call.reject("The system closed the app", "CLOSED");
             return;
         }
         try (OutputStream out = getContext().getContentResolver().openOutputStream(uri, "wt")) {
             out.write(bytes);
         } catch (Exception e) {
-            call.reject("Gagal menyimpan file", e);
+            call.reject("Could not save the file", e);
             return;
         }
         response.put("saved", true);

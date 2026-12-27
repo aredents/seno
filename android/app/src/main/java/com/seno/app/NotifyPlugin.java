@@ -28,7 +28,7 @@ public class NotifyPlugin extends Plugin {
     public void sync(PluginCall call) {
         JSObject plan = call.getObject("plan");
         if (plan == null) {
-            call.reject("Rencana pengingat kosong");
+            call.reject("Empty reminder plan");
             return;
         }
         NotifyReceiver.save(getContext(), plan.toString());

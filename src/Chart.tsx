@@ -1,7 +1,8 @@
 import { Blank } from './art'
 // Grafik: panel total saldo dengan garis miring, lalu arus kas dan prioritas sebagai baris bergaris tipis.
 import { useState } from 'react'
-import { balanceTrend, cashFlow, prioritySplit, type Data } from '@seno/core'
+import { balanceTrend, cashFlow, L, prioritySplit, type Data } from '@seno/core'
+import { T } from './i18n'
 import { day, monthName, relDay } from './date'
 import { Plot } from './plot'
 import { fmt, Rp, Seg, today } from './ui'
@@ -21,17 +22,17 @@ function Balance({ data }: { data: Data }) {
   const diff = shown && first ? shown.total - first.total : 0
 
   return <section className="hero balance">
-    <h2>Total saldo</h2>
-    {!shown || !first || !last ? <Blank art="chart" text="Belum ada transaksi." /> : <>
+    <h2>{T.chart.totalBalance}</h2>
+    {!shown || !first || !last ? <Blank art="chart" text={T.home.noTx} /> : <>
       <p className="amount"><Rp n={shown.total} /></p>
       <small>{at === undefined
-        ? <><Rp n={Math.abs(diff)} sign={sign(diff)} /> sejak {day(first.date, true)}</>
+        ? T.chart.since(<Rp n={Math.abs(diff)} sign={sign(diff)} />, day(first.date, true))
         : day(shown.date, true)}</small>
       <Plot key={range} values={points.map(p => p.total)} height={148} at={at} onScrub={setAt}
-        label={`Total saldo termasuk target, ${day(first.date, true)} sampai ${day(last.date, true)}`} />
+        label={T.chart.trend(day(first.date, true), day(last.date, true))} />
       <div className="ends"><small>{relDay(first.date)}</small><small>{relDay(last.date)}</small></div>
     </>}
-    <Seg options={{ '1': '1B', '3': '3B', '12': '1T' }} value={range} onChange={r => { setRange(r); setAt(undefined) }} />
+    <Seg options={T.chart.range} value={range} onChange={r => { setRange(r); setAt(undefined) }} />
   </section>
 }
 
@@ -52,25 +53,25 @@ function Months({ txs, month }: { txs: Data['txs']; month: string }) {
   const parts = split.filter(s => s.amount)
 
   return <>
-    <div className="head"><h2>Arus Kas</h2><small>{monthName(picked)}</small></div>
+    <div className="head"><h2>{T.chart.cashFlow}</h2><small>{monthName(picked)}</small></div>
     <div className="flow">{rows.map((r, i) =>
       <button type="button" key={r.month} aria-pressed={r.month === picked} onClick={() => setPicked(r.month)}
-        aria-label={`${monthName(r.month)}, masuk ${fmt.format(r.income)}, keluar ${fmt.format(r.expense)}`}>
+        aria-label={T.chart.monthSummary(monthName(r.month), fmt.format(r.income), fmt.format(r.expense))}>
         <svg viewBox="0 0 18 100" preserveAspectRatio="none" aria-hidden="true">
           {[r.income, r.expense].map((v, j) => <rect key={j} className={j ? 'out' : 'inc'} x={j * 10} width="8" rx="2"
             y={100 - height(v)} height={height(v)} style={{ animationDelay: `${i * 30}ms` }} />)}
         </svg>
-        <small>{monthName(r.month).slice(0, 3)}</small>
+        <small>{L.date.shortMonths[Number(r.month.slice(5)) - 1]}</small>
       </button>)}
     </div>
     <div className="rows">
-      <Key tone="inc" name="Masuk" value={row.income} className="in" />
-      <Key tone="out" name="Keluar" value={row.expense} />
-      <Key name="Selisih" value={row.income - row.expense} signed />
+      <Key tone="inc" name={L.kind.income} value={row.income} className="in" />
+      <Key tone="out" name={L.kind.expense} value={row.expense} />
+      <Key name={T.chart.net} value={row.income - row.expense} signed />
     </div>
 
-    <div className="head"><h2>Prioritas</h2><small>{monthName(picked)}</small></div>
-    {!total ? <Blank art="budget" text="Belum ada pengeluaran." /> : <>
+    <div className="head"><h2>{T.common.priority}</h2><small>{monthName(picked)}</small></div>
+    {!total ? <Blank art="budget" text={T.chart.noExpense} /> : <>
       <div key={picked} className="split wipe" aria-hidden="true">
         {parts.map(s => <i key={s.key} className={s.key} style={{ flexGrow: s.amount }} />)}
       </div>

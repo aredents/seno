@@ -1,4 +1,5 @@
 // Pengganti confirm() bawaan: await ask({...}) dari mana saja, <Confirm/> dipasang sekali di akar.
+import { T } from './i18n'
 import { useEffect, useState } from 'react'
 import { Sheet } from './motion'
 
@@ -22,7 +23,7 @@ export function Confirm() {
       <h2 id="ask-title">{pending.title}</h2>
       {pending.body && <p>{pending.body}</p>}
       <div className="actions">
-        <button type="button" autoFocus onClick={close}>Batal</button>
+        <button type="button" autoFocus onClick={close}>{T.common.cancel}</button>
         <button type="button" className={pending.danger ? 'destroy' : 'primary'} onClick={() => { yes = true; close() }}>{pending.action}</button>
       </div>
     </div>}

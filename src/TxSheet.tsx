@@ -3,7 +3,8 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useBack } from './back'
 import { CategoryPick } from './CategoryPick'
 import { ask } from './confirm'
-import { KIND, PRIO, savedIn, short, type Data } from '@seno/core'
+import { L, savedIn, short, type Data } from '@seno/core'
+import { T } from './i18n'
 import { Calendar, day, relDay } from './date'
 import { remove, runAll, save, type Kind, type Tx } from './db'
 import { Svg } from './icons'
@@ -27,7 +28,7 @@ function Keypad({ value, onChange }: { value: number; onChange: (n: number) => v
   }
   return <div className="keypad">
     {['1', '2', '3', '4', '5', '6', '7', '8', '9', '000', '0'].map(k => <button type="button" key={k} onClick={() => type(k)}>{k}</button>)}
-    <button type="button" aria-label="Hapus angka"
+    <button type="button" aria-label={T.tx.removeDigit}
       onPointerDown={() => { held.current = false; hold.current = window.setTimeout(() => { held.current = true; onChange(0) }, 500) }}
       onPointerUp={release} onPointerLeave={release} onPointerCancel={release} onContextMenu={e => e.preventDefault()}
       onClick={() => { if (!held.current) onChange(Math.floor(value / 10)) }}><Svg d={BACKSPACE} /></button>
@@ -73,26 +74,26 @@ export function TxSheet({ tx, use, data, close, refresh, removed }: Props) {
     try { await job(); if (key) removed(key); else await refresh(); close() } catch (e: any) { setError(String(e?.message ?? e)); setBusy(false) }
   }
   const submit = () => {
-    if (!v.amount) return setError('Isi nominal')
-    if (transfer && (!v.to_wallet_id || v.to_wallet_id === v.wallet_id)) return setError('Pilih dompet tujuan')
+    if (!v.amount) return setError(T.common.enterAmount)
+    if (transfer && (!v.to_wallet_id || v.to_wallet_id === v.wallet_id)) return setError(T.rules.pickDestination)
     const next = { ...v, to_wallet_id: transfer ? v.to_wallet_id : null,
       category_id: transfer ? null : v.category_id, priority: expense ? v.priority : null, note: v.note.trim() }
     if (use) {
       const held = savedIn(moves, use, v.wallet_id)
-      if (v.amount > held) return setError(`Dana target di dompet ini ${rupiah(held)}`)
+      if (v.amount > held) return setError(T.tx.goalInWallet(rupiah(held)))
       return act(() => runAll([
         { statement: 'INSERT INTO moves(target_id,wallet_id,amount,date) VALUES(?,?,?,?)', values: [use, v.wallet_id, -v.amount, v.date] },
         { statement: 'INSERT INTO transactions(kind,amount,wallet_id,category_id,priority,note,date) VALUES(?,?,?,?,?,?,?)', values: ['expense', v.amount, v.wallet_id, next.category_id, next.priority, next.note, v.date] },
       ]))
     }
     const lack = short(wallets, [next], v.id ? [tx] : [])
-    if (lack) return setError(`Saldo bisa dipakai di ${lack.name} tidak cukup`)
+    if (lack) return setError(T.app.notEnough(lack.name))
     act(() => save('transactions', next))
   }
   const del = async () => {
     const lack = short(wallets, [], [tx])
-    if (lack) return setError(`Tidak bisa dihapus, saldo bisa dipakai di ${lack.name} akan minus`)
-    if (await ask({ title: 'Hapus transaksi?', body: `${KIND[tx.kind]} ${rupiah(tx.amount)}, ${day(tx.date, true)}`, action: 'Hapus', danger: true }))
+    if (lack) return setError(T.tx.cantDelete(lack.name))
+    if (await ask({ title: T.tx.deleteTitle, body: `${L.kind[tx.kind]} ${rupiah(tx.amount)}${T.common.separator}${day(tx.date, true)}`, action: T.common.delete, danger: true }))
       act(() => remove('transactions', tx.id!), 'transactions' + tx.id)
   }
 
@@ -104,39 +105,39 @@ export function TxSheet({ tx, use, data, close, refresh, removed }: Props) {
 
   return <form className="sheet entry" onSubmit={e => { e.preventDefault(); submit() }}>
     <header>
-      <button type="button" className="quiet" onClick={close}>Batal</button>
-      <h2>{use ? 'Pakai target' : tx.id ? 'Ubah transaksi' : 'Catat'}</h2>
-      {tx.id ? <button type="button" className="quiet danger" disabled={busy} onClick={del}>Hapus</button> : <span />}
+      <button type="button" className="quiet" onClick={close}>{T.common.cancel}</button>
+      <h2>{use ? T.tx.useGoal : tx.id ? T.tx.edit : T.tx.new}</h2>
+      {tx.id ? <button type="button" className="quiet danger" disabled={busy} onClick={del}>{T.common.delete}</button> : <span />}
     </header>
-    {!use && <Seg options={KIND} value={v.kind as Kind} onChange={kind => set({ kind, category_id: null })} />}
+    {!use && <Seg options={L.kind} value={v.kind as Kind} onChange={kind => set({ kind, category_id: null })} />}
 
     <div className="body">
-      <output className={`nominal ${v.kind}${v.amount ? '' : ' zero'}${size}`} aria-label={`Nominal Rp${text}`} onClick={() => setPicking(false)}>
+      <output className={`nominal ${v.kind}${v.amount ? '' : ' zero'}${size}`} aria-label={T.tx.amountLabel(`Rp${text}`)} onClick={() => setPicking(false)}>
         <em className="rp">Rp</em>
         {[...text].map((c, i) => <span key={v.amount ? i : 'zero'}>{c}</span>)}
       </output>
 
       <div className="lines">
-        <Line label={transfer ? 'Dari' : 'Dompet'}>
-          <Chips label={transfer ? 'Dari dompet' : 'Dompet'}>
+        <Line label={transfer ? T.common.from : T.common.wallet}>
+          <Chips label={transfer ? T.common.fromWallet : T.common.wallet}>
             {sources.map(w => <Chip key={w.id} on={v.wallet_id === w.id} onClick={() => from(w.id)}>{w.name}</Chip>)}
           </Chips>
         </Line>
-        {transfer ? <Line key="to" label="Ke">
-          <Chips label="Ke dompet">
+        {transfer ? <Line key="to" label={T.common.to}>
+          <Chips label={T.common.toWallet}>
             {wallets.filter(w => w.id !== v.wallet_id).map(w => <Chip key={w.id} on={v.to_wallet_id === w.id} onClick={() => set({ to_wallet_id: w.id })}>{w.name}</Chip>)}
           </Chips>
         </Line> : <div className="line" key={v.kind}>
           <CategoryPick data={data} kind={v.kind as 'income' | 'expense'} value={v.category_id} onChange={category_id => set({ category_id })} />
         </div>}
-        {expense && <Line label="Prioritas">
-          <div className="chips" role="group" aria-label="Prioritas">
-            {(Object.keys(PRIO) as (keyof typeof PRIO)[]).map(p => <Chip key={p} on={v.priority === p} onClick={() => set({ priority: v.priority === p ? null : p })}>{PRIO[p]}</Chip>)}
+        {expense && <Line label={T.common.priority}>
+          <div className="chips" role="group" aria-label={T.common.priority}>
+            {(Object.keys(L.priority) as (keyof typeof L.priority)[]).map(p => <Chip key={p} on={v.priority === p} onClick={() => set({ priority: v.priority === p ? null : p })}>{L.priority[p]}</Chip>)}
           </div>
         </Line>}
         <div className="line">
-          <button type="button" className="chip" aria-expanded={picking} aria-label={`Tanggal ${day(v.date, true)}`} onClick={() => setPicking(!picking)}><Svg d={CALENDAR} />{relDay(v.date)}</button>
-          <input ref={note} className="note" value={v.note} maxLength={120} placeholder="Catatan" aria-label="Catatan" enterKeyHint="done"
+          <button type="button" className="chip" aria-expanded={picking} aria-label={T.tx.dateLabel(day(v.date, true))} onClick={() => setPicking(!picking)}><Svg d={CALENDAR} />{relDay(v.date)}</button>
+          <input ref={note} className="note" value={v.note} maxLength={120} placeholder={T.common.note} aria-label={T.common.note} enterKeyHint="done"
             onChange={e => set({ note: e.target.value })} onFocus={() => { setTyping(true); setPicking(false) }} onBlur={() => setTyping(false)}
             onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); e.currentTarget.blur() } }} />
         </div>
@@ -147,7 +148,7 @@ export function TxSheet({ tx, use, data, close, refresh, removed }: Props) {
       {error && <p className="error" role="alert">{error}</p>}
       {picking ? <Calendar value={v.date} onPick={date => { set({ date }); setPicking(false) }} />
         : !typing && <Keypad value={v.amount} onChange={amount => set({ amount })} />}
-      <button className="primary save" disabled={busy}>Simpan</button>
+      <button className="primary save" disabled={busy}>{T.common.save}</button>
     </footer>
   </form>
 }

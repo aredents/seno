@@ -1,6 +1,6 @@
 import { toDate, isAmount } from './excel'
 import { paidOf } from './finance'
-import { KIND, PRIO, TYPE } from './labels'
+import { L } from './i18n'
 import { insert } from './sql'
 import type { Budget, Category, Data, Debt, Move, Payment, Rule, Statement, Target, Tx, Wallet } from './types'
 
@@ -14,17 +14,17 @@ export const toBackup = (data: Data, now: Date): Backup => ({
 // Diperiksa penuh sebelum data lama disentuh.
 export function parseBackup(json: string): Backup {
   let b: any
-  try { b = JSON.parse(json) } catch { throw new Error('File bukan JSON') }
-  if (b?.app !== 'seno' && b?.app !== 'montra') throw new Error('Bukan backup Seno') // 'montra' = nama lama
+  try { b = JSON.parse(json) } catch { throw new Error(L.backup.notJson) }
+  if (b?.app !== 'seno' && b?.app !== 'montra') throw new Error(L.backup.notSeno) // 'montra' = nama lama
   b.app = 'seno'
-  if (![1, 2, 3, 4, 5, 6].includes(b.version)) throw new Error('Versi backup tidak didukung')
+  if (![1, 2, 3, 4, 5, 6].includes(b.version)) throw new Error(L.backup.version)
   if (b.version === 1) { b.targets = []; b.moves = [] } // backup lama belum punya target
   if (b.version < 3) b.budgets = [] // atau budget
   if (b.version < 5) b.rules = []
   if (b.version < 6) { b.debts = []; b.payments = [] }
   // Versi lama bisa menyimpan jadwal bulanan bertanggal 0, yang jalannya sama dengan akhir bulan.
   if (Array.isArray(b.rules)) for (const r of b.rules) if (r?.every === 'month' && r.day === 0) r.day = 31
-  const broken = () => new Error('Isi backup rusak')
+  const broken = () => new Error(L.backup.broken)
   const ids = (list: any): Set<number> => {
     if (!Array.isArray(list) || !list.every(x => Number.isSafeInteger(x?.id) && x.id > 0)) throw broken()
     const set = new Set<number>(list.map(x => x.id))
@@ -41,12 +41,12 @@ export function parseBackup(json: string): Backup {
   ids(b.payments)
   const name = (x: any) => typeof x.name === 'string' && x.name.trim() !== ''
   const ok = wallets.size > 0
-    && b.wallets.every((w: any) => name(w) && Object.hasOwn(TYPE, w.type) && Number.isSafeInteger(w.initial_balance))
+    && b.wallets.every((w: any) => name(w) && Object.hasOwn(L.walletType, w.type) && Number.isSafeInteger(w.initial_balance))
     && b.categories.every((c: any) => name(c) && (c.kind === 'income' || c.kind === 'expense'))
-    && b.transactions.every((t: any) => Object.hasOwn(KIND, t.kind) && isAmount(t.amount)
+    && b.transactions.every((t: any) => Object.hasOwn(L.kind, t.kind) && isAmount(t.amount)
       && typeof t.date === 'string' && toDate(t.date) === t.date && typeof t.note === 'string'
       && wallets.has(t.wallet_id) && (t.kind === 'transfer' ? wallets.has(t.to_wallet_id) && t.to_wallet_id !== t.wallet_id : t.to_wallet_id === null)
-      && (t.category_id === null || categories.has(t.category_id)) && (t.priority === null || Object.hasOwn(PRIO, t.priority)))
+      && (t.category_id === null || categories.has(t.category_id)) && (t.priority === null || Object.hasOwn(L.priority, t.priority)))
   const held = new Map<string, number>()
   const targetsOk = b.targets.every((t: any) => name(t) && isAmount(t.amount) && (t.deadline === null || toDate(t.deadline) === t.deadline))
     && b.moves.every((m: any) => {
@@ -62,9 +62,9 @@ export function parseBackup(json: string): Backup {
     slots.add(key)
     return expense.has(x.category_id) && /^\d{4}-(0[1-9]|1[0-2])$/.test(x.month) && (x.amount === 0 || isAmount(x.amount))
   })
-  const rulesOk = ok && b.rules.every((r: any) => typeof r.name === 'string' && typeof r.note === 'string' && Object.hasOwn(KIND, r.kind) && isAmount(r.amount)
+  const rulesOk = ok && b.rules.every((r: any) => typeof r.name === 'string' && typeof r.note === 'string' && Object.hasOwn(L.kind, r.kind) && isAmount(r.amount)
     && wallets.has(r.wallet_id) && (r.kind === 'transfer' ? wallets.has(r.to_wallet_id) && r.to_wallet_id !== r.wallet_id && r.every === null : r.to_wallet_id === null)
-    && (r.category_id === null || categories.has(r.category_id)) && (r.priority === null || Object.hasOwn(PRIO, r.priority))
+    && (r.category_id === null || categories.has(r.category_id)) && (r.priority === null || Object.hasOwn(L.priority, r.priority))
     && Number.isInteger(r.day) && r.day >= 0 && r.day <= 31 && (r.paused === 0 || r.paused === 1)
     && (r.every === null || (['day', 'week', 'month'].includes(r.every) && toDate(r.next) === r.next && r.next !== null && (r.every !== 'month' || r.day > 0))))
   const source = (x: any) => (x.wallet_id === null || wallets.has(x.wallet_id)) && isAmount(x.amount) && toDate(x.date) === x.date && x.date !== null

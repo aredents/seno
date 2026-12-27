@@ -1,11 +1,11 @@
 // Jembatan ke NotifyPlugin.java. Pilihan pengingat milik HP ini, jadi tidak ikut backup.
 import { Capacitor, registerPlugin } from '@capacitor/core'
-import { reminderPlan, type Data, type ReminderPrefs } from '@seno/core'
+import { L, reminderPlan, type Data, type ReminderPrefs } from '@seno/core'
 import { today } from './ui'
 
 type Status = { allowed: boolean; xiaomi: boolean }
 export const Notify = registerPlugin<{
-  sync(o: { plan: ReturnType<typeof reminderPlan> }): Promise<void>
+  sync(o: { plan: ReturnType<typeof reminderPlan> & { text: { channel: string; testTitle: string; testBody: string } } }): Promise<void>
   status(): Promise<Status>
   request(): Promise<Status>
   test(): Promise<void>
@@ -20,5 +20,8 @@ export function loadPrefs(): ReminderPrefs {
 export const storePrefs = (prefs: ReminderPrefs) => localStorage.setItem(KEY, JSON.stringify(prefs))
 
 export async function syncReminders(data: Data, prefs = loadPrefs()) {
-  if (Capacitor.isNativePlatform()) await Notify.sync({ plan: reminderPlan(data, prefs, today()) })
+  if (!Capacitor.isNativePlatform()) return
+  // Nama channel dan teks tes ikut disimpan supaya sisi Android memakai bahasa yang sama.
+  const { channel, testTitle, testBody } = L.reminder
+  await Notify.sync({ plan: { ...reminderPlan(data, prefs, today()), text: { channel, testTitle, testBody } } })
 }

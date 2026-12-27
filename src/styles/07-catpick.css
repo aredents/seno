@@ -9,3 +9,10 @@ nav button{font-size:11px}
 .rows>.row>span:last-child{flex:none;white-space:nowrap}
 .lead>span{min-width:0}
 .home .rows small,.history .rows small{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+
+/* Huruf Jepang tidak dirapatkan, dan tidak dipotong di tengah kata pada tombol kecil. */
+:lang(ja) body,:lang(ja) .top h1{letter-spacing:0}
+:lang(ja) body{line-break:strict}
+
+/* Baris kategori lain di peringatan budget Beranda tidak menempel ke angkanya. */
+.home .rows .meter small{display:flex}

@@ -2,8 +2,10 @@ import { useRef, useState } from 'react'
 import { ask } from './confirm'
 import writeXlsxFile from 'write-excel-file/browser'
 import readXlsxFile from 'read-excel-file/browser'
-import { exportSheets, importStatements, parseBackup, parseImport, restoreStatements, short, templateSheets, toBackup, type Data, type Period } from '@seno/core'
+import { clock, exportSheets, findTxSheet, importStatements, L, parseBackup, parseImport, restoreStatements, short, templateSheets, toBackup, type Data, type Period } from '@seno/core'
+import { day } from './date'
 import { runAll } from './db'
+import { T } from './i18n'
 import { saveFile } from './files'
 import { Row, rupiah, Seg, today } from './ui'
 
@@ -29,7 +31,7 @@ export function DataTab({ data, refresh }: { data: Data; refresh: () => Promise<
     } catch (e: any) { setMessage({ text: String(e?.message ?? e), error: true }) }
     setBusy(false)
   }
-  const saved = async (ok: Promise<boolean>) => (await ok) ? 'File tersimpan' : undefined
+  const saved = async (ok: Promise<boolean>) => (await ok) ? T.data.saved : undefined
 
   const exportExcel = () => act(() => saved(excel(`seno-${stamp()}.xlsx`, exportSheets(data, period, today()))))
   const template = () => act(() => saved(excel('seno-template.xlsx', templateSheets(data))))
@@ -37,31 +39,32 @@ export function DataTab({ data, refresh }: { data: Data; refresh: () => Promise<
     new Blob([JSON.stringify(toBackup(data, new Date()))], { type: 'application/json' }))))
 
   const importExcel = (file: File) => act(async () => {
-    const sheets = await readXlsxFile(file).catch(() => { throw new Error('File Excel tidak bisa dibaca') })
-    const rows = sheets.find(s => s.sheet === 'Transaksi')?.data
-    if (!rows) throw new Error('Bukan template Seno')
+    const sheets = await readXlsxFile(file).catch(() => { throw new Error(T.data.unreadable) })
+    const rows = findTxSheet(sheets)?.data
+    if (!rows) throw new Error(L.import.notTemplate)
     const { txs, categories, skipped, errors } = parseImport(rows, data)
-    if (errors.length) throw new Error([...errors.slice(0, 5), errors.length > 5 ? `dan ${errors.length - 5} baris lain` : ''].filter(Boolean).join('\n'))
-    if (!txs.length) return skipped ? `Tidak ada yang baru, ${skipped} transaksi sudah ada` : 'File kosong'
+    if (errors.length) throw new Error([...errors.slice(0, 5), errors.length > 5 ? T.data.moreRows(errors.length - 5) : ''].filter(Boolean).join('\n'))
+    if (!txs.length) return skipped ? T.data.nothingNew(skipped) : T.data.emptyFile
     const lack = short(data.wallets, txs)
-    if (lack) throw new Error(`Saldo bisa dipakai di ${lack.name} tidak cukup`)
+    if (lack) throw new Error(T.app.notEnough(lack.name))
     const sum = (kind: string) => rupiah(txs.reduce((n, t) => n + (t.kind === kind ? t.amount : 0), 0))
-    if (!await ask({ title: `Tambah ${txs.length} transaksi?`, action: 'Tambah', body: [`Masuk ${sum('income')}`, `Keluar ${sum('expense')}`, `Transfer ${sum('transfer')}`,
-      categories.length ? `Kategori baru: ${categories.map(c => c.name).join(', ')}` : '',
-      skipped ? `Dilewati karena sudah ada: ${skipped}` : ''].filter(Boolean).join('\n') })) return
+    if (!await ask({ title: T.data.addTitle(txs.length), action: T.common.add, body: [...(['income', 'expense', 'transfer'] as const).map(k => `${L.kind[k]} ${sum(k)}`),
+      categories.length ? T.data.newCategories(categories.map(c => c.name).join(T.common.separator)) : '',
+      skipped ? T.data.skipped(skipped) : ''].filter(Boolean).join('\n') })) return
     await runAll(importStatements(categories, txs))
     await refresh()
-    return `${txs.length} transaksi ditambahkan`
+    return T.data.added(txs.length)
   })
 
   const restore = (file: File) => act(async () => {
     const b = parseBackup(await file.text())
-    const date = new Date(b.exported_at).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' })
-    if (!await ask({ title: 'Timpa semua data?', action: 'Timpa', danger: true,
-      body: `Backup ${date}\n${b.wallets.length} dompet, ${b.transactions.length} transaksi.\nData sekarang (${data.txs.length} transaksi) akan hilang.` })) return
+    const at = new Date(b.exported_at)
+    const date = Number.isNaN(at.getTime()) ? '?' : `${day(at.toLocaleDateString('sv'), true)} ${clock(at.getHours() * 60 + at.getMinutes())}`
+    if (!await ask({ title: T.data.replaceTitle, action: T.data.replace, danger: true,
+      body: T.data.replaceBody(date, b.wallets.length, b.transactions.length, data.txs.length) })) return
     await runAll(restoreStatements(b))
     await refresh()
-    return 'Data dipulihkan'
+    return T.data.restored
   })
 
   const picker = (ref: typeof excelInput, use: (f: File) => void, accept?: string) =>
@@ -73,16 +76,16 @@ export function DataTab({ data, refresh }: { data: Data; refresh: () => Promise<
 
   return <>
     <div className="head"><h2>Excel</h2></div>
-    <Seg options={{ month: 'Bulan ini', year: 'Tahun ini', all: 'Semua' }} value={period} onChange={setPeriod} />
+    <Seg options={T.data.periods} value={period} onChange={setPeriod} />
     <div className="list gap">
-      <Row title="Export" disabled={busy} onClick={exportExcel} />
-      <Row title="Import" disabled={busy} onClick={() => excelInput.current?.click()} />
-      <Row title="Template import" disabled={busy} onClick={template} />
+      <Row title={T.data.export} disabled={busy} onClick={exportExcel} />
+      <Row title={T.data.import} disabled={busy} onClick={() => excelInput.current?.click()} />
+      <Row title={T.data.template} disabled={busy} onClick={template} />
     </div>
-    <div className="head"><h2>Backup</h2></div>
+    <div className="head"><h2>{T.data.backupTitle}</h2></div>
     <div className="list">
-      <Row title="Backup JSON" disabled={busy} onClick={backup} />
-      <Row title="Restore" sub="Menimpa semua data" disabled={busy} onClick={() => jsonInput.current?.click()} />
+      <Row title={T.data.backup} disabled={busy} onClick={backup} />
+      <Row title={T.data.restore} sub={T.data.overwrites} disabled={busy} onClick={() => jsonInput.current?.click()} />
     </div>
     {message && <p className={message.error ? 'error' : 'status'} role="status">{message.text}</p>}
     {picker(excelInput, importExcel, `.xlsx,${XLSX}`)}

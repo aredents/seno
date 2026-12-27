@@ -1,3 +1,4 @@
+import { T } from './i18n'
 import { useEffect, useRef, type CSSProperties, type FormEvent, type ReactNode } from 'react'
 import { Icon, Svg } from './icons'
 
@@ -21,7 +22,7 @@ export const Meter = ({ title, aside, held, of, note, tone, state, onClick }: { 
   <button type="button" className={['meter', tone, state].filter(Boolean).join(' ')} onClick={onClick}>
     <span><span>{title}</span><span className="aside">{aside}</span></span>
     <div className="bar"><i style={{ width: `${share(held, of)}%` }} /></div>
-    <small><span>{fmt.format(held)} dari {fmt.format(of)}</span>{note && <span>{note}</span>}</small>
+    <small><span>{T.target.progress(fmt.format(held), fmt.format(of))}</span>{note && <span>{note}</span>}</small>
   </button>
 export const Row = ({ title, sub, value, tone, disabled, state, onClick, icon }: { icon?: string; title: string; sub?: ReactNode; value?: ReactNode; tone?: string; disabled?: boolean; state?: 'enter' | 'leave'; onClick: () => void }) =>
   <button type="button" className={state ? `row ${state}` : 'row'} disabled={disabled} onClick={onClick}><span className="lead">{icon && <Icon id={icon} />}<span><b>{title}</b>{sub && <small>{sub}</small>}</span></span>{value ? <span className={tone}>{value}</span> : <span className="end"><Svg d="M9 6l6 6-6 6" /></span>}</button>
@@ -49,12 +50,12 @@ export const Chip = ({ on, onClick, children }: { on: boolean; onClick: () => vo
   <button type="button" className="chip" aria-pressed={on} onClick={onClick}>{children}</button>
 
 // Kerangka sheet isian: judul di tengah, Hapus di kanan, Simpan lebar di bawah.
-export function SheetForm({ title, close, onSubmit, onDelete, busy, error, action = 'Simpan', children }: { title: string; close: () => void; onSubmit: () => void; onDelete?: () => void; busy: boolean; error: string; action?: string; children: ReactNode }) {
+export function SheetForm({ title, close, onSubmit, onDelete, busy, error, action = T.common.save, children }: { title: string; close: () => void; onSubmit: () => void; onDelete?: () => void; busy: boolean; error: string; action?: string; children: ReactNode }) {
   return <form className="sheet" onSubmit={(e: FormEvent) => { e.preventDefault(); onSubmit() }}>
     <header>
-      <button type="button" className="quiet" onClick={close}>Batal</button>
+      <button type="button" className="quiet" onClick={close}>{T.common.cancel}</button>
       <h2>{title}</h2>
-      {onDelete ? <button type="button" className="quiet danger" disabled={busy} onClick={onDelete}>Hapus</button> : <span />}
+      {onDelete ? <button type="button" className="quiet danger" disabled={busy} onClick={onDelete}>{T.common.delete}</button> : <span />}
     </header>
     {children}
     {error && <p className="error" role="alert">{error}</p>}

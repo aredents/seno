@@ -1,4 +1,5 @@
 // Ikon garis 24px, monokrom: warnanya mengikuti teks di sekitarnya.
+import { slotOf } from '@seno/core'
 export const ICONS: Record<string, string> = {
   food: 'M7 3v18M4 3v5a3 3 0 0 0 6 0V3M17 21V3c-2 1-3 4-3 7v3h3',
   coffee: 'M5 8h12v6a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5zM17 10h1a2.5 2.5 0 0 1 0 5h-1M9 2v3M13 2v3',
@@ -17,10 +18,12 @@ export const ICONS: Record<string, string> = {
   tag: 'M3 12V4h8l10 10-7 7zM7.5 8.5h.01',
   swap: 'M4 8h15l-4-4M20 16H5l4 4',
 }
-const BY_NAME: Record<string, string> = { makan: 'food', transportasi: 'car', belanja: 'bag', tagihan: 'bill', kesehatan: 'health', hiburan: 'play', gaji: 'work', bonus: 'gift' }
+// Ikon untuk nama bawaan yang belum punya ikon sendiri, urut seperti `defaults` di engine.
+const BY_SLOT = { expense: ['food', 'car', 'bag', 'bill', 'health', 'play'], income: ['work', 'gift'] }
 
+const byName = (name: string) => BY_SLOT.expense[slotOf('expense', name)] ?? BY_SLOT.income[slotOf('income', name)]
 export const iconOf = (c?: { name?: string; icon?: string | null }) =>
-  c?.icon && Object.hasOwn(ICONS, c.icon) ? c.icon : BY_NAME[c?.name?.toLowerCase() ?? ''] ?? 'tag'
+  c?.icon && Object.hasOwn(ICONS, c.icon) ? c.icon : byName(c?.name ?? '') ?? 'tag'
 
 export const Svg = ({ d }: { d: string }) =>
   <svg className="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>

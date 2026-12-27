@@ -1,3 +1,4 @@
+import { T } from './i18n'
 import { Capacitor } from '@capacitor/core'
 import { CapacitorSQLite, SQLiteConnection, type SQLiteDBConnection } from '@capacitor-community/sqlite'
 
@@ -17,8 +18,8 @@ CREATE TABLE transactions(id INTEGER PRIMARY KEY, kind TEXT NOT NULL CHECK(kind 
   CHECK((kind='transfer') = (to_wallet_id IS NOT NULL)), CHECK(to_wallet_id IS NULL OR to_wallet_id<>wallet_id));
 CREATE INDEX tx_date ON transactions(date);
 INSERT INTO wallets(name,type) VALUES('Cash','cash'),('Bank','bank'),('E-wallet','ewallet');
-INSERT INTO categories(name,kind) VALUES('Makan','expense'),('Transportasi','expense'),('Belanja','expense'),('Tagihan','expense'),
-('Kesehatan','expense'),('Hiburan','expense'),('Lainnya','expense'),('Gaji','income'),('Bonus','income'),('Lainnya','income');
+INSERT INTO categories(name,kind) VALUES('Food','expense'),('Transport','expense'),('Shopping','expense'),('Bills','expense'),
+('Health','expense'),('Entertainment','expense'),('Other','expense'),('Salary','income'),('Bonus','income'),('Other','income');
 PRAGMA user_version=1;`
 
 const V2 = `
@@ -115,6 +116,6 @@ export const remove = (table: Table, id: number) => run(`DELETE FROM ${table} WH
 
 // Banyak perubahan dalam satu transaksi: gagal satu, batal semua.
 export async function runAll(set: { statement: string; values: unknown[] }[]) {
-  if (!Capacitor.isNativePlatform()) throw new Error('Hanya bisa di aplikasi Android')
+  if (!Capacitor.isNativePlatform()) throw new Error(T.app.androidOnly)
   await (await getDb()).executeSet(set, true)
 }

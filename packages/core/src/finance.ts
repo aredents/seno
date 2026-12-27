@@ -1,4 +1,4 @@
-import { PRIO } from './labels'
+import { L } from './i18n'
 import type { Category, Data, Move, Payment, Tx, Wallet } from './types'
 
 export const paidOf = (payments: Payment[], debt: number) => payments.reduce((n, p) => n + (p.debt_id === debt ? p.amount : 0), 0)
@@ -37,7 +37,7 @@ export const cashFlow = (txs: Data['txs'], end: string) => Array.from({ length: 
 
 export function prioritySplit(txs: Data['txs'], month: string) {
   const spent = txs.filter(t => t.kind === 'expense' && t.date.startsWith(month))
-  return [...Object.entries(PRIO), ['none', 'Tanpa label'] as const].map(([key, name]) =>
+  return [...Object.entries(L.priority), ['none', L.noLabel] as const].map(([key, name]) =>
     ({ key, name, amount: spent.reduce((n, t) => n + ((t.priority ?? 'none') === key ? t.amount : 0), 0) }))
 }
 

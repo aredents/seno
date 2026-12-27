@@ -4,11 +4,12 @@ import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { budgetAlert, clock, type Data, type ReminderPrefs } from '@seno/core'
 import { Sheet } from './motion'
+import { T } from './i18n'
 import { loadPrefs, Notify, storePrefs, syncReminders } from './notify'
 import { Row, today } from './ui'
 
 type Slot = keyof ReminderPrefs
-const SLOTS: Record<Slot, string> = { evening: 'Catat tiap malam', morning: 'Budget tiap pagi' }
+const SLOTS: Slot[] = ['evening', 'morning']
 const two = (n: number) => String(n).padStart(2, '0')
 
 // Pemilih jam sendiri: input jam bawaan ikut bahasa HP.
@@ -21,14 +22,14 @@ function TimeSheet({ title, value, onPick, close }: { title: string; value: numb
   </>
   return <div className="sheet">
     <header>
-      <button type="button" className="quiet" onClick={close}>Batal</button>
+      <button type="button" className="quiet" onClick={close}>{T.common.cancel}</button>
       <h2>{title}</h2>
       <span />
     </header>
     <p className="clockface">{clock(hour * 60 + minute)}</p>
-    {grid('Jam', Array.from({ length: 24 }, (_, i) => i), hour, setHour)}
-    {grid('Menit', Array.from({ length: 12 }, (_, i) => i * 5), minute, setMinute)}
-    <button type="button" className="primary save" onClick={() => { onPick(hour * 60 + minute); close() }}>Simpan</button>
+    {grid(T.reminder.hour, Array.from({ length: 24 }, (_, i) => i), hour, setHour)}
+    {grid(T.reminder.minute, Array.from({ length: 12 }, (_, i) => i * 5), minute, setMinute)}
+    <button type="button" className="primary save" onClick={() => { onPick(hour * 60 + minute); close() }}>{T.common.save}</button>
   </div>
 }
 
@@ -61,32 +62,32 @@ export function Reminders({ data }: { data: Data }) {
     update(slot, { on })
     if (on && native) await Notify.request().then(setStatus, fail)
   }
-  const test = () => Notify.test().then(() => setMessage({ text: 'Notifikasi tes muncul sekitar 1 menit lagi. Boleh tutup aplikasinya.' }), fail)
+  const test = () => Notify.test().then(() => setMessage({ text: T.reminder.testSent }), fail)
 
   const active = prefs.evening.on || prefs.morning.on
   const quiet = prefs.morning.on && !budgetAlert(data, today().slice(0, 7))
 
   return <>
     <div className="list">
-      {(Object.keys(SLOTS) as Slot[]).map(slot => <div key={slot} className="remind">
-        <button type="button" className="row" onClick={() => setPicking(slot)} aria-label={`Ubah jam ${SLOTS[slot]}`}>
-          <span><b>{SLOTS[slot]}</b><small>{clock(prefs[slot].at)}{slot === 'morning' && ', kalau sudah 70% ke atas'}</small></span>
+      {SLOTS.map(slot => <div key={slot} className="remind">
+        <button type="button" className="row" onClick={() => setPicking(slot)} aria-label={T.reminder.changeTime(T.reminder.slots[slot])}>
+          <span><b>{T.reminder.slots[slot]}</b><small>{clock(prefs[slot].at)}{slot === 'morning' && T.common.separator + T.reminder.whenOver}</small></span>
         </button>
-        <button type="button" role="switch" className="switch" aria-checked={prefs[slot].on} aria-label={SLOTS[slot]} onClick={() => toggle(slot)}><i /></button>
+        <button type="button" role="switch" className="switch" aria-checked={prefs[slot].on} aria-label={T.reminder.slots[slot]} onClick={() => toggle(slot)}><i /></button>
       </div>)}
-      {active && !status.allowed && <Row title="Notifikasi diblokir" sub="Ketuk untuk mengizinkan" onClick={() => Notify.open({ target: 'notifications' }).catch(fail)} />}
-      {active && status.allowed && native && <Row title="Tes notifikasi" onClick={test} />}
+      {active && !status.allowed && <Row title={T.reminder.blocked} sub={T.reminder.allow} onClick={() => Notify.open({ target: 'notifications' }).catch(fail)} />}
+      {active && status.allowed && native && <Row title={T.reminder.test} onClick={test} />}
     </div>
-    {quiet && <p className="status">Belum ada budget yang mencapai 70%, jadi pagi belum dijadwalkan.</p>}
+    {quiet && <p className="status">{T.reminder.quiet}</p>}
     {active && status.xiaomi && <>
-      <p className="status">Di Xiaomi/Redmi, nyalakan Autostart dan atur penghemat baterai ke Tanpa batasan. Tanpa itu pengingat bisa tidak muncul.</p>
+      <p className="status">{T.reminder.xiaomi}</p>
       <div className="list gap">
-        <Row title="Autostart" onClick={() => Notify.open({ target: 'autostart' }).catch(fail)} />
-        <Row title="Penghemat baterai" sub="Di halaman info aplikasi" onClick={() => Notify.open({ target: 'app' }).catch(fail)} />
+        <Row title={T.reminder.autostart} onClick={() => Notify.open({ target: 'autostart' }).catch(fail)} />
+        <Row title={T.reminder.battery} sub={T.reminder.batterySub} onClick={() => Notify.open({ target: 'app' }).catch(fail)} />
       </div>
     </>}
     {message && <p className={message.error ? 'error' : 'status'} role="status">{message.text}</p>}
     {picking && createPortal(<Sheet onClosed={() => setPicking(undefined)}>{close =>
-      <TimeSheet title={SLOTS[picking]} value={prefs[picking].at} onPick={at => update(picking, { at })} close={close} />}</Sheet>, document.body)}
+      <TimeSheet title={T.reminder.slots[picking]} value={prefs[picking].at} onPick={at => update(picking, { at })} close={close} />}</Sheet>, document.body)}
   </>
 }

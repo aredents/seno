@@ -32,7 +32,7 @@ public class NotifyReceiver extends BroadcastReceiver {
         }
         String slot = intent.getStringExtra("slot");
         if ("test".equals(slot)) {
-            show(context, TEST, "Tes pengingat", "Notifikasi Seno berfungsi.");
+            show(context, TEST, text(context, "testTitle", "Test reminder"), text(context, "testBody", "Seno notifications are working."));
             return;
         }
         JSONObject item = plan(context).optJSONObject(slot);
@@ -47,6 +47,7 @@ public class NotifyReceiver extends BroadcastReceiver {
 
     static void save(Context context, String plan) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString("plan", plan).apply();
+        channel(context); // nama channel ikut bahasa aplikasi
         apply(context);
     }
 
@@ -66,6 +67,12 @@ public class NotifyReceiver extends BroadcastReceiver {
         } catch (JSONException e) {
             return new JSONObject();
         }
+    }
+
+    /** Teks dalam bahasa aplikasi, ikut dikirim bersama rencana. */
+    private static String text(Context context, String key, String fallback) {
+        JSONObject text = plan(context).optJSONObject("text");
+        return text == null ? fallback : text.optString(key, fallback);
     }
 
     private static int code(String slot) {
@@ -97,7 +104,7 @@ public class NotifyReceiver extends BroadcastReceiver {
     static void channel(Context context) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return;
         context.getSystemService(NotificationManager.class)
-            .createNotificationChannel(new NotificationChannel(CHANNEL, "Pengingat", NotificationManager.IMPORTANCE_DEFAULT));
+            .createNotificationChannel(new NotificationChannel(CHANNEL, text(context, "channel", "Reminders"), NotificationManager.IMPORTANCE_DEFAULT));
     }
 
     static boolean allowed(Context context) {

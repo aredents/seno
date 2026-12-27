@@ -1,3 +1,4 @@
+import { T } from './i18n'
 import { Blank } from './art'
 import { useState } from 'react'
 import { ask } from './confirm'
@@ -10,15 +11,15 @@ import { Chip, Chips, Field, Meter, Money, Rp, share, SheetForm } from './ui'
 
 export type BudgetEdit = { category_id?: number; month: string }
 
-const rest = (spent: number, limit: number) => spent > limit ? <>Lebih <Rp n={spent - limit} /></> : <>Sisa <Rp n={limit - spent} /></>
+const rest = (spent: number, limit: number) => spent > limit ? T.budget.overBy(<Rp n={spent - limit} />) : T.budget.leftOf(<Rp n={limit - spent} />)
 
 function Total({ spent, limit }: { spent: number; limit: number }) {
   const left = useRolling(limit - spent)
   return <section className={`hero total ${budgetTone(spent, limit) ?? ''}`}>
-    <h2>{left < 0 ? 'Lewat budget' : 'Sisa budget'}</h2>
+    <h2>{left < 0 ? T.budget.over : T.budget.left}</h2>
     <p className="amount"><Rp n={Math.abs(left)} /></p>
     <div className="bar"><i style={{ width: `${share(spent, limit)}%` }} /></div>
-    <small><Rp n={spent} /> dari <Rp n={limit} /></small>
+    <small>{T.budget.spentOf(<Rp n={spent} />, <Rp n={limit} />)}</small>
   </section>
 }
 
@@ -30,14 +31,14 @@ export function BudgetView({ data, month, onEdit, state }: { data: Data; month: 
 
   return <div className="budget">
     {set.length > 0 && <Total spent={sum('spent')} limit={sum('limit')} />}
-    <div className="head"><h2>Per kategori</h2>
-      {set.length < rows.length && <button type="button" onClick={() => onEdit({ month })}>Tambah</button>}
+    <div className="head"><h2>{T.budget.perCategory}</h2>
+      {set.length < rows.length && <button type="button" onClick={() => onEdit({ month })}>{T.common.add}</button>}
     </div>
-    {!set.length ? <Blank art="budget" text="Belum ada budget." /> : <div className="rows">{set.map(({ category, limit, spent }) =>
+    {!set.length ? <Blank art="budget" text={T.budget.none} /> : <div className="rows">{set.map(({ category, limit, spent }) =>
       <Meter key={category.id} state={state('budgets' + category.id)} title={category.name} aside={rest(spent, limit)} held={spent} of={limit}
         tone={budgetTone(spent, limit)} onClick={() => onEdit({ category_id: category.id, month })} />)}</div>}
     {loose.length > 0 && <>
-      <div className="head"><h2>Tanpa budget</h2></div>
+      <div className="head"><h2>{T.budget.unbudgeted}</h2></div>
       <div className="rows">{loose.map(({ category, spent }) =>
         <button type="button" className="item" key={category.id} onClick={() => onEdit({ category_id: category.id, month })}><span>{category.name}</span><b><Rp n={spent} /></b></button>)}</div>
     </>}
@@ -58,20 +59,20 @@ export function BudgetSheet({ edit, data, close, refresh, removed }: { edit: Bud
     try { await setBudget(category, edit.month, amount); await done(); close() } catch (e: any) { setError(String(e?.message ?? e)); setBusy(false) }
   }
   const submit = () => {
-    if (!category) return setError('Pilih kategori')
-    if (!limit) return setError('Isi limit')
+    if (!category) return setError(T.budget.pickCategory)
+    if (!limit) return setError(T.budget.enterLimit)
     act(limit, refresh)
   }
 
   const del = async () => {
-    if (await ask({ title: 'Hapus budget?', body: `${current!.category.name}, mulai ${monthName(edit.month)}`, action: 'Hapus', danger: true })) act(0, () => removed('budgets' + category))
+    if (await ask({ title: T.budget.deleteTitle, body: T.budget.fromMonth(current!.category.name, monthName(edit.month)), action: T.common.delete, danger: true })) act(0, () => removed('budgets' + category))
   }
 
-  return <SheetForm title={current?.category.name ?? 'Tambah budget'} close={close} onSubmit={submit} onDelete={current?.limit ? del : undefined} busy={busy} error={error}>
-    {!current && <Chips label="Kategori">
+  return <SheetForm title={current?.category.name ?? T.budget.addTitle} close={close} onSubmit={submit} onDelete={current?.limit ? del : undefined} busy={busy} error={error}>
+    {!current && <Chips label={T.common.category}>
       {free.map(r => <Chip key={r.category.id} on={category === r.category.id} onClick={() => setCategory(r.category.id)}><Icon id={iconOf(r.category)} />{r.category.name}</Chip>)}
     </Chips>}
-    <Field label="Limit per bulan"><Money value={limit} onChange={setLimit} auto={!current?.limit} /></Field>
-    <small className="center">Berlaku mulai {monthName(edit.month)}</small>
+    <Field label={T.budget.limit}><Money value={limit} onChange={setLimit} auto={!current?.limit} /></Field>
+    <small className="center">{T.budget.startsFrom(monthName(edit.month))}</small>
   </SheetForm>
 }

@@ -1,4 +1,5 @@
 // Pilih kategori: 5 tersering di satu baris, semuanya lewat "Semua" dengan grid yang sama seperti Pengaturan.
+import { T } from './i18n'
 import { useState } from 'react'
 import { createPortal } from 'react-dom'
 import { frequent, type Data } from '@seno/core'
@@ -18,13 +19,13 @@ export function CategoryPick({ data, kind, value, onChange }: { data: Data; kind
 
   return <div className="catpick">
     {/* Dipasang ulang setelah memilih dari grid supaya chip terpilih ditarik ke tengah. */}
-    <Chips key={picks} label="Kategori">
+    <Chips key={picks} label={T.common.category}>
       {shown.map(c => <Chip key={c.id} on={value === c.id} onClick={() => onChange(value === c.id ? null : c.id)}><Icon id={iconOf(c)} />{c.name}</Chip>)}
     </Chips>
-    {items.length > shown.length && <button type="button" className="chip" aria-haspopup="dialog" aria-label="Semua kategori"
-      onClick={() => { (document.activeElement as HTMLElement | null)?.blur(); setOpen(true) }}>Semua</button>}
+    {items.length > shown.length && <button type="button" className="chip" aria-haspopup="dialog" aria-label={T.editor.allCategories}
+      onClick={() => { (document.activeElement as HTMLElement | null)?.blur(); setOpen(true) }}>{T.common.all}</button>}
     {open && createPortal(<Sheet onClosed={() => setOpen(false)}>{close => <div className="sheet">
-      <header><button type="button" className="quiet" onClick={close}>Batal</button><h2>Kategori</h2><span /></header>
+      <header><button type="button" className="quiet" onClick={close}>{T.common.cancel}</button><h2>{T.common.category}</h2><span /></header>
       <CategoryGrid items={items} on={value} onPick={c => { onChange(c.id); setKept(c.id); setPicks(n => n + 1); close() }} />
     </div>}</Sheet>, document.body)}
   </div>

@@ -3,9 +3,9 @@ import type { ReactNode } from 'react'
 import { budgetRows, budgetTone, paidOf, savedIn, type Data } from '@seno/core'
 import { Svg } from './icons'
 import { Rp, today } from './ui'
+import { T } from './i18n'
 
-export const PAGES = { budget: 'Budget', target: 'Target', shortcut: 'Shortcut', auto: 'Otomatis', debt: 'Utang & Piutang' } as const
-export type Page = keyof typeof PAGES
+export type Page = 'budget' | 'target' | 'shortcut' | 'auto' | 'debt'
 
 export const Door = ({ title, info, tone, onClick }: { title: string; info: ReactNode; tone?: string; onClick: () => void }) =>
   <button type="button" className={tone ? `door ${tone}` : 'door'} onClick={onClick}>
@@ -27,13 +27,13 @@ export function More({ data, open }: { data: Data; open: (page: Page) => void })
   const owe = rest('owe'), lend = rest('lend')
 
   return <div className="more">
-    <Door title={PAGES.budget} tone={limit ? budgetTone(spent, limit) : undefined} onClick={() => open('budget')}
-      info={!limit ? 'Belum ada' : <>{spent > limit ? 'Lewat' : 'Sisa'} <Rp n={Math.abs(limit - spent)} /> bulan ini</>} />
-    <Door title={PAGES.target} onClick={() => open('target')}
-      info={!goal ? 'Belum ada' : <>Terkumpul <Rp n={held} /> dari <Rp n={goal} /></>} />
-    <Door title={PAGES.shortcut} onClick={() => open('shortcut')} info={shortcuts ? `${shortcuts} tombol` : 'Belum ada'} />
-    <Door title={PAGES.auto} onClick={() => open('auto')} info={autos ? `${autos} jadwal aktif` : 'Belum ada'} />
-    <Door title={PAGES.debt} onClick={() => open('debt')}
-      info={owe || lend ? <>Utang <Rp n={owe} />, piutang <Rp n={lend} /></> : data.debts.length ? 'Semua lunas' : 'Belum ada'} />
+    <Door title={T.more.pages.budget} tone={limit ? budgetTone(spent, limit) : undefined} onClick={() => open('budget')}
+      info={!limit ? T.common.none : (spent > limit ? T.more.budgetOver : T.more.budgetLeft)(<Rp n={Math.abs(limit - spent)} />)} />
+    <Door title={T.more.pages.target} onClick={() => open('target')}
+      info={!goal ? T.common.none : T.more.saved(<Rp n={held} />, <Rp n={goal} />)} />
+    <Door title={T.more.pages.shortcut} onClick={() => open('shortcut')} info={shortcuts ? T.more.buttons(shortcuts) : T.common.none} />
+    <Door title={T.more.pages.auto} onClick={() => open('auto')} info={autos ? T.more.schedules(autos) : T.common.none} />
+    <Door title={T.more.pages.debt} onClick={() => open('debt')}
+      info={owe || lend ? T.more.debts(<Rp n={owe} />, <Rp n={lend} />) : data.debts.length ? T.more.allPaid : T.common.none} />
   </div>
 }

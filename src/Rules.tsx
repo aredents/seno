@@ -3,15 +3,13 @@ import { useState } from 'react'
 import { Blank } from './art'
 import { CategoryPick } from './CategoryPick'
 import { ask } from './confirm'
-import { firstRun, KIND, PRIO, type Data } from '@seno/core'
+import { firstRun, L, type Data } from '@seno/core'
+import { T } from './i18n'
 import { day } from './date'
 import { remove, save, type Rule } from './db'
 import { Chip, Chips, Field, Money, Row, Rp, Seg, SheetForm, today } from './ui'
 
-const EVERY = { day: 'Harian', week: 'Mingguan', month: 'Bulanan' } as const
-const WEEK = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu']
-
-export const ruleName = (r: Rule, data: Data) => r.name || (r.kind === 'transfer' ? 'Transfer' : data.categories.find(c => c.id === r.category_id)?.name ?? KIND[r.kind])
+export const ruleName = (r: Rule, data: Data) => r.name || (r.kind === 'transfer' ? L.kind.transfer : data.categories.find(c => c.id === r.category_id)?.name ?? L.kind[r.kind])
 export const newRule = (auto: boolean, wallet_id: number): Partial<Rule> =>
   ({ name: '', kind: 'expense', amount: 0, wallet_id, to_wallet_id: null, category_id: null, priority: null, note: '', every: auto ? 'month' : null, day: Number(today().slice(8)), paused: 0 })
 
@@ -19,14 +17,14 @@ export function RulesView({ data, auto, onEdit, state }: { data: Data; auto: boo
   const list = data.rules.filter(r => !!r.every === auto)
   const info = (r: Rule) => {
     const wallet = data.wallets.find(w => w.id === r.wallet_id)?.name
-    if (!r.every) return `${KIND[r.kind]}, ${wallet}`
-    const when = r.every === 'day' ? 'Harian' : r.every === 'week' ? `Tiap ${WEEK[r.day]}` : `Tiap tanggal ${r.day}`
-    const status = r.paused ? 'dijeda' : r.next! <= today() ? 'tertunda, saldo kurang' : `berikutnya ${day(r.next!)}`
-    return `${when}, ${wallet}, ${status}`
+    if (!r.every) return [L.kind[r.kind], wallet].join(T.common.separator)
+    const when = r.every === 'day' ? T.rules.everyDay : r.every === 'week' ? T.rules.everyWeek(L.date.weekdays[r.day]!) : T.rules.everyMonth(r.day)
+    const status = r.paused ? T.rules.paused : r.next! <= today() ? T.rules.delayed : T.rules.next(day(r.next!))
+    return [when, wallet, status].join(T.common.separator)
   }
   return <div>
-    <div className="head"><h2>{auto ? 'Jadwal' : 'Tampil di Beranda'}</h2><button type="button" disabled={!data.wallets.length} onClick={() => onEdit(newRule(auto, data.wallets[0]!.id))}>Tambah</button></div>
-    {!list.length ? <Blank art="tx" text={auto ? 'Belum ada jadwal.' : 'Belum ada shortcut.'} />
+    <div className="head"><h2>{auto ? T.rules.schedules : T.rules.onHome}</h2><button type="button" disabled={!data.wallets.length} onClick={() => onEdit(newRule(auto, data.wallets[0]!.id))}>{T.common.add}</button></div>
+    {!list.length ? <Blank art="tx" text={auto ? T.rules.noSchedule : T.rules.noShortcut} />
       : <div className="rows">{list.map(r => <Row key={r.id} state={state('rules' + r.id)} title={ruleName(r, data)} sub={info(r)}
         value={<Rp n={r.amount} sign={r.kind === 'income' ? '+' : r.kind === 'expense' ? '−' : ''} />} tone={r.kind === 'income' ? 'in' : undefined} onClick={() => onEdit(r)} />)}</div>}
   </div>
@@ -44,9 +42,9 @@ export function RuleSheet({ rule, data, close, refresh, removed }: { rule: Parti
     try { await job(); close() } catch (e: any) { setError(String(e?.message ?? e)); setBusy(false) }
   }
   const submit = () => {
-    if (!v.amount) return setError('Isi nominal')
-    if (transfer && (!v.to_wallet_id || v.to_wallet_id === v.wallet_id)) return setError('Pilih dompet tujuan')
-    if (v.every === 'month' && !v.day) return setError('Isi tanggal')
+    if (!v.amount) return setError(T.common.enterAmount)
+    if (transfer && (!v.to_wallet_id || v.to_wallet_id === v.wallet_id)) return setError(T.rules.pickDestination)
+    if (v.every === 'month' && !v.day) return setError(T.rules.enterDay)
     // Jadwal dihitung ulang hanya kalau berubah. Yang hari ini sudah tercatat tidak diulang.
     let next = v.next ?? null
     if (v.every && (!rule.id || v.every !== rule.every || v.day !== rule.day)) {
@@ -66,7 +64,7 @@ export function RuleSheet({ rule, data, close, refresh, removed }: { rule: Parti
     await refresh()
   })
   const del = async () => {
-    if (await ask({ title: `Hapus ${ruleName(v, data)}?`, body: 'Transaksi yang sudah tercatat tetap ada.', action: 'Hapus', danger: true }))
+    if (await ask({ title: T.rules.deleteTitle(ruleName(v, data)), body: T.rules.deleteBody, action: T.common.delete, danger: true }))
       act(async () => { await remove('rules', v.id); removed('rules' + v.id) })
   }
   const wallets = (label: string, value: number | null, pick: (id: number) => void) => <>
@@ -74,19 +72,19 @@ export function RuleSheet({ rule, data, close, refresh, removed }: { rule: Parti
     <Chips label={label}>{data.wallets.map(w => <Chip key={w.id} on={value === w.id} onClick={() => pick(w.id)}>{w.name}</Chip>)}</Chips>
   </>
 
-  return <SheetForm title={`${v.id ? 'Ubah' : 'Tambah'} ${auto ? 'jadwal' : 'shortcut'}`} close={close} onSubmit={submit} onDelete={v.id ? del : undefined} busy={busy} error={error}>
-    <Seg options={auto ? { expense: 'Keluar', income: 'Masuk' } as Record<Rule['kind'], string> : KIND} value={v.kind} onChange={kind => set({ kind, category_id: null })} />
+  return <SheetForm title={auto ? (v.id ? T.rules.editSchedule : T.rules.addSchedule) : v.id ? T.rules.editShortcut : T.rules.addShortcut} close={close} onSubmit={submit} onDelete={v.id ? del : undefined} busy={busy} error={error}>
+    <Seg options={auto ? { expense: L.kind.expense, income: L.kind.income } as Record<Rule['kind'], string> : L.kind} value={v.kind} onChange={kind => set({ kind, category_id: null })} />
     <Money value={v.amount} onChange={amount => set({ amount })} auto={!v.id} />
-    <Field label="Nama"><input value={v.name} maxLength={24} placeholder="Opsional" onChange={e => set({ name: e.target.value })} /></Field>
-    {wallets(transfer ? 'Dari' : 'Dompet', v.wallet_id, wallet_id => set({ wallet_id }))}
-    {transfer ? wallets('Ke', v.to_wallet_id, to_wallet_id => set({ to_wallet_id })) : <CategoryPick key={v.kind} data={data} kind={v.kind as 'income' | 'expense'} value={v.category_id} onChange={category_id => set({ category_id })} />}
-    {v.kind === 'expense' && <Chips label="Prioritas">{(Object.keys(PRIO) as (keyof typeof PRIO)[]).map(p => <Chip key={p} on={v.priority === p} onClick={() => set({ priority: v.priority === p ? null : p })}>{PRIO[p]}</Chip>)}</Chips>}
-    <Field label="Catatan"><input value={v.note} maxLength={120} onChange={e => set({ note: e.target.value })} /></Field>
+    <Field label={T.common.name}><input value={v.name} maxLength={24} placeholder={T.common.optional} onChange={e => set({ name: e.target.value })} /></Field>
+    {wallets(transfer ? T.common.from : T.common.wallet, v.wallet_id, wallet_id => set({ wallet_id }))}
+    {transfer ? wallets(T.common.to, v.to_wallet_id, to_wallet_id => set({ to_wallet_id })) : <CategoryPick key={v.kind} data={data} kind={v.kind as 'income' | 'expense'} value={v.category_id} onChange={category_id => set({ category_id })} />}
+    {v.kind === 'expense' && <Chips label={T.common.priority}>{(Object.keys(L.priority) as (keyof typeof L.priority)[]).map(p => <Chip key={p} on={v.priority === p} onClick={() => set({ priority: v.priority === p ? null : p })}>{L.priority[p]}</Chip>)}</Chips>}
+    <Field label={T.common.note}><input value={v.note} maxLength={120} onChange={e => set({ note: e.target.value })} /></Field>
     {auto && <>
-      <Seg options={EVERY} value={v.every!} onChange={every => set({ every, day: every === 'month' ? Number(today().slice(8)) : every === 'week' ? new Date().getDay() : 0 })} />
-      {v.every === 'week' && <Chips label="Hari">{[1, 2, 3, 4, 5, 6, 0].map(d => <Chip key={d} on={v.day === d} onClick={() => set({ day: d })}>{WEEK[d]}</Chip>)}</Chips>}
-      {v.every === 'month' && <Field label="Tanggal (1-31)"><input inputMode="numeric" value={v.day || ''} onChange={e => set({ day: Math.min(31, Number(e.target.value.replace(/\D/g, '').slice(-2))) })} onBlur={() => v.day || set({ day: 1 })} /></Field>}
-      {v.id && <button type="button" disabled={busy} onClick={pause}>{v.paused ? 'Lanjutkan' : 'Jeda'}</button>}
+      <Seg options={T.rules.every} value={v.every!} onChange={every => set({ every, day: every === 'month' ? Number(today().slice(8)) : every === 'week' ? new Date().getDay() : 0 })} />
+      {v.every === 'week' && <Chips label={T.rules.weekday}>{[1, 2, 3, 4, 5, 6, 0].map(d => <Chip key={d} on={v.day === d} onClick={() => set({ day: d })}>{L.date.weekdays[d]}</Chip>)}</Chips>}
+      {v.every === 'month' && <Field label={T.rules.monthDay}><input inputMode="numeric" value={v.day || ''} onChange={e => set({ day: Math.min(31, Number(e.target.value.replace(/\D/g, '').slice(-2))) })} onBlur={() => v.day || set({ day: 1 })} /></Field>}
+      {v.id && <button type="button" disabled={busy} onClick={pause}>{v.paused ? T.rules.resume : T.rules.pause}</button>}
     </>}
   </SheetForm>
 }

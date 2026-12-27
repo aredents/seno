@@ -1,7 +1,8 @@
 // Beranda ringkas: satu kartu, shortcut, dompet, peringatan budget, transaksi terakhir.
 import { useState, type ReactNode } from 'react'
 import { Blank } from './art'
-import { budgetRows, budgetTone, savedIn, type Data } from '@seno/core'
+import { budgetRows, budgetTone, L, savedIn, type Data } from '@seno/core'
+import { T } from './i18n'
 import { Collapse, useRolling } from './motion'
 import { Meter, Rp, today } from './ui'
 
@@ -18,7 +19,7 @@ function Week({ txs }: { txs: Data['txs'] }) {
     d.setDate(d.getDate() - 6 + i)
     const date = d.toLocaleDateString('sv')
     return {
-      date, label: d.toLocaleDateString('id-ID', { weekday: 'short' }),
+      date, label: L.date.shortDays[d.getDay()]!,
       spent: txs.reduce((n, t) => n + (t.kind === 'expense' && t.date.startsWith(date) ? t.amount : 0), 0),
     }
   })
@@ -26,7 +27,7 @@ function Week({ txs }: { txs: Data['txs'] }) {
   const on = days[pick]!
 
   return <div className="week">
-    <p><span>Keluar {pick === 6 ? 'hari ini' : on.label}</span><span><Rp n={on.spent} /></span></p>
+    <p><span>{pick === 6 ? T.home.spentToday : T.home.spentOn(on.label)}</span><span><Rp n={on.spent} /></span></p>
     <div>{days.map((d, i) =>
       <button type="button" key={d.date} aria-pressed={pick === i} aria-label={`${d.label}, Rp${d.spent}`} onClick={() => setPick(i)}>
         <span><i style={{ height: d.spent ? `${Math.max(8, d.spent / top * 100)}%` : 2 }} /></span>
@@ -44,7 +45,7 @@ function Wallets({ data, onEdit }: { data: Data; onEdit: (w: Wallet) => void }) 
   const tap = (id: number) => { setOpen(!(open && id === shown)); setShown(id) }
 
   return <>
-    <div className="head"><h2>Dompet</h2></div>
+    <div className="head"><h2>{T.common.wallets}</h2></div>
     <div className="purses">{data.wallets.map(x =>
       <button type="button" key={x.id} aria-expanded={open && shown === x.id} onClick={() => tap(x.id)}>
         <small>{x.name}</small><b><Rp n={x.balance - x.saved} /></b>
@@ -52,12 +53,12 @@ function Wallets({ data, onEdit }: { data: Data; onEdit: (w: Wallet) => void }) 
     </div>
     <Collapse open={open && !!w}>{w && <div className="purse">
       <dl>
-        <dt>Bisa dipakai</dt><dd><Rp n={w.balance - w.saved} /></dd>
+        <dt>{T.home.available}</dt><dd><Rp n={w.balance - w.saved} /></dd>
         {data.targets.map(t => [t, savedIn(data.moves, t.id, w.id)] as const).filter(([, n]) => n).map(([t, n]) =>
           [<dt key={'t' + t.id}>{t.name}</dt>, <dd key={'d' + t.id}><Rp n={n} /></dd>])}
-        <dt>Total dompet</dt><dd><Rp n={w.balance} /></dd>
+        <dt>{T.home.walletTotal}</dt><dd><Rp n={w.balance} /></dd>
       </dl>
-      <button type="button" onClick={() => onEdit(w)}>Ubah</button>
+      <button type="button" onClick={() => onEdit(w)}>{T.common.edit}</button>
     </div>}</Collapse>
   </>
 }
@@ -76,11 +77,11 @@ export function Home({ data, recent, shortcuts, openHistory, openBudget, editWal
 
   return <>
     <section className="hero">
-      <h2>Bisa dipakai</h2>
+      <h2>{T.home.available}</h2>
       <p className="amount"><Rp n={total} /></p>
       <div className="flows">
-        <Flow label="Masuk bulan ini" value={sum('income')} tone="in" />
-        <Flow label="Keluar bulan ini" value={sum('expense')} />
+        <Flow label={T.home.incomeMonth} value={sum('income')} tone="in" />
+        <Flow label={T.home.expenseMonth} value={sum('expense')} />
       </div>
       <Week txs={txs} />
     </section>
@@ -88,12 +89,12 @@ export function Home({ data, recent, shortcuts, openHistory, openBudget, editWal
     <Wallets data={data} onEdit={editWallet} />
 
     {worst && <div className="rows alert">
-      <Meter title={`Budget ${worst.category.name}`} held={worst.spent} of={worst.limit} tone={budgetTone(worst.spent, worst.limit)}
-        note={hot.length > 1 ? `+${hot.length - 1} kategori lain` : undefined} onClick={openBudget}
-        aside={<>{worst.spent > worst.limit ? 'Lewat' : 'Sisa'} <Rp n={Math.abs(worst.limit - worst.spent)} /></>} />
+      <Meter title={T.home.budgetOf(worst.category.name)} held={worst.spent} of={worst.limit} tone={budgetTone(worst.spent, worst.limit)}
+        note={hot.length > 1 ? T.home.moreCategories(hot.length - 1) : undefined} onClick={openBudget}
+        aside={(worst.spent > worst.limit ? T.budget.overBy : T.budget.leftOf)(<Rp n={Math.abs(worst.limit - worst.spent)} />)} />
     </div>}
 
-    <div className="head"><h2>Terakhir</h2>{txs.length > 0 && <button type="button" onClick={openHistory}>Semua</button>}</div>
-    {txs.length ? <div className="rows">{recent}</div> : <Blank art="tx" text="Belum ada transaksi." />}
+    <div className="head"><h2>{T.home.recent}</h2>{txs.length > 0 && <button type="button" onClick={openHistory}>{T.common.all}</button>}</div>
+    {txs.length ? <div className="rows">{recent}</div> : <Blank art="tx" text={T.home.noTx} />}
   </>
 }
