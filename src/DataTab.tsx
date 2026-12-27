@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import { ask } from './confirm'
 import writeXlsxFile from 'write-excel-file/browser'
 import readXlsxFile from 'read-excel-file/browser'
-import { clock, exportSheets, findTxSheet, importStatements, L, parseBackup, parseImport, restoreStatements, short, templateSheets, toBackup, type Data, type Period } from '@seno/core'
+import { buildReport, bundle, clock, finishBook, findTxSheet, importStatements, L, parseBackup, parseImport, REPORT_KEYS, restoreStatements, short, templateSheets, toBackup, type Data, type Period, type Report, type ReportKey } from '@seno/core'
 import { day } from './date'
 import { runAll } from './db'
 import { T } from './i18n'
@@ -11,8 +11,11 @@ import { Row, rupiah, Seg, today } from './ui'
 
 const XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
 const stamp = () => new Date().toLocaleString('sv').replace(/\D/g, '').replace(/^(\d{8})(\d{4}).*/, '$1-$2')
-const excel = async (name: string, sheets: unknown) =>
-  saveFile(name, new Blob([await writeXlsxFile(sheets as Parameters<typeof writeXlsxFile>[0] & any[]).toBlob()], { type: XLSX }))
+const workbook = (sheets: unknown) =>
+  writeXlsxFile(sheets as Parameters<typeof writeXlsxFile>[0] & any[], { fontFamily: 'Arial', fontSize: 10 }).toBlob()
+const render = async ({ sheets, extras }: Report) =>
+  finishBook(new Uint8Array(await (await workbook(sheets)).arrayBuffer()), extras)
+const blob = (bytes: Uint8Array, type: string) => new Blob([bytes as Uint8Array<ArrayBuffer>], { type })
 
 export function DataTab({ data, refresh }: { data: Data; refresh: () => Promise<unknown> }) {
   const [period, setPeriod] = useState<Period>('month')
@@ -33,8 +36,19 @@ export function DataTab({ data, refresh }: { data: Data; refresh: () => Promise<
   }
   const saved = async (ok: Promise<boolean>) => (await ok) ? T.data.saved : undefined
 
-  const exportExcel = () => act(() => saved(excel(`seno-${stamp()}.xlsx`, exportSheets(data, period, today()))))
-  const template = () => act(() => saved(excel('seno-template.xlsx', templateSheets(data))))
+  const exportOne = (key: ReportKey) => act(async () => {
+    const report = buildReport(key, data, period, today())
+    return saved(saveFile(`${report.file}-${stamp()}.xlsx`, blob(await render(report), XLSX)))
+  })
+  const exportAll = () => act(async () => {
+    const at = stamp(), files: Record<string, Uint8Array> = {}
+    for (const key of REPORT_KEYS) {
+      const report = buildReport(key, data, period, today())
+      files[`${report.file}-${at}.xlsx`] = await render(report)
+    }
+    return saved(saveFile(`seno-export-${at}.zip`, blob(bundle(files), 'application/zip')))
+  })
+  const template = () => act(async () => saved(saveFile('seno-template.xlsx', await workbook(templateSheets(data)))))
   const backup = () => act(() => saved(saveFile(`seno-backup-${stamp()}.json`,
     new Blob([JSON.stringify(toBackup(data, new Date()))], { type: 'application/json' }))))
 
@@ -78,7 +92,11 @@ export function DataTab({ data, refresh }: { data: Data; refresh: () => Promise<
     <div className="head"><h2>Excel</h2></div>
     <Seg options={T.data.periods} value={period} onChange={setPeriod} />
     <div className="list gap">
-      <Row title={T.data.export} disabled={busy} onClick={exportExcel} />
+      {REPORT_KEYS.map(key => <Row key={key} title={L.excel.files[key]} sub={key === 'debts' || key === 'targets' ? T.data.allTime : undefined}
+        disabled={busy} onClick={() => exportOne(key)} />)}
+      <Row title={T.data.exportAll} disabled={busy} onClick={exportAll} />
+    </div>
+    <div className="list gap">
       <Row title={T.data.import} disabled={busy} onClick={() => excelInput.current?.click()} />
       <Row title={T.data.template} disabled={busy} onClick={template} />
     </div>

@@ -89,7 +89,7 @@ export const en = {
   },
   data: {
     periods: { month: 'This month', year: 'This year', all: 'All' },
-    export: 'Export', import: 'Import', template: 'Import template', backupTitle: 'Backup', backup: 'JSON backup',
+    exportAll: 'Export all (ZIP)', allTime: 'All time', import: 'Import', template: 'Import template', backupTitle: 'Backup', backup: 'JSON backup',
     restore: 'Restore', overwrites: 'Replaces all data', saved: 'File saved', unreadable: 'Could not read the Excel file',
     moreRows: (n: number) => `and ${many(n, 'more row')}`,
     nothingNew: (n: number) => `Nothing new, ${many(n, 'transaction')} already recorded`, emptyFile: 'The file is empty',

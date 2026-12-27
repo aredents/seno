@@ -86,7 +86,7 @@ export const id: Text = {
   },
   data: {
     periods: { month: 'Bulan ini', year: 'Tahun ini', all: 'Semua' },
-    export: 'Export', import: 'Import', template: 'Template import', backupTitle: 'Backup', backup: 'Backup JSON',
+    exportAll: 'Export semua (ZIP)', allTime: 'Semua waktu', import: 'Import', template: 'Template import', backupTitle: 'Backup', backup: 'Backup JSON',
     restore: 'Restore', overwrites: 'Menimpa semua data', saved: 'File tersimpan', unreadable: 'File Excel tidak bisa dibaca',
     moreRows: n => `dan ${n} baris lain`,
     nothingNew: n => `Tidak ada yang baru, ${n} transaksi sudah ada`, emptyFile: 'File kosong',

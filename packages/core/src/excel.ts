@@ -1,4 +1,3 @@
-import { budgetRows, paidOf, savedIn } from './finance'
 import { findNamed } from './defaults'
 import { L, MESSAGES } from './i18n'
 import { insert } from './sql'
@@ -11,17 +10,15 @@ export type NewCategory = Omit<Category, 'id'>
 const MAX = 9_999_999_999_999 // sama dengan batas 13 digit di form
 
 const head = (titles: string[]) => titles.map(value => ({ value, fontWeight: 'bold' as const, backgroundColor: '#E8EAED' }))
-const bold = (value: string) => ({ value, fontWeight: 'bold' as const })
-const num = (value: number) => ({ value, type: Number, format: '#,##0' })
 const cols = (...widths: number[]) => widths.map(width => ({ width }))
 
-function txSheet(data: Data, txs: Required<Tx>[]) {
+export function txSheet(data: Data, txs: Required<Tx>[], money = '#,##0') {
   const wallet = (id: number | null) => data.wallets.find(w => w.id === id)?.name ?? null
   return {
-    sheet: L.excel.sheets.tx, stickyRowsCount: 1, columns: cols(13, 11, 16, 18, 18, 18, 11, 40),
+    sheet: L.excel.sheets.tx, stickyRowsCount: 1, orientation: 'landscape' as const, columns: cols(13, 11, 16, 18, 18, 18, 11, 40),
     data: [head(L.excel.txHeaders), ...txs.map(t => [
       { value: new Date(t.date + 'T00:00Z'), type: Date, format: 'yyyy-mm-dd' },
-      L.kind[t.kind], num(t.amount), wallet(t.wallet_id), wallet(t.to_wallet_id),
+      L.kind[t.kind], { value: t.amount, type: Number, format: money }, wallet(t.wallet_id), wallet(t.to_wallet_id),
       data.categories.find(c => c.id === t.category_id)?.name ?? null,
       t.priority ? L.priority[t.priority as keyof typeof L.priority] : null,
       t.note || null,
@@ -29,67 +26,9 @@ function txSheet(data: Data, txs: Required<Tx>[]) {
   }
 }
 
-const nextMonth = (m: string) => {
+export const nextMonth = (m: string) => {
   const [y, n] = m.split('-').map(Number) as [number, number]
   return n === 12 ? `${y + 1}-01` : `${y}-${String(n + 1).padStart(2, '0')}`
-}
-
-export function exportSheets(data: Data, period: Period, today: string) {
-  const prefix = period === 'month' ? today.slice(0, 7) : period === 'year' ? today.slice(0, 4) : ''
-  const txs = data.txs.filter(t => t.date.startsWith(prefix)).reverse() // lama ke baru
-  const total = (list: Required<Tx>[]) => list.reduce((n, t) => n + t.amount, 0)
-  const income = total(txs.filter(t => t.kind === 'income'))
-  const expenses = txs.filter(t => t.kind === 'expense')
-  const perCategory = [null, ...data.categories.map(c => c.id)]
-    .map(id => [data.categories.find(c => c.id === id)?.name ?? L.noCategory, total(expenses.filter(t => t.category_id === id))] as const)
-    .filter(([, n]) => n).sort((a, b) => b[1] - a[1])
-  const x = L.excel
-  const label = period === 'all' ? x.all : period === 'year' ? prefix : L.date.monthYear(Number(today.slice(5, 7)) - 1, Number(today.slice(0, 4)))
-  const summary = {
-    sheet: x.sheets.summary, columns: cols(28, 18),
-    data: [
-      [bold(x.period), label], [],
-      [L.kind.income, num(income)], [L.kind.expense, num(total(expenses))], [x.net, num(income - total(expenses))],
-      [x.balanceNow, num(data.wallets.reduce((n, w) => n + w.balance, 0))], [],
-      head([x.byCategory, x.total]), ...perCategory.map(([name, n]) => [name, num(n)]), [],
-      head([x.byPriority, x.total]),
-      ...Object.entries(L.priority).map(([key, name]) => [name, num(total(expenses.filter(t => t.priority === key)))]),
-      [L.noLabel, num(total(expenses.filter(t => !t.priority)))],
-    ],
-  }
-  const wallets = {
-    sheet: x.sheets.wallets, stickyRowsCount: 1, columns: cols(22, 12, 16, 18, 16, 16),
-    data: [head(x.walletHeaders),
-      ...data.wallets.map(w => [w.name, L.walletType[w.type], num(w.initial_balance), num(w.balance), num(w.saved), num(w.balance - w.saved)])],
-  }
-  const targets = {
-    sheet: x.sheets.targets, stickyRowsCount: 1, columns: cols(28, 16, 16, 13),
-    data: [head(x.targetHeaders),
-      ...data.targets.map(t => [t.name, num(t.amount), num(savedIn(data.moves, t.id)), t.deadline])],
-  }
-  // Bulan yang ikut: bulan ini, Januari sampai sekarang, atau sejak budget pertama.
-  const last = today.slice(0, 7)
-  const months: string[] = []
-  let m = period === 'month' ? last : period === 'year' ? `${prefix}-01` : data.budgets.map(b => b.month).sort()[0] ?? last
-  for (; m <= last; m = nextMonth(m)) months.push(m)
-  const budgets = {
-    sheet: x.sheets.budgets, stickyRowsCount: 1, columns: cols(11, 24, 16, 16, 16),
-    data: [head(x.budgetHeaders),
-      ...months.flatMap(month => budgetRows(data, month).filter(r => r.limit)
-        .map(r => [month, r.category.name, num(r.limit), num(r.spent), num(r.limit - r.spent)]))],
-  }
-  const rules = {
-    sheet: x.sheets.rules, stickyRowsCount: 1, columns: cols(24, 11, 16, 18, 14, 13),
-    data: [head(x.ruleHeaders),
-      ...data.rules.map(r => [r.name || r.note || null, L.kind[r.kind], num(r.amount), data.wallets.find(w => w.id === r.wallet_id)?.name ?? null,
-        r.every ? x.every[r.every] : x.shortcut, r.next])],
-  }
-  const debts = {
-    sheet: x.sheets.debts, stickyRowsCount: 1, columns: cols(24, 10, 16, 16, 16, 18, 13, 13),
-    data: [head(x.debtHeaders),
-      ...data.debts.map(d => { const paid = paidOf(data.payments, d.id); return [d.name, d.kind === 'owe' ? x.owe : x.lend, num(d.amount), num(paid), num(d.amount - paid), data.wallets.find(w => w.id === d.wallet_id)?.name ?? null, d.date, d.deadline] })],
-  }
-  return [summary, txSheet(data, txs), wallets, targets, budgets, rules, debts]
 }
 
 export function templateSheets(data: Data) {

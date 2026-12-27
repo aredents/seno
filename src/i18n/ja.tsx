@@ -86,7 +86,7 @@ export const ja: Text = {
   },
   data: {
     periods: { month: '今月', year: '今年', all: '全期間' },
-    export: 'エクスポート', import: 'インポート', template: 'インポート用テンプレート', backupTitle: 'バックアップ', backup: 'JSONバックアップ',
+    exportAll: 'すべて書き出す（ZIP）', allTime: '全期間', import: 'インポート', template: 'インポート用テンプレート', backupTitle: 'バックアップ', backup: 'JSONバックアップ',
     restore: '復元', overwrites: 'すべてのデータを上書き', saved: 'ファイルを保存しました', unreadable: 'Excelファイルを読み込めません',
     moreRows: n => `ほか${n}行`,
     nothingNew: n => `新しい取引はありません（${n}件は記録済み）`, emptyFile: 'ファイルが空です',
