@@ -57,6 +57,13 @@ Without Docker you need Node 24, JDK 21, and Android SDK 36, then `npm ci && npm
 
 A debug APK cannot be installed over a release, because the signing keys differ.
 
+### Releasing
+
+1. Add the repository secrets `SENO_KEYSTORE_BASE64` and `SENO_KEYSTORE_PASSWORD` (key alias `seno`).
+2. Set the new version in `package.json` and `packages/core/package.json`, then run `npm install`.
+3. Update the version in this file.
+4. Run the **Release** workflow from the Actions tab.
+
 ## Disclaimer
 
 This is a vibe-coded project: it was built with AI assistance. It comes with no warranty, so keep your own backups. To use the app, install it from [Releases](../../releases). To build on it, start from [Packages](../../packages).
