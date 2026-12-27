@@ -22,4 +22,4 @@ export const libs = ${JSON.stringify(libs)}`
   },
 })
 
-export default defineConfig({ plugins: [react(), about()] })
+export default defineConfig({ base: './', plugins: [react(), about()] })

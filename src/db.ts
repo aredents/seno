@@ -1,4 +1,3 @@
-import { T } from './i18n'
 import { Capacitor } from '@capacitor/core'
 import { CapacitorSQLite, SQLiteConnection, type SQLiteDBConnection } from '@capacitor-community/sqlite'
 
@@ -6,6 +5,8 @@ import type { Budget, Category, Debt, Move, Payment, Rule, Table, Target, Tx, Wa
 
 const sqlite = new SQLiteConnection(CapacitorSQLite)
 const NAME = 'seno'
+const web = !Capacitor.isNativePlatform()
+const persist = async () => { if (web) await sqlite.saveToStore(NAME) }
 
 // Uang disimpan sebagai integer Rupiah.
 const V1 = `
@@ -59,7 +60,19 @@ export type * from '@seno/core'
 
 let ready: Promise<SQLiteDBConnection> | undefined
 
+async function initWeb() {
+  if (!web) return
+  await customElements.whenDefined('jeep-sqlite')
+  const jeep = document.querySelector('jeep-sqlite') as (HTMLElement & { isStoreOpen?: () => Promise<boolean> }) | null
+  // Tunggu elemen selesai membuka IndexedDB sebelum web store dipakai.
+  for (let i = 0; i < 50 && jeep?.isStoreOpen && !(await jeep.isStoreOpen()); i++) {
+    await new Promise(resolve => setTimeout(resolve, 10))
+  }
+  await sqlite.initWebStore()
+}
+
 async function open() {
+  await initWeb()
   await sqlite.checkConnectionsConsistency()
   const exists = (await sqlite.isConnection(NAME, false)).result
   const db = exists
@@ -76,16 +89,20 @@ async function open() {
   if (v < 6) await db.execute(V6)
   // Perbaikan data: tanggal 0 sama dengan akhir bulan.
   await db.run("UPDATE rules SET day=31 WHERE every='month' AND day=0", [])
+  await persist()
   return db
 }
 
 export const getDb = () => (ready ??= open().catch(e => { ready = undefined; throw e }))
 
 async function all<T>(sql: string, p: unknown[] = []): Promise<T[]> {
-  if (!Capacitor.isNativePlatform()) return [] // pratinjau browser
   return (await (await getDb()).query(sql, p)).values ?? []
 }
-const run = async (sql: string, p: unknown[]) => (await (await getDb()).run(sql, p)).changes?.lastId
+const run = async (sql: string, p: unknown[]) => {
+  const res = await (await getDb()).run(sql, p)
+  await persist()
+  return res.changes?.lastId
+}
 
 export const load = async () => ({
   wallets: await all<Wallet>(`SELECT w.*, w.initial_balance + COALESCE((SELECT SUM(CASE WHEN t.wallet_id=w.id AND t.kind<>'income' THEN -t.amount ELSE t.amount END)
@@ -116,6 +133,6 @@ export const remove = (table: Table, id: number) => run(`DELETE FROM ${table} WH
 
 // Banyak perubahan dalam satu transaksi: gagal satu, batal semua.
 export async function runAll(set: { statement: string; values: unknown[] }[]) {
-  if (!Capacitor.isNativePlatform()) throw new Error(T.app.androidOnly)
   await (await getDb()).executeSet(set, true)
+  await persist()
 }
