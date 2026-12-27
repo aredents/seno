@@ -1,0 +1,10 @@
+.git
+node_modules
+dist
+docs
+out
+**/build
+**/.gradle
+**/local.properties
+*.jks
+*.keystore
