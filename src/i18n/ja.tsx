@@ -4,7 +4,7 @@ export const ja: Text = {
   common: {
     cancel: 'キャンセル', delete: '削除', save: '保存', add: '追加', edit: '編集', back: '戻る', done: '完了', next: '次へ', all: 'すべて',
     none: 'まだありません', name: '名前', amount: '金額', note: 'メモ', optional: '任意', wallet: '財布', wallets: '財布',
-    category: 'カテゴリ', priority: '優先度', deadline: '期限', noDeadline: 'なし', removeDeadline: '期限を削除',
+    category: 'カテゴリ', priority: '優先度', date: '日付', deadline: '期限', noDeadline: 'なし', removeDeadline: '期限を削除',
     from: '振替元', to: '振替先', fromWallet: '出金する財布', toWallet: '入金する財布', enterAmount: '金額を入力してください',
     today: '今日', yesterday: '昨日', separator: '、',
   },
@@ -49,6 +49,9 @@ export const ja: Text = {
     modes: { in: '入金', out: '出金', use: '使う', edit: '編集' },
     empty: 'この目標にはまだお金がありません', nameAndAmount: '名前と金額を入力してください', nothingToSave: '入金できる残高がありません',
     max: amount => `上限は${amount}です`,
+    emptyOn: date => `${date}の時点で引き出せるお金がありません`,
+    alreadyOut: 'この入金はすでに引き出したか使いました。先にその記録を削除してください。',
+    deleteMove: { in: 'この入金を削除しますか？', out: 'この引き出しを削除しますか？' },
     deleteTitle: name => `目標「${name}」を削除しますか？`, deleteBody: '貯めたお金はまた使えるようになります。',
   },
   more: {
@@ -129,6 +132,8 @@ export const ja: Text = {
     paid: '完済', nameAndAmount: '名前と金額を入力してください', minPaid: a => `返済済みの${a}以上にしてください`,
     cantDelete: wallet => `削除できません。${wallet}の利用可能残高が足りません`, restores: '財布の残高は元に戻ります。',
     pay: '返済', receive: '受取', payOff: a => `全額 ${a}`, borrowedFrom: '借りた相手', lentTo: '貸した相手',
+    payTooEarly: date => `返済日は${date}より前にできません`,
+    dateTooLate: date => `${date}の返済記録があります`,
     noWallet: '財布なし', deletePayment: '返済記録を削除', deletePaymentTitle: 'この返済記録を削除しますか？',
   },
   date: { prevMonth: '前の月', nextMonth: '次の月', prevYear: '前の年', nextYear: '次の年' },

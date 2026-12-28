@@ -1,13 +1,11 @@
 // Utang & Piutang: daftar, form catat, bayar sebagian, dan riwayat bayar.
 import { useState } from 'react'
 import { Blank } from './art'
-import { useBack } from './back'
 import { ask } from './confirm'
 import { debtFlows, paidOf, short, type Data } from '@seno/core'
 import { T } from './i18n'
-import { Calendar, day } from './date'
+import { DateField, day } from './date'
 import { remove, save, type Debt } from './db'
-import { Collapse } from './motion'
 import { Chip, Chips, Field, Meter, Money, Rp, rupiah, Seg, SheetForm, today } from './ui'
 
 const KINDS = ['owe', 'lend'] as const
@@ -39,8 +37,10 @@ export function DebtSheet({ debt, data, close, refresh, removed }: Props) {
   const [name, setName] = useState(debt.name ?? '')
   const [total, setTotal] = useState(debt.amount ?? 0)
   const [deadline, setDeadline] = useState(debt.deadline ?? null)
-  const [picking, setPicking] = useState(false)
-  useBack(picking, () => setPicking(false))
+  // Tanggal utang/piutang, dan tanggal pembayaran yang sedang dicatat.
+  const [date, setDate] = useState(debt.date ?? today())
+  const [paidOn, setPaidOn] = useState(today())
+  const first = data.payments.reduce((a, p) => p.debt_id === id && (!a || p.date < a) ? p.date : a, '')
   const [amount, setAmount] = useState(0)
   // 0 = tanpa dompet
   const [picked, setPicked] = useState((id ? debt.wallet_id : data.wallets[0]?.id) ?? 0)
@@ -64,13 +64,15 @@ export function DebtSheet({ debt, data, close, refresh, removed }: Props) {
     if (mode === 'pay') {
       if (!amount) return setError(T.common.enterAmount)
       if (amount > rest) return setError(T.target.max(rupiah(rest)))
+      if (paidOn < debt.date!) return setError(T.debt.payTooEarly(day(debt.date!, true)))
       if (!enough(wallet_id, amount)) return
-      return act(() => save('payments', { debt_id: id, amount, wallet_id, date: today() }))
+      return act(() => save('payments', { debt_id: id, amount, wallet_id, date: paidOn }))
     }
     if (!name.trim() || !total) return setError(T.debt.nameAndAmount)
     if (total < paid) return setError(T.debt.minPaid(rupiah(paid)))
+    if (first && date !== debt.date && date > first) return setError(T.debt.dateTooLate(day(first, true)))
     if (!enough(id ? debt.wallet_id! : wallet_id, total, id ? debt.amount : 0)) return
-    act(() => save('debts', id ? { id, name: name.trim(), amount: total, deadline } : { kind, name: name.trim(), amount: total, wallet_id, date: today(), deadline }))
+    act(() => save('debts', id ? { id, name: name.trim(), amount: total, date, deadline } : { kind, name: name.trim(), amount: total, wallet_id, date, deadline }))
   }
 
   // Menghapus membalik arus uangnya, jadi saldo diperiksa dulu.
@@ -96,12 +98,13 @@ export function DebtSheet({ debt, data, close, refresh, removed }: Props) {
       <Money value={amount} onChange={setAmount} />
       <button type="button" onClick={() => setAmount(rest)}>{T.debt.payOff(rupiah(rest))}</button>
       {chips}
+      <DateField key="paid" label={T.common.date} value={paidOn} onPick={d => { setPaidOn(d); setError('') }} />
     </> : <>
       <Field label={kind === 'owe' ? T.debt.borrowedFrom : T.debt.lentTo}><input value={name} maxLength={40} onChange={e => setName(e.target.value)} /></Field>
       <Field label={T.common.amount}><Money value={total} onChange={setTotal} /></Field>
       {!id && chips}
-      <button type="button" className="pick" aria-expanded={picking} onClick={() => setPicking(!picking)}><span>{T.common.deadline}</span>{deadline ? day(deadline, true) : T.common.noDeadline}</button>
-      <Collapse open={picking}><Calendar value={deadline ?? today()} onPick={d => { setDeadline(d); setPicking(false) }} /></Collapse>
+      <DateField key="date" label={T.common.date} value={date} onPick={d => { setDate(d); setError('') }} />
+      <DateField key="deadline" label={T.common.deadline} value={deadline} empty={T.common.noDeadline} onPick={setDeadline} />
       {deadline && <button type="button" onClick={() => setDeadline(null)}>{T.common.removeDeadline}</button>}
     </>}
     {id && <div className="list">{data.payments.filter(p => p.debt_id === id).map(p =>

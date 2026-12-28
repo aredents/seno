@@ -7,7 +7,7 @@ export const en = {
   common: {
     cancel: 'Cancel', delete: 'Delete', save: 'Save', add: 'Add', edit: 'Edit', back: 'Back', done: 'Done', next: 'Continue', all: 'All',
     none: 'None yet', name: 'Name', amount: 'Amount', note: 'Note', optional: 'Optional', wallet: 'Wallet', wallets: 'Wallets',
-    category: 'Category', priority: 'Priority', deadline: 'Deadline', noDeadline: 'None', removeDeadline: 'Remove deadline',
+    category: 'Category', priority: 'Priority', date: 'Date', deadline: 'Deadline', noDeadline: 'None', removeDeadline: 'Remove deadline',
     from: 'From', to: 'To', fromWallet: 'From wallet', toWallet: 'To wallet', enterAmount: 'Enter an amount',
     today: 'Today', yesterday: 'Yesterday', separator: ', ',
   },
@@ -52,6 +52,9 @@ export const en = {
     modes: { in: 'Deposit', out: 'Withdraw', use: 'Spend', edit: 'Edit' },
     empty: 'This goal has no money yet', nameAndAmount: 'Enter a name and amount', nothingToSave: 'No balance available to deposit',
     max: (amount: string) => `Maximum ${amount}`,
+    emptyOn: (date: string) => `No goal money to withdraw on ${date}`,
+    alreadyOut: 'This money was already withdrawn or spent. Delete that entry first.',
+    deleteMove: { in: 'Delete this deposit?', out: 'Delete this withdrawal?' },
     deleteTitle: (name: string) => `Delete goal ${name}?`, deleteBody: 'Its money becomes available again.',
   },
   more: {
@@ -133,6 +136,8 @@ export const en = {
     paid: 'Paid off', nameAndAmount: 'Enter a name and amount', minPaid: (a: string) => `Minimum ${a}, already paid`,
     cantDelete: (wallet: string) => `Can’t delete, not enough available in ${wallet}`, restores: 'Wallet balances are restored.',
     pay: 'Pay', receive: 'Receive', payOff: (a: string) => `Pay off ${a}`, borrowedFrom: 'Borrowed from', lentTo: 'Lent to',
+    payTooEarly: (date: string) => `The payment can’t be dated before ${date}`,
+    dateTooLate: (date: string) => `A payment is already dated ${date}`,
     noWallet: 'No wallet', deletePayment: 'Delete payment', deletePaymentTitle: 'Delete this payment?',
   },
   date: { prevMonth: 'Previous month', nextMonth: 'Next month', prevYear: 'Previous year', nextYear: 'Next year' },

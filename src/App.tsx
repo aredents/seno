@@ -164,6 +164,7 @@ export function App() {
       ? <RuleSheet key="rule" rule={edit.v} data={data} close={close} refresh={refresh} removed={removed} />
       : edit.t === 'target'
       ? <TargetSheet key="target" target={edit.v} data={data} close={close} refresh={refresh} removed={removed}
+          openTx={id => setEdit({ t: 'tx', v: txs.find(t => t.id === id)!, use: edit.v.id })}
           use={() => setEdit({ t: 'tx', use: edit.v.id, v: { kind: 'expense', amount: 0, wallet_id: wallets.find(w => savedIn(moves, edit.v.id!, w.id) > 0)!.id, to_wallet_id: null, category_id: null, priority: null, note: edit.v.name!, date: today() } })} />
       : edit.t === 'tx'
       ? <TxSheet key="tx" tx={edit.v} use={edit.use} data={data} close={close} refresh={refresh} removed={removed} />

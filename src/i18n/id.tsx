@@ -4,7 +4,7 @@ export const id: Text = {
   common: {
     cancel: 'Batal', delete: 'Hapus', save: 'Simpan', add: 'Tambah', edit: 'Ubah', back: 'Kembali', done: 'Selesai', next: 'Lanjut', all: 'Semua',
     none: 'Belum ada', name: 'Nama', amount: 'Nominal', note: 'Catatan', optional: 'Opsional', wallet: 'Dompet', wallets: 'Dompet',
-    category: 'Kategori', priority: 'Prioritas', deadline: 'Tenggat', noDeadline: 'Tidak ada', removeDeadline: 'Hapus tenggat',
+    category: 'Kategori', priority: 'Prioritas', date: 'Tanggal', deadline: 'Tenggat', noDeadline: 'Tidak ada', removeDeadline: 'Hapus tenggat',
     from: 'Dari', to: 'Ke', fromWallet: 'Dari dompet', toWallet: 'Ke dompet', enterAmount: 'Isi nominal',
     today: 'Hari ini', yesterday: 'Kemarin', separator: ', ',
   },
@@ -49,6 +49,9 @@ export const id: Text = {
     modes: { in: 'Setor', out: 'Tarik', use: 'Pakai', edit: 'Ubah' },
     empty: 'Belum ada dana di target ini', nameAndAmount: 'Isi nama dan nominal', nothingToSave: 'Tidak ada saldo yang bisa disetor',
     max: amount => `Maksimal ${amount}`,
+    emptyOn: date => `Belum ada dana yang bisa ditarik pada ${date}`,
+    alreadyOut: 'Dana setoran ini sudah ditarik atau dipakai. Hapus dulu catatan itu.',
+    deleteMove: { in: 'Hapus setoran ini?', out: 'Hapus tarikan ini?' },
     deleteTitle: name => `Hapus target ${name}?`, deleteBody: 'Dananya kembali bisa dipakai.',
   },
   more: {
@@ -129,6 +132,8 @@ export const id: Text = {
     paid: 'Lunas', nameAndAmount: 'Isi nama dan nominal', minPaid: a => `Minimal ${a}, sudah dibayar`,
     cantDelete: wallet => `Tidak bisa dihapus, saldo bisa dipakai di ${wallet} tidak cukup`, restores: 'Saldo dompet dikembalikan.',
     pay: 'Bayar', receive: 'Terima', payOff: a => `Lunasi ${a}`, borrowedFrom: 'Pinjam dari', lentTo: 'Dipinjam oleh',
+    payTooEarly: date => `Tanggal bayar tidak boleh sebelum ${date}`,
+    dateTooLate: date => `Sudah ada pembayaran tanggal ${date}`,
     noWallet: 'Tanpa dompet', deletePayment: 'Hapus pembayaran', deletePaymentTitle: 'Hapus pembayaran ini?',
   },
   date: { prevMonth: 'Bulan sebelumnya', nextMonth: 'Bulan berikutnya', prevYear: 'Tahun sebelumnya', nextYear: 'Tahun berikutnya' },

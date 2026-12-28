@@ -79,6 +79,14 @@ export function frequent(items: Category[], txs: Data['txs'], keep: number | nul
 export const savedIn = (moves: Move[], target: number, wallet?: number) =>
   moves.reduce((n, m) => n + (m.target_id === target && (wallet === undefined || m.wallet_id === wallet) ? m.amount : 0), 0)
 
+// Dana target di satu dompet yang masih bisa ditarik per `date`: saldo terendah sejak tanggal itu,
+// supaya tarikan bertanggal mundur tidak mendahului setorannya.
+export function spareSince(moves: Move[], target: number, wallet: number, date: string) {
+  const own = moves.filter(m => m.target_id === target && m.wallet_id === wallet)
+  const at = (end: string) => own.reduce((n, m) => n + (m.date <= end ? m.amount : 0), 0)
+  return Math.min(at(date), ...own.filter(m => m.date > date).map(m => at(m.date)))
+}
+
 // Dompet pertama yang saldo bisa dipakainya jadi minus akibat perubahan ini.
 type Delta = Pick<Tx, 'kind' | 'amount' | 'wallet_id' | 'to_wallet_id'>
 export function short(wallets: Wallet[], add: Delta[], drop: Delta[] = []) {

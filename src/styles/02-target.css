@@ -8,7 +8,8 @@ dl{display:grid;grid-template-columns:1fr auto;gap:6px;padding:4px var(--space) 
 dd{color:var(--text)}
 .bar{height:3px;border-radius:2px;background:var(--line)}
 .bar i{display:block;height:100%;border-radius:2px;background:var(--text);transition:width 250ms var(--ease)}
-.move{display:flex;justify-content:space-between;gap:12px;padding:12px var(--space);font-size:13px}
+.moves .row{min-height:48px;font-size:13px}
+.moves small{display:block}
 
 /* Permukaan: bg, kartu, terangkat, tertinggi. Tepi atas kartu menangkap cahaya. */
 .list{border-top-color:var(--edge);border-radius:var(--radius-lg)}

@@ -1,12 +1,11 @@
 import { Blank } from './art'
 import { useState } from 'react'
-import { useBack } from './back'
 import { ask } from './confirm'
-import { savedIn, type Data } from '@seno/core'
+import { savedIn, spareSince, type Data } from '@seno/core'
 import { T } from './i18n'
-import { save, remove, type Target } from './db'
-import { Calendar, day } from './date'
-import { Collapse, useRolling } from './motion'
+import { save, remove, type Move, type Target } from './db'
+import { DateField, day } from './date'
+import { useRolling } from './motion'
 import { Chip, Chips, Field, Meter, Money, Rp, rupiah, Seg, share, SheetForm, today } from './ui'
 
 function Total({ held, goal }: { held: number; goal: number }) {
@@ -30,24 +29,22 @@ export function TargetView({ data, onEdit, state }: { data: Data; onEdit: (t: Pa
   </div>
 }
 
-type Props = { target: Partial<Target>; data: Data; close: () => void; refresh: () => Promise<unknown>; removed: (key: string) => void; use: () => void }
+type Props = { target: Partial<Target>; data: Data; close: () => void; refresh: () => Promise<unknown>; removed: (key: string) => void; use: () => void; openTx: (id: number) => void }
 
-export function TargetSheet({ target, data, close, refresh, removed, use }: Props) {
+export function TargetSheet({ target, data, close, refresh, removed, use, openTx }: Props) {
   const id = target.id
   const [mode, setMode] = useState<'in' | 'out' | 'use' | 'edit'>(id ? 'in' : 'edit')
   const [name, setName] = useState(target.name ?? '')
   const [goal, setGoal] = useState(target.amount ?? 0)
   const [deadline, setDeadline] = useState(target.deadline ?? null)
-  const [picking, setPicking] = useState(false)
-  useBack(picking && mode === 'edit', () => setPicking(false))
+  const [date, setDate] = useState(today())
   const [amount, setAmount] = useState(0)
   const [picked, setPicked] = useState(0)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
 
-  const held = (wallet: number) => id ? savedIn(data.moves, id, wallet) : 0
-  // Setor dibatasi saldo bisa dipakai, tarik dibatasi dana target di dompet itu.
-  const limit = (w: Data['wallets'][number]) => mode === 'in' ? w.balance - w.saved : held(w.id)
+  // Setor dibatasi saldo bisa dipakai, tarik dibatasi dana target di dompet itu pada tanggalnya.
+  const limit = (w: Data['wallets'][number]) => mode === 'in' ? w.balance - w.saved : id ? spareSince(data.moves, id, w.id, date) : 0
   const sources = data.wallets.filter(w => limit(w) > 0)
   const wallet = sources.find(w => w.id === picked) ?? sources[0]
   const total = id ? savedIn(data.moves, id) : 0
@@ -62,12 +59,21 @@ export function TargetSheet({ target, data, close, refresh, removed, use }: Prop
       if (!name.trim() || !goal) return setError(T.target.nameAndAmount)
       return act(() => save('targets', { id, name: name.trim(), amount: goal, deadline }))
     }
-    if (!wallet) return setError(mode === 'in' ? T.target.nothingToSave : T.target.empty)
+    if (!wallet) return setError(mode === 'in' ? T.target.nothingToSave : total > 0 ? T.target.emptyOn(day(date, true)) : T.target.empty)
     if (!amount) return setError(T.common.enterAmount)
     if (amount > limit(wallet)) return setError(T.target.max(rupiah(limit(wallet))))
-    act(() => save('moves', { target_id: id, wallet_id: wallet.id, amount: mode === 'in' ? amount : -amount, date: today() }))
+    act(() => save('moves', { target_id: id, wallet_id: wallet.id, amount: mode === 'in' ? amount : -amount, date }))
   }
 
+  // Hapus setor/tarik. Tarikan dari "Pakai target" dihapus lewat transaksinya.
+  const erase = async (m: Move) => {
+    if (m.tx_id) return openTx(m.tx_id)
+    const w = data.wallets.find(x => x.id === m.wallet_id)!
+    if (m.amount > 0 && spareSince(data.moves, m.target_id, m.wallet_id, m.date) < m.amount) return setError(T.target.alreadyOut)
+    if (m.amount < 0 && w.balance - w.saved < -m.amount) return setError(T.debt.cantDelete(w.name))
+    const body = [day(m.date, true), w.name, rupiah(Math.abs(m.amount))].join(T.common.separator)
+    if (await ask({ title: T.target.deleteMove[m.amount > 0 ? 'in' : 'out'], body, action: T.common.delete, danger: true })) act(() => remove('moves', m.id))
+  }
   const del = async () => {
     if (await ask({ title: T.target.deleteTitle(target.name!), body: T.target.deleteBody, action: T.common.delete, danger: true }))
       remove('targets', id!).then(() => { removed('targets' + id); close() }, e => setError(String(e?.message ?? e)))
@@ -78,8 +84,7 @@ export function TargetSheet({ target, data, close, refresh, removed, use }: Prop
     {mode === 'edit' ? <>
       <Field label={T.common.name}><input value={name} maxLength={40} onChange={e => setName(e.target.value)} /></Field>
       <Field label={T.target.amount}><Money value={goal} onChange={setGoal} /></Field>
-      <button type="button" className="pick" aria-expanded={picking} onClick={() => setPicking(!picking)}><span>{T.common.deadline}</span>{deadline ? day(deadline, true) : T.common.noDeadline}</button>
-      <Collapse open={picking}><Calendar value={deadline ?? today()} onPick={d => { setDeadline(d); setPicking(false) }} /></Collapse>
+      <DateField key="deadline" label={T.common.deadline} value={deadline} empty={T.common.noDeadline} onPick={setDeadline} />
       {deadline && <button type="button" onClick={() => setDeadline(null)}>{T.common.removeDeadline}</button>}
     </> : mode !== 'use' && <>
       <Money value={amount} onChange={setAmount} />
@@ -87,9 +92,10 @@ export function TargetSheet({ target, data, close, refresh, removed, use }: Prop
       <Chips key={mode} label={mode === 'in' ? T.common.fromWallet : T.common.toWallet}>
         {sources.map(w => <Chip key={w.id} on={wallet?.id === w.id} onClick={() => setPicked(w.id)}>{w.name}<small><Rp n={limit(w)} /></small></Chip>)}
       </Chips>
+      <DateField key="date" label={T.common.date} value={date} onPick={d => { setDate(d); setError('') }} />
     </>}
-    {id && mode !== 'edit' && <div className="list">{data.moves.filter(m => m.target_id === id).map(m => <div key={m.id} className="move">
-      <span>{day(m.date, true)}{T.common.separator}{data.wallets.find(w => w.id === m.wallet_id)?.name}</span><span><Rp n={Math.abs(m.amount)} sign={m.amount > 0 ? '+' : '−'} /></span>
-    </div>)}</div>}
+    {id && mode !== 'edit' && <div className="list moves">{data.moves.filter(m => m.target_id === id).map(m => <button type="button" key={m.id} className="row" disabled={busy} onClick={() => erase(m)}>
+      <span>{day(m.date, true)}{T.common.separator}{data.wallets.find(w => w.id === m.wallet_id)?.name}{m.tx_id ? <small>{T.tx.useGoal}</small> : null}</span><span><Rp n={Math.abs(m.amount)} sign={m.amount > 0 ? '+' : '−'} /></span>
+    </button>)}</div>}
   </SheetForm>
 }

@@ -3,6 +3,8 @@ import { useState } from 'react'
 import { L } from '@seno/core'
 import { T } from './i18n'
 import { Svg } from './icons'
+import { useBack } from './back'
+import { Collapse } from './motion'
 import { today } from './ui'
 
 const parse = (d: string) => new Date(d + 'T00:00')
@@ -49,6 +51,16 @@ export function Calendar({ value, onPick }: { value: string; onPick: (d: string)
       })}
     </div>
   </div>
+}
+
+// Baris tanggal yang membuka kalender di bawahnya.
+export function DateField({ label, value, empty, onPick }: { label: string; value: string | null; empty?: string; onPick: (d: string) => void }) {
+  const [open, setOpen] = useState(false)
+  useBack(open, () => setOpen(false))
+  return <>
+    <button type="button" className="pick" aria-expanded={open} onClick={() => setOpen(!open)}><span>{label}</span>{value ? day(value, true) : empty}</button>
+    <Collapse open={open}><Calendar value={value ?? today()} onPick={d => { onPick(d); setOpen(false) }} /></Collapse>
+  </>
 }
 
 // Isi sheet pemilih bulan, dibuka dari pil di kop.
