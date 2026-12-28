@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import { ask } from './confirm'
 import writeXlsxFile from 'write-excel-file/browser'
 import readXlsxFile from 'read-excel-file/browser'
-import { buildReport, bundle, clock, finishBook, findTxSheet, importStatements, L, parseBackup, parseImport, REPORT_KEYS, restoreStatements, short, templateSheets, toBackup, type Data, type Period, type Report, type ReportKey } from '@seno/core'
+import { buildReport, bundle, clock, finishBook, findTxSheet, importStatements, L, localizeStatements, parseBackup, parseImport, REPORT_KEYS, restoreStatements, short, templateSheets, toBackup, type Data, type Period, type Report, type ReportKey } from '@seno/core'
 import { day } from './date'
 import { runAll } from './db'
 import { T } from './i18n'
@@ -76,7 +76,7 @@ export function DataTab({ data, refresh }: { data: Data; refresh: () => Promise<
     const date = Number.isNaN(at.getTime()) ? '?' : `${day(at.toLocaleDateString('sv'), true)} ${clock(at.getHours() * 60 + at.getMinutes())}`
     if (!await ask({ title: T.data.replaceTitle, action: T.data.replace, danger: true,
       body: T.data.replaceBody(date, b.wallets.length, b.transactions.length, data.txs.length) })) return
-    await runAll(restoreStatements(b))
+    await runAll([...restoreStatements(b), ...localizeStatements(b)])
     await refresh()
     return T.data.restored
   })
