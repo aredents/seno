@@ -30,6 +30,11 @@ export const en = {
     moreCategories: (n: number) => `+${n} more`, recent: 'Recent', addShortcut: 'Add shortcut',
     noTxMonth: 'No transactions this month.', noTx: 'No transactions yet.',
   },
+  find: {
+    open: 'Search', placeholder: 'Note, category, amount', clear: 'Clear search', allTime: 'All time', type: 'Type', allTypes: 'All types',
+    allWallets: 'All wallets', allCategories: 'All categories', allPriorities: 'All priorities', reset: 'Clear filters',
+    results: (n: number) => many(n, 'transaction'), moved: 'Transferred', none: 'No matching transactions.', more: 'Show more',
+  },
   chart: {
     totalBalance: 'Total balance', since: (amount: ReactNode, date: string) => <>{amount} since {date}</>,
     trend: (a: string, b: string) => `Total balance including goals, ${a} to ${b}`,

@@ -64,9 +64,11 @@ export function DateField({ label, value, empty, onPick }: { label: string; valu
 }
 
 // Isi sheet pemilih bulan, dibuka dari pil di kop.
-export function MonthPicker({ value, onPick }: { value: string; onPick: (m: string) => void }) {
-  const [year, setYear] = useState(Number(value.slice(0, 4)))
+// `all` menambah pilihan semua waktu (value '') di atas daftar bulan.
+export function MonthPicker({ value, onPick, all }: { value: string; onPick: (m: string) => void; all?: string }) {
+  const [year, setYear] = useState(Number((value || today()).slice(0, 4)))
   return <div className="sheet">
+    {all && <button type="button" className="chip alltime" aria-pressed={!value} onClick={() => onPick('')}>{all}</button>}
     <div className="year">
       <button type="button" aria-label={T.date.prevYear} onClick={() => setYear(year - 1)}><Svg d="M15 6l-6 6 6 6" /></button>
       <b>{year}</b>

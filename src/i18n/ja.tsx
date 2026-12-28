@@ -27,6 +27,11 @@ export const ja: Text = {
     moreCategories: n => `ほか${n}件`, recent: '最近の取引', addShortcut: 'ショートカットを追加',
     noTxMonth: 'この月の取引はありません。', noTx: '取引はまだありません。',
   },
+  find: {
+    open: '検索', placeholder: 'メモ、カテゴリー、金額', clear: '検索語を消去', allTime: '全期間', type: '種類', allTypes: 'すべての種類',
+    allWallets: 'すべての財布', allCategories: 'すべてのカテゴリー', allPriorities: 'すべての優先度', reset: '絞り込みを解除',
+    results: (n: number) => `${n}件の取引`, moved: '振替額', none: '一致する取引はありません。', more: 'さらに表示',
+  },
   chart: {
     totalBalance: '総残高', since: (amount, date) => <>{date}から {amount}</>,
     trend: (a, b) => `目標分を含む総残高、${a}から${b}まで`,

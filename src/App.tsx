@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Icon, iconOf, Svg } from './icons'
 import { DataTab } from './DataTab'
 import { Reminders } from './Reminder'
-import { L, localizeStatements, savedIn, short, type Data, type Lang } from '@seno/core'
+import { L, localizeStatements, NO_FIND, savedIn, short, type Data, type Find, type Lang } from '@seno/core'
 import { storeLang, T } from './i18n'
 import { TxSheet } from './TxSheet'
 import { Row, Rp, Seg, today, rupiah } from './ui'
@@ -12,6 +12,7 @@ import { TargetSheet, TargetView } from './Target'
 import { ChartView } from './Chart'
 import { Home } from './Home'
 import { History } from './History'
+import { FindBox, Results } from './Search'
 import { BudgetSheet, BudgetView } from './Budget'
 import { listenBack, useBack } from './back'
 import { More, type Page } from './More'
@@ -38,6 +39,8 @@ export function App() {
   const [edit, setEdit] = useState<Edit>()
   const [picking, setPicking] = useState(false)
   const [budgetMonth, setBudgetMonth] = useState('')
+  // Ada isinya = Catatan sedang dalam mode cari.
+  const [find, setFind] = useState<Find>()
   // Hanya untuk menggambar ulang; teksnya sendiri dibaca dari kamus aktif.
   const [, setLanguage] = useState<Lang>()
   useEffect(() => {
@@ -49,6 +52,8 @@ export function App() {
   // Urutan penting: saat aktif bersamaan, yang bawah ditutup lebih dulu.
   useBack(tab !== 'home', () => { setTab('home'); window.scrollTo(0, 0) })
   useBack(!!sub, closeSub)
+  const closeFind = () => { setFind(undefined); window.scrollTo(0, 0) }
+  useBack(!!find, closeFind)
   const openSetting = (next?: Setting) => { setSetting(next); window.scrollTo(0, 0) }
   const closeSettings = () => { setSettings(false); setSetting(undefined); window.scrollTo(0, 0) }
   useBack(settings, closeSettings)
@@ -89,7 +94,7 @@ export function App() {
       value={<Rp n={t.amount} sign={t.kind === 'income' ? '+' : t.kind === 'expense' ? '−' : ''} />}
       tone={t.kind === 'income' ? 'in' : t.kind === 'transfer' ? 'aside' : undefined} onClick={() => setEdit({ t: 'tx', v: t, use: moves.find(m => m.tx_id === t.id)?.target_id })} />
   }
-  const go = (next: Tab, m?: string) => { if (m) setMonth(m); setSub(undefined); setTab(next); window.scrollTo(0, 0) }
+  const go = (next: Tab, m?: string) => { if (m) setMonth(m); setSub(undefined); setFind(undefined); setTab(next); window.scrollTo(0, 0) }
   // Budget selalu dibuka di bulan ini, sama seperti ringkasannya.
   const openSub = (page: Page) => { if (page === 'budget') setBudgetMonth(today().slice(0, 7)); setSub({ page, from: tab }); setTab('more'); window.scrollTo(0, 0) }
   const monthly = !settings && tab !== 'home' && (tab !== 'more' || sub?.page === 'budget')
@@ -98,6 +103,8 @@ export function App() {
   const picked = inBudget ? budgetMonth : month
   const walletList = <WalletList data={data} state={state} onEdit={v => setEdit({ t: 'wallet', v })} />
   const home = !settings && tab === 'home'
+  const history = !settings && tab === 'history'
+  const finding = history && !!find
   const now = todayTitle()
 
   // Ganti bahasa: nama bawaan ikut diganti, lalu jadwal notifikasi dihitung ulang lewat refresh.
@@ -113,20 +120,22 @@ export function App() {
   }
 
   return <>
-    <main key={settings ? 'settings' + (setting ?? '') : sub?.page ?? tab} className={settings ? 'page settings' : home ? 'page home' : !settings && tab === 'history' ? 'page history' : 'page'}>
-      <header className="top">
-        {(settings ? setting : sub) && <button type="button" className="back" aria-label={T.common.back} onClick={settings ? () => openSetting() : closeSub}><Svg d="M15 6l-6 6 6 6" /></button>}
-        {home ? <h1><small>{now.weekday}</small>{now.date}</h1> : <h1>{settings ? setting ? T.settings.pages[setting] : T.app.settings : sub ? T.more.pages[sub.page] : T.app.tabs[tab]}</h1>}
-        <div className="tools">
-          {monthly && <button type="button" className="pill" aria-label={T.app.month(monthName(picked))} onClick={() => setPicking(true)}>{shortMonth(picked)}<Svg d="M7 10l5 5 5-5" /></button>}
-          {settings ? !setting && <button type="button" className="round" aria-label={T.common.done} onClick={closeSettings}><Svg d="M6 6l12 12M18 6L6 18" /></button> : !sub &&
-            <button type="button" className="round" aria-label={T.app.settings} onClick={() => setSettings(true)}>
-              <svg className="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0-1.2-2.9H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 2.9-1.2V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.9h.1a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z" />
-              </svg>
-            </button>}
-        </div>
-      </header>
+    <main key={settings ? 'settings' + (setting ?? '') : sub?.page ?? tab} className={settings ? 'page settings' : home ? 'page home' : history ? 'page history' : 'page'}>
+      {finding ? <FindBox text={find.text} onChange={text => setFind({ ...find, text })} onClose={closeFind} /> :
+        <header className="top">
+          {(settings ? setting : sub) && <button type="button" className="back" aria-label={T.common.back} onClick={settings ? () => openSetting() : closeSub}><Svg d="M15 6l-6 6 6 6" /></button>}
+          {home ? <h1><small>{now.weekday}</small>{now.date}</h1> : <h1>{settings ? setting ? T.settings.pages[setting] : T.app.settings : sub ? T.more.pages[sub.page] : T.app.tabs[tab]}</h1>}
+          <div className="tools">
+            {history && <button type="button" className="round" aria-label={T.find.open} onClick={() => { setFind(NO_FIND); window.scrollTo(0, 0) }}><Svg d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14M20 20l-4-4" /></button>}
+            {monthly && <button type="button" className="pill" aria-label={T.app.month(monthName(picked))} onClick={() => setPicking(true)}>{shortMonth(picked)}<Svg d="M7 10l5 5 5-5" /></button>}
+            {settings ? !setting && <button type="button" className="round" aria-label={T.common.done} onClick={closeSettings}><Svg d="M6 6l12 12M18 6L6 18" /></button> : !sub &&
+              <button type="button" className="round" aria-label={T.app.settings} onClick={() => setSettings(true)}>
+                <svg className="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0-1.2-2.9H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 2.9-1.2V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.9h.1a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z" />
+                </svg>
+              </button>}
+          </div>
+        </header>}
       {settings ? <>
         {!setting ? <SettingsMenu data={data} open={openSetting} />
           : setting === 'wallets' ? walletList
@@ -143,16 +152,15 @@ export function App() {
           openHistory={() => go('history', (txs[0]?.date ?? today()).slice(0, 7))}
           openBudget={() => openSub('budget')}
           editWallet={w => setEdit({ t: 'wallet', v: w })} />
-      </> : tab === 'history' ? <History any={txs.length > 0} txs={shown} row={t => txRow(t)} /> : tab === 'chart' ? <ChartView data={data} month={month} />
+      </> : finding ? <Results data={data} find={find} onChange={setFind} row={t => txRow(t)} /> : tab === 'history' ? <History any={txs.length > 0} txs={shown} row={t => txRow(t)} /> : tab === 'chart' ? <ChartView data={data} month={month} />
         : sub?.page === 'budget' ? <BudgetView data={data} month={budgetMonth} state={state} onEdit={v => setEdit({ t: 'budget', v })} />
         : sub?.page === 'target' ? <TargetView data={data} state={state} onEdit={v => setEdit({ t: 'target', v })} />
         : sub?.page === 'shortcut' || sub?.page === 'auto' ? <RulesView key={sub.page} data={data} auto={sub.page === 'auto'} state={state} onEdit={v => setEdit({ t: 'rule', v })} />
         : sub?.page === 'debt' ? <DebtView data={data} state={state} onEdit={v => setEdit({ t: 'debt', v })} />
         : <More data={data} open={openSub} />}
     </main>
-    {!settings && <>
-      <Dock tab={tab} go={go} add={addTx} disabled={!wallets.length} />
-    </>}
+    {/* Disembunyikan saat mencari, supaya tidak naik menutupi hasil ketika keyboard terbuka. */}
+    {!settings && !finding && <Dock tab={tab} go={go} add={addTx} disabled={!wallets.length} />}
     {toast && !exiting && <p className="toast act" role="status">{toast.text}{toast.undo ? <button type="button" onClick={() => undo(toast.undo!)}>{T.app.undo}</button> : null}</p>}
     {exiting && <p className="toast" role="status">{T.app.pressAgain}</p>}
     {picking && <Sheet onClosed={() => setPicking(false)}>{close => <MonthPicker value={picked} onPick={m => { (inBudget ? setBudgetMonth : setMonth)(m); close() }} />}</Sheet>}

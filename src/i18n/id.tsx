@@ -27,6 +27,11 @@ export const id: Text = {
     moreCategories: n => `+${n} kategori lain`, recent: 'Terakhir', addShortcut: 'Tambah shortcut',
     noTxMonth: 'Belum ada transaksi di bulan ini.', noTx: 'Belum ada transaksi.',
   },
+  find: {
+    open: 'Cari', placeholder: 'Catatan, kategori, nominal', clear: 'Hapus pencarian', allTime: 'Semua waktu', type: 'Jenis', allTypes: 'Semua jenis',
+    allWallets: 'Semua dompet', allCategories: 'Semua kategori', allPriorities: 'Semua prioritas', reset: 'Hapus saringan',
+    results: (n: number) => `${n} transaksi`, moved: 'Dipindahkan', none: 'Tidak ada transaksi yang cocok.', more: 'Tampilkan lagi',
+  },
   chart: {
     totalBalance: 'Total saldo', since: (amount, date) => <>{amount} sejak {date}</>,
     trend: (a, b) => `Total saldo termasuk target, ${a} sampai ${b}`,
