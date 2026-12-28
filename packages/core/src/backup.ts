@@ -52,7 +52,7 @@ export function parseBackup(json: string): Backup {
     && b.moves.every((m: any) => {
       const key = `${m.target_id}:${m.wallet_id}`
       held.set(key, (held.get(key) ?? 0) + m.amount)
-      return targets.has(m.target_id) && wallets.has(m.wallet_id) && isAmount(Math.abs(m.amount)) && toDate(m.date) === m.date && (m.tx_id == null || txIds.has(m.tx_id))
+      return targets.has(m.target_id) && wallets.has(m.wallet_id) && typeof m.amount === 'number' && isAmount(Math.abs(m.amount)) && toDate(m.date) === m.date && (m.tx_id == null || txIds.has(m.tx_id))
     }) && [...held.values()].every(n => n >= 0)
   const expense = new Set(ok ? b.categories.filter((c: any) => c.kind === 'expense').map((c: any) => c.id) : [])
   const slots = new Set<string>()

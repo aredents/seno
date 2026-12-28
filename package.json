@@ -7,6 +7,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
+    "test": "npm test --workspace @seno/core",
     "apk": "npm run build && cap sync android && cd android && sh gradlew assembleDebug"
   },
   "dependencies": {
