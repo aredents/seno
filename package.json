@@ -7,8 +7,9 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
+    "build:android": "tsc --noEmit && vite build --mode android",
     "test": "npm test --workspace @seno/core",
-    "apk": "npm run build && cap sync android && cd android && sh gradlew assembleDebug"
+    "apk": "npm run build:android && cap sync android && cd android && sh gradlew assembleDebug"
   },
   "dependencies": {
     "@capacitor-community/sqlite": "^9.0.0",

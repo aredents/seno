@@ -38,7 +38,7 @@ jobs:
           echo "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/seno.jks"
           echo "SENO_KEYSTORE_FILE=$RUNNER_TEMP/seno.jks" >> "$GITHUB_ENV"
       - run: npm ci
-      - run: npm run build
+      - run: npm run build:android
       - run: npx cap sync android
       - run: chmod +x gradlew && ./gradlew assembleRelease
         working-directory: android

@@ -15,7 +15,7 @@ jobs:
         with: { distribution: temurin, java-version: 21, cache: gradle }
       - run: npm ci
       - run: npm test
-      - run: npm run build
+      - run: npm run build:android
       - run: npx cap sync android
       - name: Prepare keystore
         env:
