@@ -34,7 +34,7 @@ export function useStore() {
 
   // Baris yang baru muncul sejak muat terakhir diberi animasi masuk.
   const refresh = () => queue.current = queue.current.then(sync).then(next => {
-    const keys = [...next.wallets.map(w => 'wallets' + w.id), ...next.categories.map(c => 'categories' + c.id), ...next.targets.map(t => 'targets' + t.id), ...new Set(next.budgets.filter(b => b.amount).map(b => 'budgets' + b.category_id)), ...next.txs.map(t => 'transactions' + t.id), ...next.rules.map(r => 'rules' + r.id), ...next.debts.map(d => 'debts' + d.id)]
+    const keys = [...next.wallets.map(w => 'wallets' + w.id), ...next.categories.map(c => 'categories' + c.id), ...next.targets.map(t => 'targets' + t.id), ...new Set(next.budgets.filter(b => b.amount).map(b => 'budgets' + b.category_id)), ...next.txs.map(t => 'transactions' + t.id), ...next.rules.map(r => 'rules' + r.id), ...next.debts.map(d => 'debts' + d.id), ...next.payments.map(p => 'payments' + p.id)]
     const added = known.current ? keys.filter(k => !known.current!.has(k)) : []
     known.current = new Set(keys)
     setFresh(added.length > 8 ? [] : added)

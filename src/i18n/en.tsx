@@ -1,7 +1,7 @@
 // Teks layar. Bentuk kamus ini jadi acuan: kunci yang kurang di bahasa lain membuat build gagal.
 import type { ReactNode } from 'react'
 
-const many = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
+const many = (n: number, word: string, plural = word + 's') => `${n} ${n === 1 ? word : plural}`
 
 export const en = {
   common: {
@@ -33,7 +33,7 @@ export const en = {
   find: {
     open: 'Search', placeholder: 'Note, category, amount', clear: 'Clear search', allTime: 'All time', type: 'Type', allTypes: 'All types',
     allWallets: 'All wallets', allCategories: 'All categories', allPriorities: 'All priorities', reset: 'Clear filters',
-    results: (n: number) => many(n, 'transaction'), moved: 'Transferred', none: 'No matching transactions.', more: 'Show more',
+    results: (n: number) => many(n, 'entry', 'entries'), moved: 'Transferred', moneyIn: 'Money in', moneyOut: 'Money out', none: 'No matching transactions.', more: 'Show more',
   },
   chart: {
     totalBalance: 'Total balance', since: (amount: ReactNode, date: string) => <>{amount} since {date}</>,

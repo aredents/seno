@@ -30,7 +30,7 @@ export const ja: Text = {
   find: {
     open: '検索', placeholder: 'メモ、カテゴリー、金額', clear: '検索語を消去', allTime: '全期間', type: '種類', allTypes: 'すべての種類',
     allWallets: 'すべての財布', allCategories: 'すべてのカテゴリー', allPriorities: 'すべての優先度', reset: '絞り込みを解除',
-    results: (n: number) => `${n}件の取引`, moved: '振替額', none: '一致する取引はありません。', more: 'さらに表示',
+    results: (n: number) => `${n}件の記録`, moved: '振替額', moneyIn: '入った額', moneyOut: '出た額', none: '一致する取引はありません。', more: 'さらに表示',
   },
   chart: {
     totalBalance: '総残高', since: (amount, date) => <>{date}から {amount}</>,

@@ -1,11 +1,11 @@
 // Mode cari di Catatan: kotak cari menggantikan kop, chip saringan, ringkasan, lalu hasil per hari.
 import { useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { L, narrow, NO_FIND, search, type Category, type Data, type Find, type Kind } from '@seno/core'
+import { L, narrow, NO_FIND, search, searchDebts, type Category, type Data, type Find } from '@seno/core'
 import { T } from './i18n'
 import { Blank } from './art'
 import { MonthPicker, shortMonth } from './date'
-import { Days, Signed, total } from './History'
+import { Days, merge, Signed, total, type Entry } from './History'
 import { Svg } from './icons'
 import { Sheet } from './motion'
 import { CategoryGrid } from './Settings'
@@ -28,7 +28,7 @@ export function FindBox({ text, onChange, onClose }: { text: string; onChange: (
 
 type Picker = 'month' | 'kind' | 'wallet' | 'category' | 'priority'
 
-export function Results({ data, find, onChange, row }: { data: Data; find: Find; onChange: (f: Find) => void; row: (t: Data['txs'][number]) => ReactNode }) {
+export function Results({ data, find, onChange, row }: { data: Data; find: Find; onChange: (f: Find) => void; row: (e: Entry) => ReactNode }) {
   const [picker, setPicker] = useState<Picker>()
   // Jumlah baris kembali ke awal tiap kali saringan berubah.
   const key = JSON.stringify(find)
@@ -36,20 +36,26 @@ export function Results({ data, find, onChange, row }: { data: Data; find: Find;
   const limit = more.key === key ? more.limit : STEP
 
   const found = search(data, find)
+  const debts = searchDebts(data, find)
+  const count = found.length + debts.length
+  const debtOnly = find.kind === 'debt'
+  // Kalau hasilnya hanya utang piutang, ringkasannya uang yang masuk dan keluar dompet, bukan Rp0.
+  const flows = debtOnly || (!found.length && debts.length > 0)
+  const moved = (income: boolean) => debts.reduce((n, e) => n + (e.wallet_id !== null && e.income === income ? e.amount : 0), 0)
   const pick = (patch: Partial<Find>) => onChange(narrow(find, patch, data.categories))
   const filtered = JSON.stringify({ ...find, text: '' }) !== JSON.stringify(NO_FIND)
-  const income = total(found, 'income'), expense = total(found, 'expense')
+  const income = flows ? moved(true) : total(found, 'income'), expense = flows ? moved(false) : total(found, 'expense')
 
   const category = find.category === 0 ? L.noCategory : data.categories.find(c => c.id === find.category)?.name
   const chips: [Picker, string, boolean][] = [
     ['month', find.month ? shortMonth(find.month) : T.find.allTime, !!find.month],
-    ['kind', find.kind ? L.kind[find.kind] : T.find.type, !!find.kind],
+    ['kind', debtOnly ? T.more.pages.debt : find.kind ? L.kind[find.kind as Exclude<Find['kind'], 'debt' | null>] : T.find.type, !!find.kind],
     ['wallet', data.wallets.find(w => w.id === find.wallet)?.name ?? T.common.wallet, find.wallet !== null],
     ['category', category ?? T.common.category, find.category !== null],
     ['priority', find.priority === 'none' ? L.noLabel : L.priority[find.priority as keyof typeof L.priority] ?? T.common.priority, find.priority !== null],
   ]
   // Saringan yang tidak berlaku untuk jenis terpilih tidak ditampilkan.
-  const visible = chips.filter(([k]) => k === 'category' ? find.kind !== 'transfer' : k === 'priority' ? !find.kind || find.kind === 'expense' : true)
+  const visible = chips.filter(([k]) => k === 'category' ? find.kind !== 'transfer' && !debtOnly : k === 'priority' ? !find.kind || find.kind === 'expense' : true)
 
   return <>
     <div className="filters">
@@ -59,22 +65,22 @@ export function Results({ data, find, onChange, row }: { data: Data; find: Find;
     </div>
 
     <section className="hero summary found">
-      <h2 role="status">{T.find.results(found.length)}</h2>
-      {find.kind
+      <h2 role="status">{T.find.results(count)}</h2>
+      {find.kind && find.kind !== 'debt'
         ? <p className={find.kind === 'income' ? 'sum in' : 'sum'}>{find.kind === 'transfer' && <small>{T.find.moved}</small>}<Rp n={total(found, find.kind)} /></p>
         : <>
           <div className="pair">
-            <div><h2>{L.kind.income}</h2><p className="in"><Rp n={income} /></p></div>
-            <div><h2>{L.kind.expense}</h2><p><Rp n={expense} /></p></div>
+            <div><h2>{flows ? T.find.moneyIn : L.kind.income}</h2><p className="in"><Rp n={income} /></p></div>
+            <div><h2>{flows ? T.find.moneyOut : L.kind.expense}</h2><p><Rp n={expense} /></p></div>
           </div>
           <div className="net"><span>{T.chart.net}</span><b><Signed n={income - expense} /></b></div>
         </>}
     </section>
 
     {filtered && <button type="button" className="reset" onClick={() => onChange({ ...NO_FIND, text: find.text })}>{T.find.reset}</button>}
-    {!found.length && <Blank art="tx" text={data.txs.length ? T.find.none : T.home.noTx} />}
-    <Days txs={found} row={row} limit={limit} />
-    {found.length > limit && <button type="button" className="chip showmore" onClick={() => setMore({ key, limit: limit + STEP })}>{T.find.more}</button>}
+    {!count && <Blank art="tx" text={data.txs.length || data.debts.length ? T.find.none : T.home.noTx} />}
+    <Days entries={merge(found, debts)} row={row} limit={limit} />
+    {count > limit && <button type="button" className="chip showmore" onClick={() => setMore({ key, limit: limit + STEP })}>{T.find.more}</button>}
 
     {picker && createPortal(<Sheet onClosed={() => setPicker(undefined)}>{close => <FilterSheet picker={picker} data={data} find={find} close={close} pick={patch => { pick(patch); window.scrollTo(0, 0); close() }} />}</Sheet>, document.body)}
   </>
@@ -105,7 +111,8 @@ function FilterSheet({ picker, data, find, pick, close }: { picker: Picker; data
   return <div className="sheet">
     {head(picker === 'kind' ? T.find.type : picker === 'wallet' ? T.common.wallet : T.common.priority)}
     {picker === 'kind'
-      ? list<Kind>(find.kind, [[null, T.find.allTypes], ['expense', L.kind.expense], ['income', L.kind.income], ['transfer', L.kind.transfer]], kind => pick({ kind }))
+      ? list<NonNullable<Find['kind']>>(find.kind, [[null, T.find.allTypes], ['expense', L.kind.expense], ['income', L.kind.income], ['transfer', L.kind.transfer],
+        ...(data.debts.length || find.kind === 'debt' ? [['debt', T.more.pages.debt] as ['debt', string]] : [])], kind => pick({ kind }))
       : picker === 'wallet'
       ? list<number>(find.wallet, [[null, T.find.allWallets], ...data.wallets.map(w => [w.id, w.name] as [number, string])], wallet => pick({ wallet }))
       : list<string>(find.priority, [[null, T.find.allPriorities], ...Object.entries(L.priority), ['none', L.noLabel]], priority => pick({ priority }))}

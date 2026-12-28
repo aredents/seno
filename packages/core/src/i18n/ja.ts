@@ -8,6 +8,10 @@ export const ja: Messages = {
   priority: { must: '必須', need: '必要', want: '欲しい' },
   walletType: { cash: '現金', bank: '銀行', ewallet: '電子マネー' },
   noLabel: 'ラベルなし',
+  debtEntry: {
+    borrow: name => `${name}から借入`, lend: name => `${name}に貸付`,
+    pay: name => `${name}に返済`, receive: name => `${name}から返済受取`,
+  },
   noCategory: '未分類',
   defaults: {
     expense: ['食費', '交通費', '買い物', '固定費', '健康', '娯楽', 'その他'],

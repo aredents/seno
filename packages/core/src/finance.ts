@@ -12,6 +12,21 @@ export function debtFlows({ debts, payments }: Pick<Data, 'debts' | 'payments'>)
   ]
 }
 
+// Utang piutang sebagai baris Catatan: tercatat di harinya, tetapi bukan masuk atau keluar.
+// `key` = tabel + id, supaya tidak bentrok dengan transaksi.
+export type DebtEntry = { key: string; debt_id: number; kind: 'borrow' | 'lend' | 'pay' | 'receive'; income: boolean; name: string; amount: number; wallet_id: number | null; date: string }
+// Terbaru di atas. Di tanggal yang sama, pembayaran di atas catatan utangnya.
+export function debtEntries({ debts, payments }: Pick<Data, 'debts' | 'payments'>): DebtEntry[] {
+  const byId = new Map(debts.map(d => [d.id, d]))
+  return [
+    ...payments.flatMap((p): DebtEntry[] => {
+      const d = byId.get(p.debt_id)
+      return d ? [{ key: 'payments' + p.id, debt_id: d.id, kind: d.kind === 'owe' ? 'pay' : 'receive', income: d.kind === 'lend', name: d.name, amount: p.amount, wallet_id: p.wallet_id, date: p.date }] : []
+    }),
+    ...[...debts].reverse().map((d): DebtEntry => ({ key: 'debts' + d.id, debt_id: d.id, kind: d.kind === 'owe' ? 'borrow' : 'lend', income: d.kind === 'owe', name: d.name, amount: d.amount, wallet_id: d.wallet_id, date: d.date })),
+  ].sort((a, b) => b.date.localeCompare(a.date))
+}
+
 // Limit dan pemakaian tiap kategori pengeluaran di satu bulan. limit 0 = tanpa budget.
 export function budgetRows(data: Data, month: string) {
   return data.categories.filter(c => c.kind === 'expense').map(category => {

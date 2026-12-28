@@ -30,7 +30,7 @@ export const id: Text = {
   find: {
     open: 'Cari', placeholder: 'Catatan, kategori, nominal', clear: 'Hapus pencarian', allTime: 'Semua waktu', type: 'Jenis', allTypes: 'Semua jenis',
     allWallets: 'Semua dompet', allCategories: 'Semua kategori', allPriorities: 'Semua prioritas', reset: 'Hapus saringan',
-    results: (n: number) => `${n} transaksi`, moved: 'Dipindahkan', none: 'Tidak ada transaksi yang cocok.', more: 'Tampilkan lagi',
+    results: (n: number) => `${n} catatan`, moved: 'Dipindahkan', moneyIn: 'Uang masuk', moneyOut: 'Uang keluar', none: 'Tidak ada transaksi yang cocok.', more: 'Tampilkan lagi',
   },
   chart: {
     totalBalance: 'Total saldo', since: (amount, date) => <>{amount} sejak {date}</>,
