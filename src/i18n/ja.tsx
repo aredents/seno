@@ -21,6 +21,7 @@ export const ja: Text = {
     androidOnly: 'Androidアプリでのみ使えます',
   },
   home: {
+    delayed: name => `${name}は未記録`, short: (wallet, n) => <>{wallet}の残高が{n}不足</>, since: date => `${date}から`, moreDelayed: n => `ほか${n}件`,
     available: '利用可能', incomeMonth: '今月の収入', expenseMonth: '今月の支出',
     spentToday: '今日の支出', spentOn: day => `${day}曜日の支出`,
     walletTotal: '財布の合計', budgetOf: name => `${name}の予算`,
@@ -60,6 +61,7 @@ export const ja: Text = {
     deleteTitle: name => `目標「${name}」を削除しますか？`, deleteBody: '貯めたお金はまた使えるようになります。',
   },
   more: {
+    delayed: n => `${n}件保留`,
     pages: { budget: '予算', target: '貯金目標', shortcut: 'ショートカット', auto: '定期取引', debt: '貸し借り' },
     budgetOver: a => <>今月は {a} 超過</>, budgetLeft: a => <>今月の残り {a}</>,
     saved: (a, b) => <>貯金額 {a} / {b}</>,

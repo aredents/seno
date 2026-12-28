@@ -159,6 +159,7 @@ export function App() {
         <Home data={data} shortcuts={shortcuts.length > 0 && <div className="shortcuts">{shortcuts.map(r => <button type="button" key={r.id} aria-label={`${ruleName(r, data)}, ${rupiah(r.amount)}`} onClick={() => tap(r)}><i><Icon id={r.kind === 'transfer' ? 'swap' : iconOf(categories.find(c => c.id === r.category_id))} /></i><span>{ruleName(r, data)}</span></button>)}<button type="button" className="add" aria-label={T.home.addShortcut} onClick={() => setEdit({ t: 'rule', v: newRule(false, wallets[0]!.id) })}><i><Svg d="M12 5v14M5 12h14" /></i><span>{T.common.add}</span></button></div>} recent={txs.slice(0, 3).map(t => txRow(t, true))}
           openHistory={() => go('history', (txs[0]?.date ?? today()).slice(0, 7))}
           openBudget={() => openSub('budget')}
+          openAuto={() => openSub('auto')}
           editWallet={w => setEdit({ t: 'wallet', v: w })} />
       </> : finding ? <Results data={data} find={find} onChange={setFind} row={entryRow} /> : tab === 'history' ? <History any={txs.length + debts.length > 0} txs={shown} debts={debts.filter(e => e.date.startsWith(month))} row={entryRow} /> : tab === 'chart' ? <ChartView data={data} month={month} />
         : sub?.page === 'budget' ? <BudgetView data={data} month={budgetMonth} state={state} onEdit={v => setEdit({ t: 'budget', v })} />

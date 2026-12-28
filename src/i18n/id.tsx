@@ -21,6 +21,7 @@ export const id: Text = {
     androidOnly: 'Hanya bisa di aplikasi Android',
   },
   home: {
+    delayed: name => `${name} belum tercatat`, short: (wallet, n) => <>{wallet} kurang {n}</>, since: date => `sejak ${date}`, moreDelayed: n => `+${n} lainnya`,
     available: 'Bisa dipakai', incomeMonth: 'Masuk bulan ini', expenseMonth: 'Keluar bulan ini',
     spentToday: 'Keluar hari ini', spentOn: day => `Keluar ${day}`,
     walletTotal: 'Total dompet', budgetOf: name => `Budget ${name}`,
@@ -60,6 +61,7 @@ export const id: Text = {
     deleteTitle: name => `Hapus target ${name}?`, deleteBody: 'Dananya kembali bisa dipakai.',
   },
   more: {
+    delayed: n => `${n} tertunda`,
     pages: { budget: 'Budget', target: 'Target', shortcut: 'Shortcut', auto: 'Otomatis', debt: 'Utang & Piutang' },
     budgetOver: a => <>Lewat {a} bulan ini</>, budgetLeft: a => <>Sisa {a} bulan ini</>,
     saved: (a, b) => <>Terkumpul {a} dari {b}</>,

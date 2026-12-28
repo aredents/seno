@@ -24,6 +24,7 @@ export const en = {
     androidOnly: 'Only available in the Android app',
   },
   home: {
+    delayed: (name: string) => `${name} not recorded yet`, short: (wallet: string, n: ReactNode) => <>{wallet} is short {n}</>, since: (date: string) => `since ${date}`, moreDelayed: (n: number) => `+${n} more`,
     available: 'Available', incomeMonth: 'Income this month', expenseMonth: 'Expense this month',
     spentToday: 'Spent today', spentOn: (day: string) => `Spent ${day}`,
     walletTotal: 'Wallet total', budgetOf: (name: string) => `${name} budget`,
@@ -63,6 +64,7 @@ export const en = {
     deleteTitle: (name: string) => `Delete goal ${name}?`, deleteBody: 'Its money becomes available again.',
   },
   more: {
+    delayed: (n: number) => `${n} delayed`,
     pages: { budget: 'Budget', target: 'Goals', shortcut: 'Shortcuts', auto: 'Scheduled', debt: 'Debts & Loans' },
     budgetOver: (a: ReactNode) => <>{a} over this month</>, budgetLeft: (a: ReactNode) => <>{a} left this month</>,
     saved: (a: ReactNode, b: ReactNode) => <>{a} saved of {b}</>,

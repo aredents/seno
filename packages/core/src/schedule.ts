@@ -40,3 +40,12 @@ export function dueStatements(rules: Rule[], wallets: Wallet[], today: string) {
   ]
 }
 
+
+// Setelah jadwal dicatat, yang masih jatuh tempo berarti saldonya kurang. Yang terlama di atas.
+export const delayedRules = (rules: Rule[], wallets: Wallet[], today: string) => rules
+  .filter(r => r.every && !r.paused && r.next! <= today)
+  .sort((a, b) => a.next!.localeCompare(b.next!))
+  .map(rule => {
+    const wallet = wallets.find(w => w.id === rule.wallet_id)!
+    return { rule, wallet, short: Math.max(0, rule.amount - (wallet.balance - wallet.saved)) }
+  })
