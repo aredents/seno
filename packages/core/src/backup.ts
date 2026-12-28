@@ -91,3 +91,27 @@ export const restoreStatements = (b: Backup): Statement[] => [
   ...b.moves.map(({ id, target_id, wallet_id, amount, date, tx_id }) => insert('moves', { id, target_id, wallet_id, amount, date, tx_id: tx_id ?? null })),
 ]
 
+// Pengingat backup. Catatan ini milik HP ini, jadi tidak ikut backup.
+// every = jarak hari (0 = mati), at = tanggal backup terakhir, mark = sidik isi file itu,
+// since = tanggal pertama ada catatan, dipakai selama belum pernah backup.
+export type BackupState = { every: number; at?: string; mark?: string; since?: string }
+
+export const hasRecords = (data: Data) => data.txs.length + data.debts.length + data.targets.length > 0
+
+// Sidik isi backup (FNV-1a), tanpa waktu export. Sama = tidak ada yang berubah.
+export function backupMark(data: Data) {
+  const text = JSON.stringify(toBackup(data, new Date(0)))
+  let hash = 0x811c9dc5
+  for (let i = 0; i < text.length; i++) hash = Math.imul(hash ^ text.charCodeAt(i), 0x01000193)
+  return (hash >>> 0).toString(16)
+}
+
+// Jatuh tempo kalau sudah lewat `every` hari DAN ada isi yang belum ada di file terakhir.
+// days = umur backup terakhir, null = belum pernah.
+export function backupDue(data: Data, state: BackupState, today: string): { days: number | null } | undefined {
+  const from = state.at ?? state.since
+  if (!state.every || !from || !hasRecords(data)) return
+  const days = Math.round((Date.parse(today) - Date.parse(from)) / 86400000)
+  if (days < state.every || state.mark === backupMark(data)) return
+  return { days: state.at ? days : null }
+}

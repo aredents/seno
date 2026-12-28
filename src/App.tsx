@@ -160,6 +160,7 @@ export function App() {
           openHistory={() => go('history', (txs[0]?.date ?? today()).slice(0, 7))}
           openBudget={() => openSub('budget')}
           openAuto={() => openSub('auto')}
+          openData={() => { setSettings(true); openSetting('data') }}
           editWallet={w => setEdit({ t: 'wallet', v: w })} />
       </> : finding ? <Results data={data} find={find} onChange={setFind} row={entryRow} /> : tab === 'history' ? <History any={txs.length + debts.length > 0} txs={shown} debts={debts.filter(e => e.date.startsWith(month))} row={entryRow} /> : tab === 'chart' ? <ChartView data={data} month={month} />
         : sub?.page === 'budget' ? <BudgetView data={data} month={budgetMonth} state={state} onEdit={v => setEdit({ t: 'budget', v })} />

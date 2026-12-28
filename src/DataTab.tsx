@@ -3,8 +3,9 @@ import { ask } from './confirm'
 import writeXlsxFile from 'write-excel-file/browser'
 import readXlsxFile from 'read-excel-file/browser'
 import { buildReport, bundle, clock, finishBook, findTxSheet, importStatements, L, parseBackup, parseImport, REPORT_KEYS, restoreStatements, short, templateSheets, toBackup, type Data, type Period, type Report, type ReportKey } from '@seno/core'
+import { loadBackup, markBackup, setBackupEvery } from './backupState'
 import { day } from './date'
-import { runAll } from './db'
+import { load, runAll } from './db'
 import { T } from './i18n'
 import { saveFile } from './files'
 import { Row, rupiah, Seg, today } from './ui'
@@ -23,6 +24,7 @@ export function DataTab({ data, refresh }: { data: Data; refresh: () => Promise<
   const [message, setMessage] = useState<{ text: string; error?: boolean }>()
   const excelInput = useRef<HTMLInputElement>(null)
   const jsonInput = useRef<HTMLInputElement>(null)
+  const record = loadBackup()
 
   // job mengembalikan teks status; kosong berarti dibatalkan.
   const act = async (job: () => Promise<string | void>) => {
@@ -49,8 +51,16 @@ export function DataTab({ data, refresh }: { data: Data; refresh: () => Promise<
     return saved(saveFile(`seno-export-${at}.zip`, blob(bundle(files), 'application/zip')))
   })
   const template = () => act(async () => saved(saveFile('seno-template.xlsx', await workbook(templateSheets(data)))))
-  const backup = () => act(() => saved(saveFile(`seno-backup-${stamp()}.json`,
-    new Blob([JSON.stringify(toBackup(data, new Date()))], { type: 'application/json' }))))
+  const backup = () => act(async () => {
+    const ok = await saveFile(`seno-backup-${stamp()}.json`,
+      new Blob([JSON.stringify(toBackup(data, new Date()))], { type: 'application/json' }))
+    if (!ok) return
+    markBackup(data)
+    await refresh()
+    return T.data.saved
+  })
+  // refresh menggambar ulang pilihan yang baru disimpan.
+  const remindEvery = (every: string) => { setBackupEvery(Number(every)); refresh() }
 
   const importExcel = (file: File) => act(async () => {
     const sheets = await readXlsxFile(file).catch(() => { throw new Error(T.data.unreadable) })
@@ -77,6 +87,8 @@ export function DataTab({ data, refresh }: { data: Data; refresh: () => Promise<
     if (!await ask({ title: T.data.replaceTitle, action: T.data.replace, danger: true,
       body: T.data.replaceBody(date, b.wallets.length, b.transactions.length, data.txs.length) })) return
     await runAll(restoreStatements(b))
+    // Isi aplikasi sekarang sama dengan file itu, jadi tanggalnya dianggap backup terakhir.
+    if (!Number.isNaN(at.getTime())) markBackup(await load(), at.toLocaleDateString('sv'))
     await refresh()
     return T.data.restored
   })
@@ -102,9 +114,11 @@ export function DataTab({ data, refresh }: { data: Data; refresh: () => Promise<
     </div>
     <div className="head"><h2>{T.data.backupTitle}</h2></div>
     <div className="list">
-      <Row title={T.data.backup} disabled={busy} onClick={backup} />
+      <Row title={T.data.backup} sub={record.at && T.data.lastBackup(day(record.at, true))} disabled={busy} onClick={backup} />
       <Row title={T.data.restore} sub={T.data.overwrites} disabled={busy} onClick={() => jsonInput.current?.click()} />
     </div>
+    <div className="head"><h2>{T.data.remind}</h2></div>
+    <Seg options={{ 0: T.settings.off, 7: T.data.days(7), 14: T.data.days(14), 30: T.data.days(30) }} value={String(record.every)} onChange={remindEvery} />
     {message && <p className={message.error ? 'error' : 'status'} role="status">{message.text}</p>}
     {picker(excelInput, importExcel, `.xlsx,${XLSX}`)}
     {picker(jsonInput, restore)}

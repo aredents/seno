@@ -21,6 +21,7 @@ export const ja: Text = {
     androidOnly: 'Androidアプリでのみ使えます',
   },
   home: {
+    neverBackedUp: 'データは未バックアップです', backupOld: n => `${n}日間バックアップしていません`, backupNow: 'バックアップを保存',
     delayed: name => `${name}は未記録`, short: (wallet, n) => <>{wallet}の残高が{n}不足</>, since: date => `${date}から`, moreDelayed: n => `ほか${n}件`,
     available: '利用可能', incomeMonth: '今月の収入', expenseMonth: '今月の支出',
     spentToday: '今日の支出', spentOn: day => `${day}曜日の支出`,
@@ -95,6 +96,7 @@ export const ja: Text = {
     autostart: '自動起動', battery: 'バッテリーセーバー', batterySub: 'アプリ情報の画面', hour: '時', minute: '分',
   },
   data: {
+    lastBackup: date => `前回 ${date}`, remind: 'バックアップのリマインド', days: n => `${n}日`,
     periods: { month: '今月', year: '今年', all: '全期間' },
     exportAll: 'すべて書き出す（ZIP）', allTime: '全期間', import: 'インポート', template: 'インポート用テンプレート', backupTitle: 'バックアップ', backup: 'JSONバックアップ',
     restore: '復元', overwrites: 'すべてのデータを上書き', saved: 'ファイルを保存しました', unreadable: 'Excelファイルを読み込めません',

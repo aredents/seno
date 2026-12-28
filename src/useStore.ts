@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { dueStatements } from '@seno/core'
+import { trackBackup } from './backupState'
 import { load, runAll } from './db'
 import { T } from './i18n'
 import { syncReminders } from './notify'
@@ -38,6 +39,7 @@ export function useStore() {
     const added = known.current ? keys.filter(k => !known.current!.has(k)) : []
     known.current = new Set(keys)
     setFresh(added.length > 8 ? [] : added)
+    trackBackup(next)
     setData(next)
     setError('')
     // Bulan sudah berganti: yang sedang melihat "bulan ini" ikut pindah.

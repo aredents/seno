@@ -21,6 +21,7 @@ export const id: Text = {
     androidOnly: 'Hanya bisa di aplikasi Android',
   },
   home: {
+    neverBackedUp: 'Data belum di-backup', backupOld: n => `Belum backup ${n} hari`, backupNow: 'Simpan salinannya',
     delayed: name => `${name} belum tercatat`, short: (wallet, n) => <>{wallet} kurang {n}</>, since: date => `sejak ${date}`, moreDelayed: n => `+${n} lainnya`,
     available: 'Bisa dipakai', incomeMonth: 'Masuk bulan ini', expenseMonth: 'Keluar bulan ini',
     spentToday: 'Keluar hari ini', spentOn: day => `Keluar ${day}`,
@@ -95,6 +96,7 @@ export const id: Text = {
     autostart: 'Autostart', battery: 'Penghemat baterai', batterySub: 'Di halaman info aplikasi', hour: 'Jam', minute: 'Menit',
   },
   data: {
+    lastBackup: date => `Terakhir ${date}`, remind: 'Ingatkan backup', days: n => `${n} hari`,
     periods: { month: 'Bulan ini', year: 'Tahun ini', all: 'Semua' },
     exportAll: 'Export semua (ZIP)', allTime: 'Semua waktu', import: 'Import', template: 'Template import', backupTitle: 'Backup', backup: 'Backup JSON',
     restore: 'Restore', overwrites: 'Menimpa semua data', saved: 'File tersimpan', unreadable: 'File Excel tidak bisa dibaca',

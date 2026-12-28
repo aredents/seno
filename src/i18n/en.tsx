@@ -24,6 +24,7 @@ export const en = {
     androidOnly: 'Only available in the Android app',
   },
   home: {
+    neverBackedUp: 'Data not backed up yet', backupOld: (n: number) => `No backup for ${n} days`, backupNow: 'Save a copy',
     delayed: (name: string) => `${name} not recorded yet`, short: (wallet: string, n: ReactNode) => <>{wallet} is short {n}</>, since: (date: string) => `since ${date}`, moreDelayed: (n: number) => `+${n} more`,
     available: 'Available', incomeMonth: 'Income this month', expenseMonth: 'Expense this month',
     spentToday: 'Spent today', spentOn: (day: string) => `Spent ${day}`,
@@ -98,6 +99,7 @@ export const en = {
     autostart: 'Autostart', battery: 'Battery saver', batterySub: 'On the app info page', hour: 'Hour', minute: 'Minute',
   },
   data: {
+    lastBackup: (date: string) => `Last saved ${date}`, remind: 'Backup reminder', days: (n: number) => `${n} days`,
     periods: { month: 'This month', year: 'This year', all: 'All' },
     exportAll: 'Export all (ZIP)', allTime: 'All time', import: 'Import', template: 'Import template', backupTitle: 'Backup', backup: 'JSON backup',
     restore: 'Restore', overwrites: 'Replaces all data', saved: 'File saved', unreadable: 'Could not read the Excel file',
