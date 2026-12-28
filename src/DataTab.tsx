@@ -1,3 +1,4 @@
+import { Capacitor } from '@capacitor/core'
 import { useRef, useState } from 'react'
 import { ask } from './confirm'
 import writeXlsxFile from 'write-excel-file/browser'
@@ -7,6 +8,7 @@ import { day } from './date'
 import { runAll } from './db'
 import { T } from './i18n'
 import { saveFile } from './files'
+import { sampleData } from './sample'
 import { Row, rupiah, Seg, today } from './ui'
 
 const XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
@@ -16,6 +18,7 @@ const workbook = (sheets: unknown) =>
 const render = async ({ sheets, extras }: Report) =>
   finishBook(new Uint8Array(await (await workbook(sheets)).arrayBuffer()), extras)
 const blob = (bytes: Uint8Array, type: string) => new Blob([bytes as Uint8Array<ArrayBuffer>], { type })
+const web = !Capacitor.isNativePlatform()
 
 export function DataTab({ data, refresh }: { data: Data; refresh: () => Promise<unknown> }) {
   const [period, setPeriod] = useState<Period>('month')
@@ -70,6 +73,13 @@ export function DataTab({ data, refresh }: { data: Data; refresh: () => Promise<
     return T.data.added(txs.length)
   })
 
+  const sample = () => act(async () => {
+    if (!await ask({ title: T.data.sampleTitle, action: T.data.replace, danger: true, body: T.data.sampleBody })) return
+    await runAll(restoreStatements(toBackup(sampleData(), new Date())))
+    await refresh()
+    return T.data.sampleDone
+  })
+
   const restore = (file: File) => act(async () => {
     const b = parseBackup(await file.text())
     const at = new Date(b.exported_at)
@@ -102,6 +112,7 @@ export function DataTab({ data, refresh }: { data: Data; refresh: () => Promise<
     </div>
     <div className="head"><h2>{T.data.backupTitle}</h2></div>
     <div className="list">
+      {web && <Row title={T.data.sample} disabled={busy} onClick={sample} />}
       <Row title={T.data.backup} disabled={busy} onClick={backup} />
       <Row title={T.data.restore} sub={T.data.overwrites} disabled={busy} onClick={() => jsonInput.current?.click()} />
     </div>
