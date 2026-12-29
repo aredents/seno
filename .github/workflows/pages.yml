@@ -1,7 +1,7 @@
 name: Deploy Pages
 on:
   push:
-    branches: [deploy]
+    branches: [deploy, main]
   workflow_dispatch:
 permissions:
   contents: read

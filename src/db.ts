@@ -70,8 +70,18 @@ let ready: Promise<SQLiteDBConnection> | undefined
 
 async function initWeb() {
   if (!web) return
+  type Jeep = HTMLElement & { isStoreOpen?: () => Promise<boolean> }
+  let jeep = document.querySelector('jeep-sqlite') as Jeep | null
+  if (!jeep) {
+    jeep = document.createElement('jeep-sqlite') as Jeep
+    jeep.setAttribute('wasmPath', new URL('./assets', document.baseURI).href)
+    document.body.appendChild(jeep)
+  }
+  // Muat SQLite web hanya di browser, bukan di APK Android.
+  if (!customElements.get('jeep-sqlite')) {
+    await import(/* @vite-ignore */ new URL('./assets/jeep-sqlite/jeep-sqlite.esm.js', document.baseURI).href)
+  }
   await customElements.whenDefined('jeep-sqlite')
-  const jeep = document.querySelector('jeep-sqlite') as (HTMLElement & { isStoreOpen?: () => Promise<boolean> }) | null
   // Tunggu elemen selesai membuka IndexedDB sebelum web store dipakai.
   for (let i = 0; i < 50 && jeep?.isStoreOpen && !(await jeep.isStoreOpen()); i++) {
     await new Promise(resolve => setTimeout(resolve, 10))

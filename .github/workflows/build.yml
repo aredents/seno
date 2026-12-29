@@ -2,6 +2,7 @@ name: Build APK
 on:
   push:
     branches: [main]
+  pull_request:
   workflow_dispatch:
 jobs:
   apk:
@@ -13,7 +14,8 @@ jobs:
       - uses: actions/setup-java@v6
         with: { distribution: temurin, java-version: 21, cache: gradle }
       - run: npm ci
-      - run: npm run build
+      - run: npm test
+      - run: npm run build:android
       - run: npx cap sync android
       - name: Prepare keystore
         env:

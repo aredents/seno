@@ -1,4 +1,5 @@
 // Pengaturan: menu pendek, grid kategori, dan halaman Tentang.
+import { Capacitor } from '@capacitor/core'
 import { libs, version } from 'virtual:about'
 import { clock, lang, LANGS, type Data, type Lang } from '@seno/core'
 import { T } from './i18n'
@@ -22,7 +23,8 @@ export function SettingsMenu({ data, open }: { data: Data; open: (s: Setting) =>
     language: LANGS[lang],
     about: T.settings.version(version),
   }
-  return <div>{SETTINGS.map(k => <Door key={k} title={T.settings.pages[k]} info={info[k]} onClick={() => open(k)} />)}</div>
+  const settings = SETTINGS.filter(k => k !== 'reminders' || Capacitor.isNativePlatform())
+  return <div>{settings.map(k => <Door key={k} title={T.settings.pages[k]} info={info[k]} onClick={() => open(k)} />)}</div>
 }
 
 // Nama bahasa ditulis dalam bahasanya sendiri, supaya bisa ditemukan walau sedang salah pilih.

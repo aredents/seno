@@ -1,13 +1,15 @@
+import { Capacitor } from '@capacitor/core'
 import { useRef, useState } from 'react'
 import { ask } from './confirm'
 import writeXlsxFile from 'write-excel-file/browser'
 import readXlsxFile from 'read-excel-file/browser'
-import { buildReport, bundle, clock, finishBook, findTxSheet, importStatements, L, parseBackup, parseImport, REPORT_KEYS, restoreStatements, short, templateSheets, toBackup, type Data, type Period, type Report, type ReportKey } from '@seno/core'
+import { buildReport, bundle, clock, finishBook, findTxSheet, importStatements, L, localizeStatements, parseBackup, parseImport, REPORT_KEYS, restoreStatements, short, templateSheets, toBackup, type Data, type Period, type Report, type ReportKey } from '@seno/core'
 import { loadBackup, markBackup, setBackupEvery } from './backupState'
 import { day } from './date'
 import { load, runAll } from './db'
 import { T } from './i18n'
 import { saveFile } from './files'
+import { sampleData } from './sample'
 import { Row, rupiah, Seg, today } from './ui'
 
 const XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
@@ -17,6 +19,7 @@ const workbook = (sheets: unknown) =>
 const render = async ({ sheets, extras }: Report) =>
   finishBook(new Uint8Array(await (await workbook(sheets)).arrayBuffer()), extras)
 const blob = (bytes: Uint8Array, type: string) => new Blob([bytes as Uint8Array<ArrayBuffer>], { type })
+const web = !Capacitor.isNativePlatform()
 
 export function DataTab({ data, refresh }: { data: Data; refresh: () => Promise<unknown> }) {
   const [period, setPeriod] = useState<Period>('month')
@@ -80,13 +83,20 @@ export function DataTab({ data, refresh }: { data: Data; refresh: () => Promise<
     return T.data.added(txs.length)
   })
 
+  const sample = () => act(async () => {
+    if (!await ask({ title: T.data.sampleTitle, action: T.data.replace, danger: true, body: T.data.sampleBody })) return
+    await runAll(restoreStatements(toBackup(sampleData(), new Date())))
+    await refresh()
+    return T.data.sampleDone
+  })
+
   const restore = (file: File) => act(async () => {
     const b = parseBackup(await file.text())
     const at = new Date(b.exported_at)
     const date = Number.isNaN(at.getTime()) ? '?' : `${day(at.toLocaleDateString('sv'), true)} ${clock(at.getHours() * 60 + at.getMinutes())}`
     if (!await ask({ title: T.data.replaceTitle, action: T.data.replace, danger: true,
       body: T.data.replaceBody(date, b.wallets.length, b.transactions.length, data.txs.length) })) return
-    await runAll(restoreStatements(b))
+    await runAll([...restoreStatements(b), ...localizeStatements(b)])
     // Isi aplikasi sekarang sama dengan file itu, jadi tanggalnya dianggap backup terakhir.
     if (!Number.isNaN(at.getTime())) markBackup(await load(), at.toLocaleDateString('sv'))
     await refresh()
@@ -114,6 +124,7 @@ export function DataTab({ data, refresh }: { data: Data; refresh: () => Promise<
     </div>
     <div className="head"><h2>{T.data.backupTitle}</h2></div>
     <div className="list">
+      {web && <Row title={T.data.sample} disabled={busy} onClick={sample} />}
       <Row title={T.data.backup} sub={record.at && T.data.lastBackup(day(record.at, true))} disabled={busy} onClick={backup} />
       <Row title={T.data.restore} sub={T.data.overwrites} disabled={busy} onClick={() => jsonInput.current?.click()} />
     </div>

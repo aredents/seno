@@ -7,7 +7,9 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "apk": "npm run build && cap sync android && cd android && sh gradlew assembleDebug"
+    "build:android": "tsc --noEmit && vite build --mode android",
+    "test": "npm test --workspace @seno/core",
+    "apk": "npm run build:android && cap sync android && cd android && sh gradlew assembleDebug"
   },
   "dependencies": {
     "@capacitor-community/sqlite": "^9.0.0",
@@ -24,7 +26,7 @@
     "write-excel-file": "4.1.18"
   },
   "devDependencies": {
-    "@capacitor/cli": "^8.7.2",
+    "@capacitor/cli": "^9.2.1",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.4.0",
