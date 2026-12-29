@@ -1,0 +1,18 @@
+/* Cari di Catatan: kotak cari di kop, chip saringan, ringkasan hasil */
+.findbox{position:relative;flex:1;min-width:0;display:flex}
+.findbox input{min-width:0;border-radius:999px;border-top-color:var(--edge);padding:0 48px 0 18px;text-overflow:ellipsis}
+.findbox input:focus{outline:0;border-color:var(--muted)}
+.findbox button{position:absolute;right:0;top:0;display:grid;place-items:center;width:44px;height:100%;padding:0;border:0;border-radius:999px;color:var(--muted)}
+.findbox button .ico{width:16px;height:16px}
+.filters{display:flex;margin-top:-8px}
+.filters .chips{margin-inline:-20px;padding:4px 20px}
+.filters .chip .ico{width:12px;height:12px;opacity:.6}
+.history .summary.found{margin-top:12px}
+.found>h2+.pair{margin-top:12px}
+.found .sum{font-size:28px;font-weight:600;letter-spacing:-.035em;padding:6px 0 18px;overflow-wrap:anywhere}
+.found .sum small{display:block;letter-spacing:0;font-weight:400}
+.reset{display:block;margin:8px 0 -8px auto;border:0;padding:0;color:var(--muted);font-size:13px}
+.showmore{margin:20px auto 0}
+.options .row[aria-pressed=true]{background:rgba(255,255,255,.04)}
+.sheet .alltime{justify-content:center;border-radius:14px;min-height:48px}
+.sheet .group{margin:4px 0 8px}

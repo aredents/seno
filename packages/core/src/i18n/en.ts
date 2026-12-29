@@ -9,6 +9,10 @@ export const en = {
   priority: { must: 'Must', need: 'Need', want: 'Want' },
   walletType: { cash: 'Cash', bank: 'Bank', ewallet: 'E-wallet' },
   noLabel: 'No label',
+  debtEntry: {
+    borrow: (name: string) => `Borrowed from ${name}`, lend: (name: string) => `Lent to ${name}`,
+    pay: (name: string) => `Paid back ${name}`, receive: (name: string) => `Received from ${name}`,
+  },
   noCategory: 'Uncategorized',
   // Urutan sama di semua bahasa: dipakai untuk mengenali nama bawaan.
   defaults: {

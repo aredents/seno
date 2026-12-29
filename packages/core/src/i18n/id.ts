@@ -10,6 +10,10 @@ export const id: Messages = {
   priority: { must: 'Must', need: 'Need', want: 'Want' },
   walletType: { cash: 'Cash', bank: 'Bank', ewallet: 'E-wallet' },
   noLabel: 'Tanpa label',
+  debtEntry: {
+    borrow: name => `Utang dari ${name}`, lend: name => `Piutang ke ${name}`,
+    pay: name => `Bayar utang ke ${name}`, receive: name => `Terima dari ${name}`,
+  },
   noCategory: 'Tanpa kategori',
   defaults: {
     expense: ['Makan', 'Transportasi', 'Belanja', 'Tagihan', 'Kesehatan', 'Hiburan', 'Lainnya'],

@@ -4,7 +4,7 @@ export const id: Text = {
   common: {
     cancel: 'Batal', delete: 'Hapus', save: 'Simpan', add: 'Tambah', edit: 'Ubah', back: 'Kembali', done: 'Selesai', next: 'Lanjut', all: 'Semua',
     none: 'Belum ada', name: 'Nama', amount: 'Nominal', note: 'Catatan', optional: 'Opsional', wallet: 'Dompet', wallets: 'Dompet',
-    category: 'Kategori', priority: 'Prioritas', deadline: 'Tenggat', noDeadline: 'Tidak ada', removeDeadline: 'Hapus tenggat',
+    category: 'Kategori', priority: 'Prioritas', date: 'Tanggal', deadline: 'Tenggat', noDeadline: 'Tidak ada', removeDeadline: 'Hapus tenggat',
     from: 'Dari', to: 'Ke', fromWallet: 'Dari dompet', toWallet: 'Ke dompet', enterAmount: 'Isi nominal',
     today: 'Hari ini', yesterday: 'Kemarin', separator: ', ',
   },
@@ -21,11 +21,18 @@ export const id: Text = {
     androidOnly: 'Hanya bisa di aplikasi Android',
   },
   home: {
+    neverBackedUp: 'Data belum di-backup', backupOld: n => `Belum backup ${n} hari`, backupNow: 'Simpan salinannya',
+    delayed: name => `${name} belum tercatat`, short: (wallet, n) => <>{wallet} kurang {n}</>, since: date => `sejak ${date}`, moreDelayed: n => `+${n} lainnya`,
     available: 'Bisa dipakai', incomeMonth: 'Masuk bulan ini', expenseMonth: 'Keluar bulan ini',
     spentToday: 'Keluar hari ini', spentOn: day => `Keluar ${day}`,
     walletTotal: 'Total dompet', budgetOf: name => `Budget ${name}`,
     moreCategories: n => `+${n} kategori lain`, recent: 'Terakhir', addShortcut: 'Tambah shortcut',
     noTxMonth: 'Belum ada transaksi di bulan ini.', noTx: 'Belum ada transaksi.',
+  },
+  find: {
+    open: 'Cari', placeholder: 'Catatan, kategori, nominal', clear: 'Hapus pencarian', allTime: 'Semua waktu', type: 'Jenis', allTypes: 'Semua jenis',
+    allWallets: 'Semua dompet', allCategories: 'Semua kategori', allPriorities: 'Semua prioritas', reset: 'Hapus saringan',
+    results: (n: number) => `${n} catatan`, moved: 'Dipindahkan', moneyIn: 'Uang masuk', moneyOut: 'Uang keluar', none: 'Tidak ada transaksi yang cocok.', more: 'Tampilkan lagi',
   },
   chart: {
     totalBalance: 'Total saldo', since: (amount, date) => <>{amount} sejak {date}</>,
@@ -49,9 +56,13 @@ export const id: Text = {
     modes: { in: 'Setor', out: 'Tarik', use: 'Pakai', edit: 'Ubah' },
     empty: 'Belum ada dana di target ini', nameAndAmount: 'Isi nama dan nominal', nothingToSave: 'Tidak ada saldo yang bisa disetor',
     max: amount => `Maksimal ${amount}`,
+    emptyOn: date => `Belum ada dana yang bisa ditarik pada ${date}`,
+    alreadyOut: 'Dana setoran ini sudah ditarik atau dipakai. Hapus dulu catatan itu.',
+    deleteMove: { in: 'Hapus setoran ini?', out: 'Hapus tarikan ini?' },
     deleteTitle: name => `Hapus target ${name}?`, deleteBody: 'Dananya kembali bisa dipakai.',
   },
   more: {
+    delayed: n => `${n} tertunda`,
     pages: { budget: 'Budget', target: 'Target', shortcut: 'Shortcut', auto: 'Otomatis', debt: 'Utang & Piutang' },
     budgetOver: a => <>Lewat {a} bulan ini</>, budgetLeft: a => <>Sisa {a} bulan ini</>,
     saved: (a, b) => <>Terkumpul {a} dari {b}</>,
@@ -85,6 +96,7 @@ export const id: Text = {
     autostart: 'Autostart', battery: 'Penghemat baterai', batterySub: 'Di halaman info aplikasi', hour: 'Jam', minute: 'Menit',
   },
   data: {
+    lastBackup: date => `Terakhir ${date}`, remind: 'Ingatkan backup', days: n => `${n} hari`,
     periods: { month: 'Bulan ini', year: 'Tahun ini', all: 'Semua' },
     exportAll: 'Export semua (ZIP)', allTime: 'Semua waktu', import: 'Import', template: 'Template import', backupTitle: 'Backup', backup: 'Backup JSON',
     restore: 'Restore', overwrites: 'Menimpa semua data', sample: 'Muat data contoh', sampleTitle: 'Muat data contoh?',
@@ -131,6 +143,8 @@ export const id: Text = {
     paid: 'Lunas', nameAndAmount: 'Isi nama dan nominal', minPaid: a => `Minimal ${a}, sudah dibayar`,
     cantDelete: wallet => `Tidak bisa dihapus, saldo bisa dipakai di ${wallet} tidak cukup`, restores: 'Saldo dompet dikembalikan.',
     pay: 'Bayar', receive: 'Terima', payOff: a => `Lunasi ${a}`, borrowedFrom: 'Pinjam dari', lentTo: 'Dipinjam oleh',
+    payTooEarly: date => `Tanggal bayar tidak boleh sebelum ${date}`,
+    dateTooLate: date => `Sudah ada pembayaran tanggal ${date}`,
     noWallet: 'Tanpa dompet', deletePayment: 'Hapus pembayaran', deletePaymentTitle: 'Hapus pembayaran ini?',
   },
   date: { prevMonth: 'Bulan sebelumnya', nextMonth: 'Bulan berikutnya', prevYear: 'Tahun sebelumnya', nextYear: 'Tahun berikutnya' },

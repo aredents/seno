@@ -4,7 +4,7 @@ export const ja: Text = {
   common: {
     cancel: 'キャンセル', delete: '削除', save: '保存', add: '追加', edit: '編集', back: '戻る', done: '完了', next: '次へ', all: 'すべて',
     none: 'まだありません', name: '名前', amount: '金額', note: 'メモ', optional: '任意', wallet: '財布', wallets: '財布',
-    category: 'カテゴリ', priority: '優先度', deadline: '期限', noDeadline: 'なし', removeDeadline: '期限を削除',
+    category: 'カテゴリ', priority: '優先度', date: '日付', deadline: '期限', noDeadline: 'なし', removeDeadline: '期限を削除',
     from: '振替元', to: '振替先', fromWallet: '出金する財布', toWallet: '入金する財布', enterAmount: '金額を入力してください',
     today: '今日', yesterday: '昨日', separator: '、',
   },
@@ -21,11 +21,18 @@ export const ja: Text = {
     androidOnly: 'Androidアプリでのみ使えます',
   },
   home: {
+    neverBackedUp: 'データは未バックアップです', backupOld: n => `${n}日間バックアップしていません`, backupNow: 'バックアップを保存',
+    delayed: name => `${name}は未記録`, short: (wallet, n) => <>{wallet}の残高が{n}不足</>, since: date => `${date}から`, moreDelayed: n => `ほか${n}件`,
     available: '利用可能', incomeMonth: '今月の収入', expenseMonth: '今月の支出',
     spentToday: '今日の支出', spentOn: day => `${day}曜日の支出`,
     walletTotal: '財布の合計', budgetOf: name => `${name}の予算`,
     moreCategories: n => `ほか${n}件`, recent: '最近の取引', addShortcut: 'ショートカットを追加',
     noTxMonth: 'この月の取引はありません。', noTx: '取引はまだありません。',
+  },
+  find: {
+    open: '検索', placeholder: 'メモ、カテゴリー、金額', clear: '検索語を消去', allTime: '全期間', type: '種類', allTypes: 'すべての種類',
+    allWallets: 'すべての財布', allCategories: 'すべてのカテゴリー', allPriorities: 'すべての優先度', reset: '絞り込みを解除',
+    results: (n: number) => `${n}件の記録`, moved: '振替額', moneyIn: '入った額', moneyOut: '出た額', none: '一致する取引はありません。', more: 'さらに表示',
   },
   chart: {
     totalBalance: '総残高', since: (amount, date) => <>{date}から {amount}</>,
@@ -49,9 +56,13 @@ export const ja: Text = {
     modes: { in: '入金', out: '出金', use: '使う', edit: '編集' },
     empty: 'この目標にはまだお金がありません', nameAndAmount: '名前と金額を入力してください', nothingToSave: '入金できる残高がありません',
     max: amount => `上限は${amount}です`,
+    emptyOn: date => `${date}の時点で引き出せるお金がありません`,
+    alreadyOut: 'この入金はすでに引き出したか使いました。先にその記録を削除してください。',
+    deleteMove: { in: 'この入金を削除しますか？', out: 'この引き出しを削除しますか？' },
     deleteTitle: name => `目標「${name}」を削除しますか？`, deleteBody: '貯めたお金はまた使えるようになります。',
   },
   more: {
+    delayed: n => `${n}件保留`,
     pages: { budget: '予算', target: '貯金目標', shortcut: 'ショートカット', auto: '定期取引', debt: '貸し借り' },
     budgetOver: a => <>今月は {a} 超過</>, budgetLeft: a => <>今月の残り {a}</>,
     saved: (a, b) => <>貯金額 {a} / {b}</>,
@@ -85,6 +96,7 @@ export const ja: Text = {
     autostart: '自動起動', battery: 'バッテリーセーバー', batterySub: 'アプリ情報の画面', hour: '時', minute: '分',
   },
   data: {
+    lastBackup: date => `前回 ${date}`, remind: 'バックアップのリマインド', days: n => `${n}日`,
     periods: { month: '今月', year: '今年', all: '全期間' },
     exportAll: 'すべて書き出す（ZIP）', allTime: '全期間', import: 'インポート', template: 'インポート用テンプレート', backupTitle: 'バックアップ', backup: 'JSONバックアップ',
     restore: '復元', overwrites: 'すべてのデータを上書き', sample: 'サンプルデータを読み込む', sampleTitle: 'サンプルデータを読み込みますか？',
@@ -131,6 +143,8 @@ export const ja: Text = {
     paid: '完済', nameAndAmount: '名前と金額を入力してください', minPaid: a => `返済済みの${a}以上にしてください`,
     cantDelete: wallet => `削除できません。${wallet}の利用可能残高が足りません`, restores: '財布の残高は元に戻ります。',
     pay: '返済', receive: '受取', payOff: a => `全額 ${a}`, borrowedFrom: '借りた相手', lentTo: '貸した相手',
+    payTooEarly: date => `返済日は${date}より前にできません`,
+    dateTooLate: date => `${date}の返済記録があります`,
     noWallet: '財布なし', deletePayment: '返済記録を削除', deletePaymentTitle: 'この返済記録を削除しますか？',
   },
   date: { prevMonth: '前の月', nextMonth: '次の月', prevYear: '前の年', nextYear: '次の年' },

@@ -14,8 +14,9 @@ Your data stays on your phone. No account, no server. Available in English, Baha
 
 - Multiple wallets, categories, and Must / Need / Want labels
 - One-tap shortcuts and scheduled transactions
+- Search and filter past transactions
 - Budgets, savings goals, debts and loans
-- Daily and budget reminders
+- Daily, budget, and backup reminders
 - Excel reports and import, plus JSON backup and restore
 
 ## Install

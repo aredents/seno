@@ -1,13 +1,13 @@
 // Teks layar. Bentuk kamus ini jadi acuan: kunci yang kurang di bahasa lain membuat build gagal.
 import type { ReactNode } from 'react'
 
-const many = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
+const many = (n: number, word: string, plural = word + 's') => `${n} ${n === 1 ? word : plural}`
 
 export const en = {
   common: {
     cancel: 'Cancel', delete: 'Delete', save: 'Save', add: 'Add', edit: 'Edit', back: 'Back', done: 'Done', next: 'Continue', all: 'All',
     none: 'None yet', name: 'Name', amount: 'Amount', note: 'Note', optional: 'Optional', wallet: 'Wallet', wallets: 'Wallets',
-    category: 'Category', priority: 'Priority', deadline: 'Deadline', noDeadline: 'None', removeDeadline: 'Remove deadline',
+    category: 'Category', priority: 'Priority', date: 'Date', deadline: 'Deadline', noDeadline: 'None', removeDeadline: 'Remove deadline',
     from: 'From', to: 'To', fromWallet: 'From wallet', toWallet: 'To wallet', enterAmount: 'Enter an amount',
     today: 'Today', yesterday: 'Yesterday', separator: ', ',
   },
@@ -24,11 +24,18 @@ export const en = {
     androidOnly: 'Only available in the Android app',
   },
   home: {
+    neverBackedUp: 'Data not backed up yet', backupOld: (n: number) => `No backup for ${n} days`, backupNow: 'Save a copy',
+    delayed: (name: string) => `${name} not recorded yet`, short: (wallet: string, n: ReactNode) => <>{wallet} is short {n}</>, since: (date: string) => `since ${date}`, moreDelayed: (n: number) => `+${n} more`,
     available: 'Available', incomeMonth: 'Income this month', expenseMonth: 'Expense this month',
     spentToday: 'Spent today', spentOn: (day: string) => `Spent ${day}`,
     walletTotal: 'Wallet total', budgetOf: (name: string) => `${name} budget`,
     moreCategories: (n: number) => `+${n} more`, recent: 'Recent', addShortcut: 'Add shortcut',
     noTxMonth: 'No transactions this month.', noTx: 'No transactions yet.',
+  },
+  find: {
+    open: 'Search', placeholder: 'Note, category, amount', clear: 'Clear search', allTime: 'All time', type: 'Type', allTypes: 'All types',
+    allWallets: 'All wallets', allCategories: 'All categories', allPriorities: 'All priorities', reset: 'Clear filters',
+    results: (n: number) => many(n, 'entry', 'entries'), moved: 'Transferred', moneyIn: 'Money in', moneyOut: 'Money out', none: 'No matching transactions.', more: 'Show more',
   },
   chart: {
     totalBalance: 'Total balance', since: (amount: ReactNode, date: string) => <>{amount} since {date}</>,
@@ -52,9 +59,13 @@ export const en = {
     modes: { in: 'Deposit', out: 'Withdraw', use: 'Spend', edit: 'Edit' },
     empty: 'This goal has no money yet', nameAndAmount: 'Enter a name and amount', nothingToSave: 'No balance available to deposit',
     max: (amount: string) => `Maximum ${amount}`,
+    emptyOn: (date: string) => `No goal money to withdraw on ${date}`,
+    alreadyOut: 'This money was already withdrawn or spent. Delete that entry first.',
+    deleteMove: { in: 'Delete this deposit?', out: 'Delete this withdrawal?' },
     deleteTitle: (name: string) => `Delete goal ${name}?`, deleteBody: 'Its money becomes available again.',
   },
   more: {
+    delayed: (n: number) => `${n} delayed`,
     pages: { budget: 'Budget', target: 'Goals', shortcut: 'Shortcuts', auto: 'Scheduled', debt: 'Debts & Loans' },
     budgetOver: (a: ReactNode) => <>{a} over this month</>, budgetLeft: (a: ReactNode) => <>{a} left this month</>,
     saved: (a: ReactNode, b: ReactNode) => <>{a} saved of {b}</>,
@@ -88,6 +99,7 @@ export const en = {
     autostart: 'Autostart', battery: 'Battery saver', batterySub: 'On the app info page', hour: 'Hour', minute: 'Minute',
   },
   data: {
+    lastBackup: (date: string) => `Last saved ${date}`, remind: 'Backup reminder', days: (n: number) => `${n} days`,
     periods: { month: 'This month', year: 'This year', all: 'All' },
     exportAll: 'Export all (ZIP)', allTime: 'All time', import: 'Import', template: 'Import template', backupTitle: 'Backup', backup: 'JSON backup',
     restore: 'Restore', overwrites: 'Replaces all data', sample: 'Load sample data', sampleTitle: 'Load sample data?',
@@ -135,6 +147,8 @@ export const en = {
     paid: 'Paid off', nameAndAmount: 'Enter a name and amount', minPaid: (a: string) => `Minimum ${a}, already paid`,
     cantDelete: (wallet: string) => `Can’t delete, not enough available in ${wallet}`, restores: 'Wallet balances are restored.',
     pay: 'Pay', receive: 'Receive', payOff: (a: string) => `Pay off ${a}`, borrowedFrom: 'Borrowed from', lentTo: 'Lent to',
+    payTooEarly: (date: string) => `The payment can’t be dated before ${date}`,
+    dateTooLate: (date: string) => `A payment is already dated ${date}`,
     noWallet: 'No wallet', deletePayment: 'Delete payment', deletePaymentTitle: 'Delete this payment?',
   },
   date: { prevMonth: 'Previous month', nextMonth: 'Next month', prevYear: 'Previous year', nextYear: 'Next year' },

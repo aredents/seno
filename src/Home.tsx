@@ -1,10 +1,13 @@
 // Beranda ringkas: satu kartu, shortcut, dompet, peringatan budget, transaksi terakhir.
-import { useState, type ReactNode } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 import { Blank } from './art'
-import { budgetRows, budgetTone, L, savedIn, type Data } from '@seno/core'
+import { backupDue, budgetRows, budgetTone, delayedRules, L, savedIn, type Data } from '@seno/core'
+import { loadBackup } from './backupState'
 import { T } from './i18n'
 import { Collapse, useRolling } from './motion'
-import { Meter, Rp, today } from './ui'
+import { day } from './date'
+import { ruleName } from './Rules'
+import { Meter, Row, Rp, today } from './ui'
 
 type Wallet = Data['wallets'][number]
 
@@ -63,9 +66,9 @@ function Wallets({ data, onEdit }: { data: Data; onEdit: (w: Wallet) => void }) 
   </>
 }
 
-type Props = { data: Data; recent: ReactNode; shortcuts: ReactNode; openHistory: () => void; openBudget: () => void; editWallet: (w: Wallet) => void }
+type Props = { data: Data; recent: ReactNode; shortcuts: ReactNode; openHistory: () => void; openBudget: () => void; openAuto: () => void; openData: () => void; editWallet: (w: Wallet) => void }
 
-export function Home({ data, recent, shortcuts, openHistory, openBudget, editWallet }: Props) {
+export function Home({ data, recent, shortcuts, openHistory, openBudget, openAuto, openData, editWallet }: Props) {
   const { wallets, txs } = data
   const month = today().slice(0, 7)
   const sum = (kind: 'income' | 'expense') => txs.reduce((n, t) => n + (t.kind === kind && t.date.startsWith(month) ? t.amount : 0), 0)
@@ -74,6 +77,10 @@ export function Home({ data, recent, shortcuts, openHistory, openBudget, editWal
   const hot = budgetRows(data, month).filter(r => r.limit && budgetTone(r.spent, r.limit))
     .sort((a, b) => b.spent / b.limit - a.spent / a.limit)
   const worst = hot[0]
+  const late = delayedRules(data.rules, wallets, today())
+  const first = late[0]
+  // Dihitung hanya saat data berubah; kartu saldo menggambar ulang berkali-kali saat angkanya berjalan.
+  const backup = useMemo(() => backupDue(data, loadBackup(), today()), [data])
 
   return <>
     <section className="hero">
@@ -88,10 +95,19 @@ export function Home({ data, recent, shortcuts, openHistory, openBudget, editWal
     {shortcuts}
     <Wallets data={data} onEdit={editWallet} />
 
+    {first && <div className="rows alert late">
+      <Row title={T.home.delayed(ruleName(first.rule, data))} value={<Rp n={first.rule.amount} />} onClick={openAuto}
+        sub={<>{T.home.short(first.wallet.name, <Rp n={first.short} />)}{T.common.separator}{T.home.since(day(first.rule.next!))}{late.length > 1 && T.common.separator + T.home.moreDelayed(late.length - 1)}</>} />
+    </div>}
+
     {worst && <div className="rows alert">
       <Meter title={T.home.budgetOf(worst.category.name)} held={worst.spent} of={worst.limit} tone={budgetTone(worst.spent, worst.limit)}
         note={hot.length > 1 ? T.home.moreCategories(hot.length - 1) : undefined} onClick={openBudget}
         aside={(worst.spent > worst.limit ? T.budget.overBy : T.budget.leftOf)(<Rp n={Math.abs(worst.limit - worst.spent)} />)} />
+    </div>}
+
+    {backup && <div className="rows alert">
+      <Row title={backup.days === null ? T.home.neverBackedUp : T.home.backupOld(backup.days)} sub={T.home.backupNow} onClick={openData} />
     </div>}
 
     <div className="head"><h2>{T.home.recent}</h2>{txs.length > 0 && <button type="button" onClick={openHistory}>{T.common.all}</button>}</div>

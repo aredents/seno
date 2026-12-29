@@ -3,6 +3,8 @@ import { useState } from 'react'
 import { L } from '@seno/core'
 import { T } from './i18n'
 import { Svg } from './icons'
+import { useBack } from './back'
+import { Collapse } from './motion'
 import { today } from './ui'
 
 const parse = (d: string) => new Date(d + 'T00:00')
@@ -51,10 +53,22 @@ export function Calendar({ value, onPick }: { value: string; onPick: (d: string)
   </div>
 }
 
+// Baris tanggal yang membuka kalender di bawahnya.
+export function DateField({ label, value, empty, onPick }: { label: string; value: string | null; empty?: string; onPick: (d: string) => void }) {
+  const [open, setOpen] = useState(false)
+  useBack(open, () => setOpen(false))
+  return <>
+    <button type="button" className="pick" aria-expanded={open} onClick={() => setOpen(!open)}><span>{label}</span>{value ? day(value, true) : empty}</button>
+    <Collapse open={open}><Calendar value={value ?? today()} onPick={d => { onPick(d); setOpen(false) }} /></Collapse>
+  </>
+}
+
 // Isi sheet pemilih bulan, dibuka dari pil di kop.
-export function MonthPicker({ value, onPick }: { value: string; onPick: (m: string) => void }) {
-  const [year, setYear] = useState(Number(value.slice(0, 4)))
+// `all` menambah pilihan semua waktu (value '') di atas daftar bulan.
+export function MonthPicker({ value, onPick, all }: { value: string; onPick: (m: string) => void; all?: string }) {
+  const [year, setYear] = useState(Number((value || today()).slice(0, 4)))
   return <div className="sheet">
+    {all && <button type="button" className="chip alltime" aria-pressed={!value} onClick={() => onPick('')}>{all}</button>}
     <div className="year">
       <button type="button" aria-label={T.date.prevYear} onClick={() => setYear(year - 1)}><Svg d="M15 6l-6 6 6 6" /></button>
       <b>{year}</b>

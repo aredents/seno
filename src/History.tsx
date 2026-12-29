@@ -1,19 +1,23 @@
 import { Blank } from './art'
 // Catatan: satu panel ringkasan bulan, lalu baris per hari berpemisah garis tipis.
 import type { ReactNode } from 'react'
-import { L, type Data } from '@seno/core'
+import { L, type Data, type DebtEntry } from '@seno/core'
 import { T } from './i18n'
 import { relDay } from './date'
 import { useRolling } from './motion'
 import { Rp } from './ui'
 
 type Txs = Data['txs']
+export type Entry = Txs[number] | DebtEntry
+export const isDebt = (e: Entry): e is DebtEntry => 'debt_id' in e
+// Transaksi dan utang piutang jadi satu daftar. Di tanggal yang sama, transaksi di atas.
+export const merge = (txs: Txs, debts: DebtEntry[]): Entry[] => [...txs, ...debts].sort((a, b) => b.date.localeCompare(a.date))
 
 // Transfer tidak dihitung: uangnya hanya pindah dompet.
-const total = (txs: Txs, kind: 'income' | 'expense') => txs.reduce((n, t) => n + (t.kind === kind ? t.amount : 0), 0)
-const Signed = ({ n }: { n: number }) => <Rp n={Math.abs(n)} sign={n > 0 ? '+' : n < 0 ? '−' : ''} />
+export const total = (txs: Txs, kind: Txs[number]['kind']) => txs.reduce((n, t) => n + (t.kind === kind ? t.amount : 0), 0)
+export const Signed = ({ n }: { n: number }) => <Rp n={Math.abs(n)} sign={n > 0 ? '+' : n < 0 ? '−' : ''} />
 
-export function History({ txs, row, any }: { any: boolean; txs: Txs; row: (t: Txs[number]) => ReactNode }) {
+export function History({ txs, debts, row, any }: { any: boolean; txs: Txs; debts: DebtEntry[]; row: (e: Entry) => ReactNode }) {
   const income = useRolling(total(txs, 'income'))
   const expense = useRolling(total(txs, 'expense'))
 
@@ -26,14 +30,26 @@ export function History({ txs, row, any }: { any: boolean; txs: Txs; row: (t: Tx
       <div className="net"><span>{T.chart.net}</span><b><Signed n={income - expense} /></b></div>
     </section>
 
-    {!txs.length && <Blank art="tx" text={any ? T.home.noTxMonth : T.home.noTx} />}
-    {[...new Set(txs.map(t => t.date))].map(date => {
-      const list = txs.filter(t => t.date === date)
-      const net = total(list, 'income') - total(list, 'expense')
-      return <section key={date}>
-        <div className="head"><h2>{relDay(date)}</h2>{net !== 0 && <small><Signed n={net} /></small>}</div>
-        <div className="rows">{list.map(row)}</div>
-      </section>
-    })}
+    {!txs.length && !debts.length && <Blank art="tx" text={any ? T.home.noTxMonth : T.home.noTx} />}
+    <Days entries={merge(txs, debts)} row={row} />
   </>
+}
+
+// Baris per hari. `limit` membatasi baris yang digambar; selisih harian tetap dihitung dari semuanya.
+// Utang piutang tidak masuk selisih harian.
+export function Days({ entries, row, limit = Infinity }: { entries: Entry[]; row: (e: Entry) => ReactNode; limit?: number }) {
+  const days = new Map<string, Entry[]>()
+  for (const e of entries) days.get(e.date)?.push(e) ?? days.set(e.date, [e])
+  let room = limit
+  return <>{[...days].map(([date, list]) => {
+    if (room <= 0) return null
+    const shown = list.slice(0, room)
+    room -= shown.length
+    const txs = list.filter(e => !isDebt(e)) as Txs
+    const net = total(txs, 'income') - total(txs, 'expense')
+    return <section key={date}>
+      <div className="head"><h2>{relDay(date)}</h2>{net !== 0 && <small><Signed n={net} /></small>}</div>
+      <div className="rows">{shown.map(row)}</div>
+    </section>
+  })}</>
 }

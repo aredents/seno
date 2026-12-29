@@ -12,6 +12,21 @@ export function debtFlows({ debts, payments }: Pick<Data, 'debts' | 'payments'>)
   ]
 }
 
+// Utang piutang sebagai baris Catatan: tercatat di harinya, tetapi bukan masuk atau keluar.
+// `key` = tabel + id, supaya tidak bentrok dengan transaksi.
+export type DebtEntry = { key: string; debt_id: number; kind: 'borrow' | 'lend' | 'pay' | 'receive'; income: boolean; name: string; amount: number; wallet_id: number | null; date: string }
+// Terbaru di atas. Di tanggal yang sama, pembayaran di atas catatan utangnya.
+export function debtEntries({ debts, payments }: Pick<Data, 'debts' | 'payments'>): DebtEntry[] {
+  const byId = new Map(debts.map(d => [d.id, d]))
+  return [
+    ...payments.flatMap((p): DebtEntry[] => {
+      const d = byId.get(p.debt_id)
+      return d ? [{ key: 'payments' + p.id, debt_id: d.id, kind: d.kind === 'owe' ? 'pay' : 'receive', income: d.kind === 'lend', name: d.name, amount: p.amount, wallet_id: p.wallet_id, date: p.date }] : []
+    }),
+    ...[...debts].reverse().map((d): DebtEntry => ({ key: 'debts' + d.id, debt_id: d.id, kind: d.kind === 'owe' ? 'borrow' : 'lend', income: d.kind === 'owe', name: d.name, amount: d.amount, wallet_id: d.wallet_id, date: d.date })),
+  ].sort((a, b) => b.date.localeCompare(a.date))
+}
+
 // Limit dan pemakaian tiap kategori pengeluaran di satu bulan. limit 0 = tanpa budget.
 export function budgetRows(data: Data, month: string) {
   return data.categories.filter(c => c.kind === 'expense').map(category => {
@@ -78,6 +93,14 @@ export function frequent(items: Category[], txs: Data['txs'], keep: number | nul
 }
 export const savedIn = (moves: Move[], target: number, wallet?: number) =>
   moves.reduce((n, m) => n + (m.target_id === target && (wallet === undefined || m.wallet_id === wallet) ? m.amount : 0), 0)
+
+// Dana target di satu dompet yang masih bisa ditarik per `date`: saldo terendah sejak tanggal itu,
+// supaya tarikan bertanggal mundur tidak mendahului setorannya.
+export function spareSince(moves: Move[], target: number, wallet: number, date: string) {
+  const own = moves.filter(m => m.target_id === target && m.wallet_id === wallet)
+  const at = (end: string) => own.reduce((n, m) => n + (m.date <= end ? m.amount : 0), 0)
+  return Math.min(at(date), ...own.filter(m => m.date > date).map(m => at(m.date)))
+}
 
 // Dompet pertama yang saldo bisa dipakainya jadi minus akibat perubahan ini.
 type Delta = Pick<Tx, 'kind' | 'amount' | 'wallet_id' | 'to_wallet_id'>
