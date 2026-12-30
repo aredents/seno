@@ -18,7 +18,6 @@ export const ja: Text = {
     cantUndo: wallet => `元に戻せません。${wallet}の残高がマイナスになります`,
     autoRecorded: n => `定期取引を${n}件記録しました`,
     transferRoute: (a, b) => `${a} → ${b}`,
-    androidOnly: 'Androidアプリでのみ使えます',
   },
   home: {
     neverBackedUp: 'データは未バックアップです', backupOld: n => `${n}日間バックアップしていません`, backupNow: 'バックアップを保存',
@@ -51,7 +50,7 @@ export const ja: Text = {
     addTitle: '予算を追加', limit: '1か月の上限', startsFrom: month => `${month}から適用`,
   },
   target: {
-    one: '目標', title: '貯金目標', saved: '貯金額', ofGoal: a => <>目標 {a}</>, none: '目標はまだありません。',
+    title: '貯金目標', saved: '貯金額', ofGoal: a => <>目標 {a}</>, none: '目標はまだありません。',
     add: '目標を追加', amount: '目標額', progress: (a, b) => `${a} / ${b}`,
     modes: { in: '入金', out: '出金', use: '使う', edit: '編集' },
     empty: 'この目標にはまだお金がありません', nameAndAmount: '名前と金額を入力してください', nothingToSave: '入金できる残高がありません',

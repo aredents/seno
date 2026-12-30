@@ -13,17 +13,16 @@ export function firstRun(every: Every, day: number, from: string) {
   const here = monthDate(y, m - 1, day)
   return here >= from ? here : monthDate(y, m, day)
 }
-// Semua jadwal yang jatuh tempo, urut tanggal (pemasukan dulu). Pengeluaran yang saldonya kurang ditunda.
+// Semua jadwal yang jatuh tempo, urut tanggal (pemasukan dulu). Pengeluaran yang saldonya kurang menunggu
+// dan dicek lagi setelah jadwal berikutnya, karena pemasukan sesudahnya bisa mencukupi.
 export function dueRuns(rules: Rule[], wallets: Wallet[], today: string) {
   const free = new Map(wallets.map(w => [w.id, w.balance - w.saved]))
-  let queue = rules.filter(r => r.every && !r.paused).map(r => ({ ...r }))
+  const queue = rules.filter(r => r.every && !r.paused).map(r => ({ ...r }))
   const runs: { rule: Rule; date: string }[] = [], moved = new Map<number, string>()
   while (runs.length < 1000) {
-    const r = queue.filter(r => r.next! <= today).sort((a, b) => a.next!.localeCompare(b.next!) || Number(a.kind === 'expense') - Number(b.kind === 'expense'))[0]
+    const r = queue.filter(r => r.next! <= today && (r.kind === 'income' || r.amount <= free.get(r.wallet_id)!)).sort((a, b) => a.next!.localeCompare(b.next!) || Number(a.kind === 'expense') - Number(b.kind === 'expense'))[0]
     if (!r) break
-    const left = free.get(r.wallet_id)!
-    if (r.kind === 'expense' && r.amount > left) { queue = queue.filter(x => x !== r); continue }
-    free.set(r.wallet_id, left + (r.kind === 'income' ? r.amount : -r.amount))
+    free.set(r.wallet_id, free.get(r.wallet_id)! + (r.kind === 'income' ? r.amount : -r.amount))
     runs.push({ rule: r, date: r.next! })
     r.next = firstRun(r.every!, r.day, iso(Date.parse(r.next!) + 86_400_000))
     moved.set(r.id, r.next)

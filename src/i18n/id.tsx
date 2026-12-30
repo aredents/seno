@@ -18,7 +18,6 @@ export const id: Text = {
     cantUndo: wallet => `Tidak bisa diurungkan, saldo di ${wallet} akan minus`,
     autoRecorded: n => `${n} transaksi otomatis tercatat`,
     transferRoute: (a, b) => `${a} ke ${b}`,
-    androidOnly: 'Hanya bisa di aplikasi Android',
   },
   home: {
     neverBackedUp: 'Data belum di-backup', backupOld: n => `Belum backup ${n} hari`, backupNow: 'Simpan salinannya',
@@ -51,7 +50,7 @@ export const id: Text = {
     addTitle: 'Tambah budget', limit: 'Limit per bulan', startsFrom: month => `Berlaku mulai ${month}`,
   },
   target: {
-    one: 'Target', title: 'Target', saved: 'Terkumpul', ofGoal: a => <>dari {a}</>, none: 'Belum ada target.',
+    title: 'Target', saved: 'Terkumpul', ofGoal: a => <>dari {a}</>, none: 'Belum ada target.',
     add: 'Tambah target', amount: 'Nominal target', progress: (a, b) => `${a} dari ${b}`,
     modes: { in: 'Setor', out: 'Tarik', use: 'Pakai', edit: 'Ubah' },
     empty: 'Belum ada dana di target ini', nameAndAmount: 'Isi nama dan nominal', nothingToSave: 'Tidak ada saldo yang bisa disetor',

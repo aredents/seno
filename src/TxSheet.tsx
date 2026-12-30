@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useBack } from './back'
 import { CategoryPick } from './CategoryPick'
 import { ask } from './confirm'
-import { L, savedIn, short, type Data } from '@seno/core'
+import { L, savedIn, short, spareSince, type Data } from '@seno/core'
 import { T } from './i18n'
 import { Calendar, day, relDay } from './date'
 import { remove, runAll, save, type Kind, type Tx } from './db'
@@ -83,6 +83,9 @@ export function TxSheet({ tx, use, data, close, refresh, removed }: Props) {
     if (use) {
       const held = savedIn(others, use, v.wallet_id)
       if (v.amount > held) return setError(T.tx.goalInWallet(rupiah(held)))
+      // Sama seperti tombol Tarik: tanggal mundur tidak boleh mendahului setorannya.
+      const spare = spareSince(others, use, v.wallet_id, v.date)
+      if (v.amount > spare) return setError(spare > 0 ? T.target.max(rupiah(spare)) : T.target.emptyOn(day(v.date, true)))
       const row = [v.amount, v.wallet_id, next.category_id, next.priority, next.note, v.date]
       return act(() => runAll(tx.id ? [
         { statement: 'UPDATE transactions SET amount=?,wallet_id=?,category_id=?,priority=?,note=?,date=? WHERE id=?', values: [...row, tx.id] },

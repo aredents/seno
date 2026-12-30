@@ -21,7 +21,6 @@ export const en = {
     cantUndo: (wallet: string) => `Can’t undo, ${wallet} would go negative`,
     autoRecorded: (n: number) => `${many(n, 'scheduled transaction')} recorded`,
     transferRoute: (a: string, b: string) => `${a} to ${b}`,
-    androidOnly: 'Only available in the Android app',
   },
   home: {
     neverBackedUp: 'Data not backed up yet', backupOld: (n: number) => `No backup for ${n} days`, backupNow: 'Save a copy',
@@ -54,7 +53,7 @@ export const en = {
     addTitle: 'Add budget', limit: 'Monthly limit', startsFrom: (month: string) => `Starts ${month}`,
   },
   target: {
-    one: 'Goal', title: 'Goals', saved: 'Saved', ofGoal: (a: ReactNode) => <>of {a}</>, none: 'No goals yet.',
+    title: 'Goals', saved: 'Saved', ofGoal: (a: ReactNode) => <>of {a}</>, none: 'No goals yet.',
     add: 'Add goal', amount: 'Goal amount', progress: (a: string, b: string) => `${a} of ${b}`,
     modes: { in: 'Deposit', out: 'Withdraw', use: 'Spend', edit: 'Edit' },
     empty: 'This goal has no money yet', nameAndAmount: 'Enter a name and amount', nothingToSave: 'No balance available to deposit',

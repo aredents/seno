@@ -29,3 +29,12 @@ describe('jadwal akhir bulan', () => {
     expect(dueRuns([rule({ amount: 500 })], poor, '2026-01-31').runs).toHaveLength(1)
   })
 })
+
+it('pengeluaran menunggu pemasukan sesudahnya', () => {
+  const rule = (id: number, kind: 'income' | 'expense', next: string) =>
+    ({ id, kind, amount: 100, wallet_id: 1, every: 'month', day: Number(next.slice(8)), next, paused: 0 }) as any
+  const wallets = [{ id: 1, balance: 0, saved: 0 }] as any
+  const { runs } = dueRuns([rule(1, 'expense', '2026-12-01'), rule(2, 'income', '2026-12-05')], wallets, '2026-12-10')
+  expect(runs.map(r => r.rule.id)).toEqual([2, 1])
+  expect(runs[1]!.date).toBe('2026-12-01')
+})

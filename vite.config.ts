@@ -17,6 +17,11 @@ const about = (): Plugin => ({
       const { version, license } = JSON.parse(read(dir + 'package.json'))
       return { name, version, license, text: read(dir + 'LICENSE').trim() }
     })
+    // Pustaka native dari plugin SQLite, bukan paket npm. Zetetic mewajibkan lisensinya ditampilkan.
+    const gradle = read('./node_modules/@capacitor-community/sqlite/android/build.gradle')
+    const cipher = /sqlcipher-android:([\d.]+)/.exec(gradle)?.[1]
+    if (!cipher) throw new Error('SQLCipher version not found')
+    libs.push({ name: 'SQLCipher for Android', version: cipher, license: 'BSD-style', text: read('./licenses/sqlcipher-android.txt').trim() })
     return `export const version = ${JSON.stringify(JSON.parse(read('./package.json')).version)}
 export const libs = ${JSON.stringify(libs)}`
   },
