@@ -1,6 +1,6 @@
 import { Blank } from './art'
 // Catatan: satu panel ringkasan bulan, lalu baris per hari berpemisah garis tipis.
-import type { ReactNode } from 'react'
+import { useDeferredValue, type ReactNode } from 'react'
 import { L, type Data, type DebtEntry } from '@seno/core'
 import { T } from './i18n'
 import { relDay } from './date'
@@ -17,21 +17,32 @@ export const merge = (txs: Txs, debts: DebtEntry[]): Entry[] => [...txs, ...debt
 export const total = (txs: Txs, kind: Txs[number]['kind']) => txs.reduce((n, t) => n + (t.kind === kind ? t.amount : 0), 0)
 export const Signed = ({ n }: { n: number }) => <Rp n={Math.abs(n)} sign={n > 0 ? '+' : n < 0 ? '−' : ''} />
 
-export function History({ txs, debts, row, any }: { any: boolean; txs: Txs; debts: DebtEntry[]; row: (e: Entry) => ReactNode }) {
-  const income = useRolling(total(txs, 'income'))
-  const expense = useRolling(total(txs, 'expense'))
+// Angka berjalan disimpan di komponen sekecil mungkin: hanya angkanya yang digambar ulang tiap frame, bukan seluruh daftar.
+const Rolling = ({ n }: { n: number }) => <Rp n={useRolling(n)} />
+const RollingSigned = ({ n }: { n: number }) => <Signed n={useRolling(n)} />
+
+// Baris yang cukup untuk memenuhi layar pertama. Sisanya menyusul setelah itu.
+const FIRST = 16
+function MonthDays({ entries, row }: { entries: Entry[]; row: (e: Entry) => ReactNode }) {
+  const limit = useDeferredValue(Infinity, FIRST)
+  return <Days entries={entries} row={row} limit={limit} />
+}
+
+export function History({ month, txs, debts, row, any }: { month: string; any: boolean; txs: Txs; debts: DebtEntry[]; row: (e: Entry) => ReactNode }) {
+  const income = total(txs, 'income')
+  const expense = total(txs, 'expense')
 
   return <>
     <section className="hero summary">
       <div className="pair">
-        <div><h2>{L.kind.income}</h2><p className="in"><Rp n={income} /></p></div>
-        <div><h2>{L.kind.expense}</h2><p><Rp n={expense} /></p></div>
+        <div><h2>{L.kind.income}</h2><p className="in"><Rolling n={income} /></p></div>
+        <div><h2>{L.kind.expense}</h2><p><Rolling n={expense} /></p></div>
       </div>
-      <div className="net"><span>{T.chart.net}</span><b><Signed n={income - expense} /></b></div>
+      <div className="net"><span>{T.chart.net}</span><b><RollingSigned n={income - expense} /></b></div>
     </section>
 
     {!txs.length && !debts.length && <Blank art="tx" text={any ? T.home.noTxMonth : T.home.noTx} />}
-    <Days entries={merge(txs, debts)} row={row} />
+    <MonthDays key={month} entries={merge(txs, debts)} row={row} />
   </>
 }
 
@@ -41,7 +52,8 @@ export function Days({ entries, row, limit = Infinity }: { entries: Entry[]; row
   const days = new Map<string, Entry[]>()
   for (const e of entries) days.get(e.date)?.push(e) ?? days.set(e.date, [e])
   let room = limit
-  return <>{[...days].map(([date, list]) => {
+  // Satu pembungkus: animasi masuk halaman berjalan sekali untuk seluruh daftar, bukan sekali per hari.
+  return <div className="daylist">{[...days].map(([date, list]) => {
     if (room <= 0) return null
     const shown = list.slice(0, room)
     room -= shown.length
@@ -51,5 +63,5 @@ export function Days({ entries, row, limit = Infinity }: { entries: Entry[]; row
       <div className="head"><h2>{relDay(date)}</h2>{net !== 0 && <small><Signed n={net} /></small>}</div>
       <div className="rows">{shown.map(row)}</div>
     </section>
-  })}</>
+  })}</div>
 }

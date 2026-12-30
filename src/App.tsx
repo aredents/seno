@@ -162,7 +162,7 @@ export function App() {
           openAuto={() => openSub('auto')}
           openData={() => { setSettings(true); openSetting('data') }}
           editWallet={w => setEdit({ t: 'wallet', v: w })} />
-      </> : finding ? <Results data={data} find={find} onChange={setFind} row={entryRow} /> : tab === 'history' ? <History any={txs.length + debts.length > 0} txs={shown} debts={debts.filter(e => e.date.startsWith(month))} row={entryRow} /> : tab === 'chart' ? <ChartView data={data} month={month} />
+      </> : finding ? <Results data={data} find={find} onChange={setFind} row={entryRow} /> : tab === 'history' ? <History month={month} any={txs.length + debts.length > 0} txs={shown} debts={debts.filter(e => e.date.startsWith(month))} row={entryRow} /> : tab === 'chart' ? <ChartView data={data} month={month} />
         : sub?.page === 'budget' ? <BudgetView data={data} month={budgetMonth} state={state} onEdit={v => setEdit({ t: 'budget', v })} />
         : sub?.page === 'target' ? <TargetView data={data} state={state} onEdit={v => setEdit({ t: 'target', v })} />
         : sub?.page === 'shortcut' || sub?.page === 'auto' ? <RulesView key={sub.page} data={data} auto={sub.page === 'auto'} state={state} onEdit={v => setEdit({ t: 'rule', v })} />

@@ -16,3 +16,6 @@
 .options .row[aria-pressed=true]{background:rgba(255,255,255,.04)}
 .sheet .alltime{justify-content:center;border-radius:14px;min-height:48px}
 .sheet .group{margin:4px 0 8px}
+
+/* Hari yang di luar layar belum dihitung tata letaknya sampai digulir ke sana. */
+.daylist>section{content-visibility:auto;contain-intrinsic-size:auto 170px;overflow-clip-margin:4px}
