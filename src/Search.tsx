@@ -5,11 +5,11 @@ import { L, narrow, NO_FIND, search, searchDebts, type Category, type Data, type
 import { T } from './i18n'
 import { Blank } from './art'
 import { MonthPicker, shortMonth } from './date'
-import { Days, merge, Signed, total, type Entry } from './History'
+import { Days, merge, total, type Entry } from './History'
 import { Svg } from './icons'
 import { Sheet } from './motion'
 import { CategoryGrid } from './Settings'
-import { Chip, Chips, Rp } from './ui'
+import { Chip, Chips, Roll } from './ui'
 
 const STEP = 100
 const CLOSE = 'M6 6l12 12M18 6L6 18'
@@ -67,13 +67,13 @@ export function Results({ data, find, onChange, row }: { data: Data; find: Find;
     <section className="hero summary found">
       <h2 role="status">{T.find.results(count)}</h2>
       {find.kind && find.kind !== 'debt'
-        ? <p className={find.kind === 'income' ? 'sum in' : 'sum'}>{find.kind === 'transfer' && <small>{T.find.moved}</small>}<Rp n={total(found, find.kind)} /></p>
+        ? <p className={find.kind === 'income' ? 'sum in' : 'sum'}>{find.kind === 'transfer' && <small>{T.find.moved}</small>}<Roll n={total(found, find.kind)} /></p>
         : <>
           <div className="pair">
-            <div><h2>{flows ? T.find.moneyIn : L.kind.income}</h2><p className="in"><Rp n={income} /></p></div>
-            <div><h2>{flows ? T.find.moneyOut : L.kind.expense}</h2><p><Rp n={expense} /></p></div>
+            <div><h2>{flows ? T.find.moneyIn : L.kind.income}</h2><p className="in"><Roll n={income} /></p></div>
+            <div><h2>{flows ? T.find.moneyOut : L.kind.expense}</h2><p><Roll n={expense} /></p></div>
           </div>
-          <div className="net"><span>{T.chart.net}</span><b><Signed n={income - expense} /></b></div>
+          <div className="net"><span>{T.chart.net}</span><b><Roll n={Math.abs(income - expense)} sign={income > expense ? '+' : income < expense ? '−' : ''} /></b></div>
         </>}
     </section>
 

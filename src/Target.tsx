@@ -5,14 +5,12 @@ import { savedIn, spareSince, type Data } from '@seno/core'
 import { T } from './i18n'
 import { save, remove, type Move, type Target } from './db'
 import { DateField, day } from './date'
-import { useRolling } from './motion'
-import { Chip, Chips, Field, Meter, Money, Rp, rupiah, Seg, share, SheetForm, today } from './ui'
+import { Chip, Chips, Field, Meter, Money, Roll, Rp, rupiah, Seg, share, SheetForm, today } from './ui'
 
 function Total({ held, goal }: { held: number; goal: number }) {
-  const shown = useRolling(held)
   return <section className="hero total">
     <h2>{T.target.saved}</h2>
-    <p className="amount"><Rp n={shown} /></p>
+    <p className="amount"><Roll n={held} /></p>
     <div className="bar"><i style={{ width: `${share(held, goal)}%` }} /></div>
     <small>{T.target.ofGoal(<Rp n={goal} />)}</small>
   </section>

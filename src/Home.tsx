@@ -4,15 +4,15 @@ import { Blank } from './art'
 import { backupDue, budgetRows, budgetTone, delayedRules, L, savedIn, type Data } from '@seno/core'
 import { loadBackup } from './backupState'
 import { T } from './i18n'
-import { Collapse, useRolling } from './motion'
+import { Collapse } from './motion'
 import { day } from './date'
 import { ruleName } from './Rules'
-import { Meter, Row, Rp, today } from './ui'
+import { Meter, Roll, Row, Rp, today } from './ui'
 
 type Wallet = Data['wallets'][number]
 
 const Flow = ({ label, value, tone }: { label: string; value: number; tone?: string }) =>
-  <div><span>{label}</span><b className={tone}><Rp n={useRolling(value)} /></b></div>
+  <div><span>{label}</span><b className={tone}><Roll n={value} /></b></div>
 
 // Pengeluaran 7 hari terakhir. Ketuk batang untuk melihat nominal hari itu.
 function Week({ txs }: { txs: Data['txs'] }) {
@@ -30,7 +30,7 @@ function Week({ txs }: { txs: Data['txs'] }) {
   const on = days[pick]!
 
   return <div className="week">
-    <p><span>{pick === 6 ? T.home.spentToday : T.home.spentOn(on.label)}</span><span><Rp n={on.spent} /></span></p>
+    <p><span>{pick === 6 ? T.home.spentToday : T.home.spentOn(on.label)}</span><span><Roll n={on.spent} /></span></p>
     <div>{days.map((d, i) =>
       <button type="button" key={d.date} aria-pressed={pick === i} aria-label={`${d.label}, Rp${d.spent}`} onClick={() => setPick(i)}>
         <span><i style={{ height: d.spent ? `${Math.max(8, d.spent / top * 100)}%` : 2 }} /></span>
@@ -72,20 +72,20 @@ export function Home({ data, recent, shortcuts, openHistory, openBudget, openAut
   const { wallets, txs } = data
   const month = today().slice(0, 7)
   const sum = (kind: 'income' | 'expense') => txs.reduce((n, t) => n + (t.kind === kind && t.date.startsWith(month) ? t.amount : 0), 0)
-  const total = useRolling(wallets.reduce((n, w) => n + w.balance - w.saved, 0))
+  const total = wallets.reduce((n, w) => n + w.balance - w.saved, 0)
   // Hanya kategori yang sudah 80% ke atas, yang terparah ditampilkan.
   const hot = budgetRows(data, month).filter(r => r.limit && budgetTone(r.spent, r.limit))
     .sort((a, b) => b.spent / b.limit - a.spent / a.limit)
   const worst = hot[0]
   const late = delayedRules(data.rules, wallets, today())
   const first = late[0]
-  // Dihitung hanya saat data berubah; kartu saldo menggambar ulang berkali-kali saat angkanya berjalan.
+  // Dihitung hanya saat data berubah.
   const backup = useMemo(() => backupDue(data, loadBackup(), today()), [data])
 
   return <>
     <section className="hero">
       <h2>{T.home.available}</h2>
-      <p className="amount"><Rp n={total} /></p>
+      <p className="amount"><Roll n={total} /></p>
       <div className="flows">
         <Flow label={T.home.incomeMonth} value={sum('income')} tone="in" />
         <Flow label={T.home.expenseMonth} value={sum('expense')} />

@@ -5,7 +5,7 @@ import { balanceTrend, cashFlow, iso, L, prioritySplit, type Data } from '@seno/
 import { T } from './i18n'
 import { day, monthName, relDay } from './date'
 import { Plot } from './plot'
-import { fmt, Rp, Seg, today } from './ui'
+import { fmt, Roll, Rp, Seg, today } from './ui'
 
 const sign = (n: number) => n > 0 ? '+' : n < 0 ? '−' : ''
 
@@ -29,7 +29,7 @@ function Balance({ data, month }: { data: Data; month: string }) {
   return <section className="hero balance">
     <h2>{T.chart.totalBalance}</h2>
     {!shown || !first || !last ? <Blank art="chart" text={data.txs.length ? T.home.noTxMonth : T.home.noTx} /> : <>
-      <p className="amount"><Rp n={shown.total} /></p>
+      <p className="amount"><Roll n={shown.total} /></p>
       <small>{at === undefined
         ? T.chart.since(<Rp n={Math.abs(diff)} sign={sign(diff)} />, day(first.date, true))
         : day(shown.date, true)}</small>
@@ -45,12 +45,14 @@ function Balance({ data, month }: { data: Data; month: string }) {
 const Key = ({ tone, name, value, share, className, signed }: { tone?: string; name: string; value: number; share?: number; className?: string; signed?: boolean }) =>
   <div className="item">
     <span>{tone && <i className={`key ${tone}`} />}{name}{share !== undefined && <small>{share}%</small>}</span>
-    <b className={className}><Rp n={Math.abs(value)} sign={signed ? sign(value) : ''} /></b>
+    <b className={className}><Roll n={Math.abs(value)} sign={signed ? sign(value) : ''} /></b>
   </div>
 
 function Months({ txs, month }: { txs: Data['txs']; month: string }) {
   const rows = cashFlow(txs, month)
-  const [picked, setPicked] = useState(month)
+  // Ganti bulan tidak memasang ulang bagian ini, supaya nominalnya sempat bergulir.
+  const [pick, setPick] = useState({ of: month, at: month })
+  const picked = pick.of === month ? pick.at : month
   const row = rows.find(r => r.month === picked)!
   const max = Math.max(1, ...rows.flatMap(r => [r.income, r.expense]))
   const height = (v: number) => v ? Math.max(2, v / max * 100) : 0
@@ -61,8 +63,8 @@ function Months({ txs, month }: { txs: Data['txs']; month: string }) {
   return <>
     <div className="head"><h2>{T.chart.cashFlow}</h2><small>{monthName(picked)}</small></div>
     {rows.every(r => !r.income && !r.expense) ? <Blank art="chart" text={txs.length ? T.chart.noFlow : T.home.noTx} /> : <>
-    <div className="flow">{rows.map((r, i) =>
-      <button type="button" key={r.month} aria-pressed={r.month === picked} onClick={() => setPicked(r.month)}
+    <div className="flow" key={month}>{rows.map((r, i) =>
+      <button type="button" key={r.month} aria-pressed={r.month === picked} onClick={() => setPick({ of: month, at: r.month })}
         aria-label={T.chart.monthSummary(monthName(r.month), fmt.format(r.income), fmt.format(r.expense))}>
         <svg viewBox="0 0 18 100" preserveAspectRatio="none" aria-hidden="true">
           {[r.income, r.expense].map((v, j) => <rect key={j} className={j ? 'out' : 'inc'} x={j * 10} width="8" rx="2"
@@ -91,6 +93,6 @@ function Months({ txs, month }: { txs: Data['txs']; month: string }) {
 export function ChartView({ data, month }: { data: Data; month: string }) {
   return <>
     <Balance data={data} month={month} />
-    <Months key={month} txs={data.txs} month={month} />
+    <Months txs={data.txs} month={month} />
   </>
 }

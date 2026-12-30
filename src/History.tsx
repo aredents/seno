@@ -4,8 +4,7 @@ import { useDeferredValue, type ReactNode } from 'react'
 import { L, type Data, type DebtEntry } from '@seno/core'
 import { T } from './i18n'
 import { relDay } from './date'
-import { useRolling } from './motion'
-import { Rp } from './ui'
+import { Roll, Rp } from './ui'
 
 type Txs = Data['txs']
 export type Entry = Txs[number] | DebtEntry
@@ -18,8 +17,6 @@ export const total = (txs: Txs, kind: Txs[number]['kind']) => txs.reduce((n, t) 
 export const Signed = ({ n }: { n: number }) => <Rp n={Math.abs(n)} sign={n > 0 ? '+' : n < 0 ? '−' : ''} />
 
 // Angka berjalan disimpan di komponen sekecil mungkin: hanya angkanya yang digambar ulang tiap frame, bukan seluruh daftar.
-const Rolling = ({ n }: { n: number }) => <Rp n={useRolling(n)} />
-const RollingSigned = ({ n }: { n: number }) => <Signed n={useRolling(n)} />
 
 // Baris yang cukup untuk memenuhi layar pertama. Sisanya menyusul setelah itu.
 const FIRST = 16
@@ -35,10 +32,10 @@ export function History({ month, txs, debts, row, any }: { month: string; any: b
   return <>
     <section className="hero summary">
       <div className="pair">
-        <div><h2>{L.kind.income}</h2><p className="in"><Rolling n={income} /></p></div>
-        <div><h2>{L.kind.expense}</h2><p><Rolling n={expense} /></p></div>
+        <div><h2>{L.kind.income}</h2><p className="in"><Roll n={income} /></p></div>
+        <div><h2>{L.kind.expense}</h2><p><Roll n={expense} /></p></div>
       </div>
-      <div className="net"><span>{T.chart.net}</span><b><RollingSigned n={income - expense} /></b></div>
+      <div className="net"><span>{T.chart.net}</span><b><Roll n={Math.abs(income - expense)} sign={income > expense ? '+' : income < expense ? '−' : ''} /></b></div>
     </section>
 
     {!txs.length && !debts.length && <Blank art="tx" text={any ? T.home.noTxMonth : T.home.noTx} />}

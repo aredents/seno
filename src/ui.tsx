@@ -9,6 +9,21 @@ export const rupiah = (n: number) => 'Rp' + fmt.format(n)
 // Untuk tampilan: "Rp" kecil dan redup di depan angka.
 export const Rp = ({ n, sign = '' }: { n: number; sign?: string }) => <>{sign}<em className="rp">Rp</em>{fmt.format(n)}</>
 
+// Nominal bergulir per digit ala mesin gacha: naik kalau digit membesar, turun kalau mengecil.
+// Kunci dihitung dari kanan supaya satuan tetap satuan saat panjang angka berubah.
+export function Roll({ n, sign = '' }: { n: number; sign?: string }) {
+  const chars = [...fmt.format(n)]
+  return <>{sign}<em className="rp">Rp</em>{chars.map((c, i) => {
+    const pos = chars.length - i
+    return c < '0' || c > '9' ? <span key={'s' + pos}>{c}</span> : <span className="digit" key={pos}>
+      <span>{c}</span>
+      <span aria-hidden="true"><span style={{ transform: `translateY(${-Number(c) * 100}%)`, transitionDelay: `${Math.min(pos, 8) * 25}ms` }}>
+        {[...'0123456789'].map(d => <span key={d}>{d}</span>)}
+      </span></span>
+    </span>
+  })}</>
+}
+
 // Pil dengan penanda yang bergeser, sama seperti nav.
 export function Seg<K extends string>({ options, value, onChange }: { options: Record<K, string>; value: K; onChange: (k: K) => void }) {
   const keys = Object.keys(options) as K[]

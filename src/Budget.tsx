@@ -6,18 +6,17 @@ import { Icon, iconOf } from './icons'
 import { budgetRows, budgetTone, type Data } from '@seno/core'
 import { setBudget } from './db'
 import { monthName } from './date'
-import { useRolling } from './motion'
-import { Chip, Chips, Field, Meter, Money, Rp, share, SheetForm } from './ui'
+import { Chip, Chips, Field, Meter, Money, Roll, Rp, share, SheetForm } from './ui'
 
 export type BudgetEdit = { category_id?: number; month: string }
 
 const rest = (spent: number, limit: number) => spent > limit ? T.budget.overBy(<Rp n={spent - limit} />) : T.budget.leftOf(<Rp n={limit - spent} />)
 
 function Total({ spent, limit }: { spent: number; limit: number }) {
-  const left = useRolling(limit - spent)
+  const left = limit - spent
   return <section className={`hero total ${budgetTone(spent, limit) ?? ''}`}>
     <h2>{left < 0 ? T.budget.over : T.budget.left}</h2>
-    <p className="amount"><Rp n={Math.abs(left)} /></p>
+    <p className="amount"><Roll n={Math.abs(left)} /></p>
     <div className="bar"><i style={{ width: `${share(spent, limit)}%` }} /></div>
     <small>{T.budget.spentOf(<Rp n={spent} />, <Rp n={limit} />)}</small>
   </section>

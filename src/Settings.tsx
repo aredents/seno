@@ -44,8 +44,8 @@ export function CategoryGrid({ items, on, state, onPick, onAdd }: { items: Categ
   </div>
 }
 
-// Pustaka bawaan Android tidak ada di node_modules, jadi ditulis di sini.
-const NATIVE = [['SQLCipher for Android', 'BSD-3-Clause, Copyright (c) Zetetic LLC'], ['AndroidX', 'Apache-2.0, The Android Open Source Project']]
+// AndroidX tidak ada di node_modules, jadi ditulis di sini. SQLCipher sudah ada di `libs`.
+const NATIVE = [['AndroidX', 'Apache-2.0, The Android Open Source Project']]
 
 export function About() {
   return <div className="about">

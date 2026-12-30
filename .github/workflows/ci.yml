@@ -1,0 +1,148 @@
+# Every change: tests first, then the APK.
+# main: also updates Pages and Packages, and publishes a release when the version in package.json is new.
+# deploy: updates Pages only.
+name: CI
+on:
+  push:
+    branches: [main, deploy]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.value }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm }
+      - id: version
+        run: echo "value=$(node scripts/check-version.mjs)" >> "$GITHUB_OUTPUT"
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+
+  apk:
+    needs: check
+    if: github.ref != 'refs/heads/deploy'
+    runs-on: ubuntu-latest
+    outputs:
+      signed: ${{ steps.keystore.outputs.signed }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm }
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: 21, cache: gradle }
+      - run: npm ci
+      - run: npm run build:android
+      - run: npx cap sync android
+      # The release key is only used on main. Pull requests are signed with a debug key.
+      - name: Prepare keystore
+        id: keystore
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          KEYSTORE: ${{ secrets.SENO_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE" ]; then
+            echo "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/seno.jks"
+            echo "SENO_KEYSTORE_FILE=$RUNNER_TEMP/seno.jks" >> "$GITHUB_ENV"
+            echo "signed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::SENO_KEYSTORE_BASE64 is empty, the APK is signed with a debug key."
+          fi
+      - run: chmod +x gradlew && ./gradlew assembleRelease
+        working-directory: android
+        env:
+          SENO_KEYSTORE_PASSWORD: ${{ secrets.SENO_KEYSTORE_PASSWORD }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: seno-apk
+          path: android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+
+  pages:
+    needs: check
+    if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/deploy')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: true
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npm run build
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+      - id: deployment
+        uses: actions/deploy-pages@v5
+
+  release:
+    needs: [check, apk]
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: release
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: seno-apk
+          path: out
+      - name: Publish release if the version is new
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.check.outputs.version }}
+          SIGNED: ${{ needs.apk.outputs.signed }}
+        run: bash scripts/release.sh out/app-release.apk
+
+  image:
+    needs: [check, release]
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    concurrency:
+      group: image
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      # "latest" follows main. A version tag is pushed once and never overwritten.
+      - name: Choose tags
+        id: tags
+        env:
+          VERSION: ${{ needs.check.outputs.version }}
+        run: |
+          IMAGE="ghcr.io/${GITHUB_REPOSITORY,,}"
+          TAGS="$IMAGE:latest"
+          if ! docker manifest inspect "$IMAGE:$VERSION" > /dev/null 2>&1; then
+            TAGS="$TAGS,$IMAGE:$VERSION"
+          fi
+          echo "value=$TAGS" >> "$GITHUB_OUTPUT"
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          push: true
+          tags: ${{ steps.tags.outputs.value }}
+          labels: org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
