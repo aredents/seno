@@ -65,3 +65,4 @@ button:active:not(:disabled){transform:scale(.97)}
 .days [aria-pressed=true]{background:var(--text);color:var(--bg)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:1ms!important;animation-delay:0s!important;transition-duration:1ms!important}button:active{transform:none!important}}
 
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}

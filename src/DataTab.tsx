@@ -1,9 +1,7 @@
 import { Capacitor } from '@capacitor/core'
 import { useRef, useState } from 'react'
 import { ask } from './confirm'
-import writeXlsxFile from 'write-excel-file/browser'
-import readXlsxFile from 'read-excel-file/browser'
-import { buildReport, bundle, clock, finishBook, findTxSheet, importStatements, L, localizeStatements, parseBackup, parseImport, REPORT_KEYS, restoreStatements, short, templateSheets, toBackup, type Data, type Period, type Report, type ReportKey } from '@seno/core'
+import { clock, importStatements, L, localizeStatements, parseBackup, REPORT_KEYS, restoreStatements, short, toBackup, type Data, type Period, type ReportKey } from '@seno/core'
 import { loadBackup, markBackup, setBackupEvery } from './backupState'
 import { day } from './date'
 import { load, runAll } from './db'
@@ -14,10 +12,7 @@ import { Row, rupiah, Seg, today } from './ui'
 
 const XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
 const stamp = () => new Date().toLocaleString('sv').replace(/\D/g, '').replace(/^(\d{8})(\d{4}).*/, '$1-$2')
-const workbook = (sheets: unknown) =>
-  writeXlsxFile(sheets as Parameters<typeof writeXlsxFile>[0] & any[], { fontFamily: 'Arial', fontSize: 10 }).toBlob()
-const render = async ({ sheets, extras }: Report) =>
-  finishBook(new Uint8Array(await (await workbook(sheets)).arrayBuffer()), extras)
+const excel = () => import('./excelIo')
 const blob = (bytes: Uint8Array, type: string) => new Blob([bytes as Uint8Array<ArrayBuffer>], { type })
 const web = !Capacitor.isNativePlatform()
 
@@ -42,10 +37,12 @@ export function DataTab({ data, refresh }: { data: Data; refresh: () => Promise<
   const saved = async (ok: Promise<boolean>) => (await ok) ? T.data.saved : undefined
 
   const exportOne = (key: ReportKey) => act(async () => {
+    const { buildReport, render } = await excel()
     const report = buildReport(key, data, period, today())
     return saved(saveFile(`${report.file}-${stamp()}.xlsx`, blob(await render(report), XLSX)))
   })
   const exportAll = () => act(async () => {
+    const { buildReport, bundle, render } = await excel()
     const at = stamp(), files: Record<string, Uint8Array> = {}
     for (const key of REPORT_KEYS) {
       const report = buildReport(key, data, period, today())
@@ -53,7 +50,10 @@ export function DataTab({ data, refresh }: { data: Data; refresh: () => Promise<
     }
     return saved(saveFile(`seno-export-${at}.zip`, blob(bundle(files), 'application/zip')))
   })
-  const template = () => act(async () => saved(saveFile('seno-template.xlsx', await workbook(templateSheets(data)))))
+  const template = () => act(async () => {
+    const { templateSheets, workbook } = await excel()
+    return saved(saveFile('seno-template.xlsx', await workbook(templateSheets(data))))
+  })
   const backup = () => act(async () => {
     const ok = await saveFile(`seno-backup-${stamp()}.json`,
       new Blob([JSON.stringify(toBackup(data, new Date()))], { type: 'application/json' }))
@@ -66,7 +66,8 @@ export function DataTab({ data, refresh }: { data: Data; refresh: () => Promise<
   const remindEvery = (every: string) => { setBackupEvery(Number(every)); refresh() }
 
   const importExcel = (file: File) => act(async () => {
-    const sheets = await readXlsxFile(file).catch(() => { throw new Error(T.data.unreadable) })
+    const { findTxSheet, parseImport, readXlsx } = await excel()
+    const sheets = await readXlsx(file).catch(() => { throw new Error(T.data.unreadable) })
     const rows = findTxSheet(sheets)?.data
     if (!rows) throw new Error(L.import.notTemplate)
     const { txs, categories, skipped, errors } = parseImport(rows, data)

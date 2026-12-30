@@ -59,7 +59,7 @@ docker run --rm \
 
 Without Docker you need Node 24, JDK 21, and Android SDK 36, then `npm ci && npm run apk`.
 
-A debug APK cannot be installed over a release, because the signing keys differ.
+A debug build installs as a separate app, **Seno Dev**, with its own data. It does not replace Seno.
 
 ## Disclaimer
 

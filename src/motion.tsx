@@ -6,7 +6,7 @@ export function Sheet({ onClosed, children }: { onClosed: () => void; children: 
   const [out, setOut] = useState(false)
   const close = () => setOut(true)
   useBack(!out, close)
-  return <div className={out ? 'scrim out' : 'scrim'} onClick={e => e.target === e.currentTarget && close()}
+  return <div className={out ? 'scrim out' : 'scrim'} role="dialog" aria-modal="true" onClick={e => e.target === e.currentTarget && close()}
     onAnimationEnd={e => { if (out && e.target === e.currentTarget) onClosed() }}>
     {children(close)}
   </div>

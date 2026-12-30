@@ -4,3 +4,4 @@ dist
 *.keystore
 seno-uji-1tahun.json
 AGENTS.md
+!android/dev.keystore

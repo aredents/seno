@@ -8,3 +8,5 @@ out
 **/local.properties
 *.jks
 *.keystore
+
+!android/dev.keystore

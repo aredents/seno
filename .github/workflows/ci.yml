@@ -1,10 +1,11 @@
 # Every change: tests first, then the APK.
 # main: also updates Pages and Packages, and publishes a release when the version in package.json is new.
 # deploy: updates Pages only.
+# update and pull requests: tests, then Seno Dev (installs next to Seno). Nothing is published.
 name: CI
 on:
   push:
-    branches: [main]
+    branches: [main, update]
   pull_request:
   workflow_dispatch:
 permissions:
@@ -39,7 +40,7 @@ jobs:
       - run: npm ci
       - run: npm run build:android
       - run: npx cap sync android
-      # The release key is only used on main. Pull requests are signed with a debug key.
+      # The release key is only used on main.
       - name: Prepare keystore
         id: keystore
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
@@ -54,13 +55,24 @@ jobs:
             echo "::warning::SENO_KEYSTORE_BASE64 is empty, the APK is signed with a debug key."
           fi
       - run: chmod +x gradlew && ./gradlew assembleRelease
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         working-directory: android
         env:
           SENO_KEYSTORE_PASSWORD: ${{ secrets.SENO_KEYSTORE_PASSWORD }}
       - uses: actions/upload-artifact@v7
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:
           name: seno-apk
           path: android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+      - run: chmod +x gradlew && ./gradlew assembleDebug
+        if: github.ref != 'refs/heads/main' || github.event_name == 'pull_request'
+        working-directory: android
+      - uses: actions/upload-artifact@v7
+        if: github.ref != 'refs/heads/main' || github.event_name == 'pull_request'
+        with:
+          name: seno-dev-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
 
   pages:

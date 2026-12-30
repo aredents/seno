@@ -23,6 +23,14 @@ android {
     // Kunci rilis datang dari GitHub Secrets. Tanpa itu, APK ditandatangani kunci debug.
     def keystore = System.getenv("SENO_KEYSTORE_FILE")
     signingConfigs {
+        // Kunci tetap untuk Seno Dev (APK uji). Sengaja ada di repo dan tidak pernah dipakai untuk rilis.
+        dev {
+            storeFile file("../dev.keystore")
+            storeType "PKCS12"
+            storePassword "seno-dev"
+            keyAlias "seno-dev"
+            keyPassword "seno-dev"
+        }
         release {
             if (keystore) {
                 storeFile file(keystore)
@@ -33,6 +41,12 @@ android {
         }
     }
     buildTypes {
+        // Seno Dev: aplikasi terpisah, bisa dipasang berdampingan dengan Seno dan datanya sendiri.
+        debug {
+            applicationIdSuffix ".dev"
+            versionNameSuffix "-dev"
+            signingConfig signingConfigs.dev
+        }
         release {
             signingConfig keystore ? signingConfigs.release : signingConfigs.debug
             minifyEnabled false
