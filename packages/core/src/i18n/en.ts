@@ -32,7 +32,7 @@ export const en = {
     shortMonth: (month: number, year?: number) => SHORT_MONTHS[month]! + (year ? ' ' + year : ''),
   },
   excel: {
-    sheets: { summary: 'Summary', tx: 'Transactions', wallets: 'Wallets', targets: 'Goals', budgets: 'Budgets', rules: 'Schedules', debts: 'Debts & Loans', options: 'Options', payments: 'Payments', activity: 'Activity' },
+    sheets: { dashboard: 'Dashboard', flow: 'Cash flow', tx: 'Transactions', wallets: 'Wallets', targets: 'Goals', budgets: 'Budgets', rules: 'Schedules', debts: 'Debts & Loans', options: 'Options', payments: 'Payments', activity: 'Activity' },
     txHeaders: ['Date', 'Type', 'Amount', 'Wallet', 'To wallet', 'Category', 'Priority', 'Note'],
     optionHeaders: ['Type', 'Wallet', 'Expense category', 'Income category', 'Priority'],
     period: 'Period', all: 'All time', net: 'Net', balanceNow: 'Current total balance',
@@ -43,7 +43,7 @@ export const en = {
     ruleHeaders: ['Name', 'Type', 'Amount', 'Wallet', 'Schedule', 'Next'],
     every: { day: 'Daily', week: 'Weekly', month: 'Monthly' }, shortcut: 'Shortcut',
     debtHeaders: ['Name', 'Type', 'Amount', 'Paid', 'Remaining', 'Wallet', 'Date', 'Deadline'],
-    files: { tx: 'Transactions', debts: 'Debts & Loans', budgets: 'Budget', targets: 'Goals' },
+    files: { tx: 'Transactions', debts: 'Debts & Loans', budgets: 'Budget', targets: 'Goals', all: 'Overview' },
     month: 'Month', balance: 'Balance', noData: 'No data yet',
     cashFlow: 'Cash flow', balanceTrend: 'Total balance', paidVsLeft: 'Paid and remaining', byPerson: 'By person',
     limitVsSpent: (month: string) => `Limit and spending, ${month}`, budgetByMonth: 'Budget by month',
@@ -51,6 +51,9 @@ export const en = {
     paymentHeaders: ['Date', 'Name', 'Type', 'Amount', 'Wallet'],
     activityHeaders: ['Date', 'Goal', 'Wallet', 'Type', 'Amount'],
     owe: 'Debt', lend: 'Loan',
+    more: (n: number) => `+${n} more`,
+    lastMonths: (n: number) => `last ${n} months`,
+    share: 'Share', used: 'Used', budgetUsed: 'Budget used', debtLeft: 'Debt left', loanLeft: 'Loan left', paidBack: 'Paid back', received: 'Received back',
   },
   import: {
     notTemplate: 'Not a Seno template',

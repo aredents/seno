@@ -104,7 +104,7 @@ export const en = {
     undoBody: (d: string) => `Data returns to how it was before ${d}. Anything recorded after that is lost.`, undone: 'Data returned',
     lastBackup: (date: string) => `Last saved ${date}`, remind: 'Backup reminder', days: (n: number) => `${n} days`,
     periods: { month: 'This month', year: 'This year', all: 'All' },
-    exportAll: 'Export all (ZIP)', allTime: 'All time', import: 'Import', template: 'Import template', backupTitle: 'Backup', backup: 'JSON backup',
+    exportAll: 'Export all (1 file)', allTime: 'All time', import: 'Import', template: 'Import template', backupTitle: 'Backup', backup: 'JSON backup',
     restore: 'Restore', overwrites: 'Replaces all data', sample: 'Load sample data', sampleTitle: 'Load sample data?',
     sampleBody: 'Current data will be replaced with sample data for trying the web preview.', sampleDone: 'Sample data loaded',
     saved: 'File saved', unreadable: 'Could not read the Excel file',

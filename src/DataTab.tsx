@@ -62,15 +62,6 @@ export function DataTab({ data, refresh }: { data: Data; refresh: () => Promise<
     const report = buildReport(key, data, period, today())
     return saved(saveFile(`${report.file}-${stamp()}.xlsx`, blob(await render(report), XLSX)))
   })
-  const exportAll = () => act(async () => {
-    const { buildReport, bundle, render } = await excel()
-    const at = stamp(), files: Record<string, Uint8Array> = {}
-    for (const key of REPORT_KEYS) {
-      const report = buildReport(key, data, period, today())
-      files[`${report.file}-${at}.xlsx`] = await render(report)
-    }
-    return saved(saveFile(`seno-export-${at}.zip`, blob(bundle(files), 'application/zip')))
-  })
   const template = () => act(async () => {
     const { templateSheets, workbook } = await excel()
     return saved(saveFile('seno-template.xlsx', await workbook(templateSheets(data))))
@@ -138,7 +129,7 @@ export function DataTab({ data, refresh }: { data: Data; refresh: () => Promise<
     <div className="list gap">
       {REPORT_KEYS.map(key => <Row key={key} title={L.excel.files[key]} sub={key === 'debts' || key === 'targets' ? T.data.allTime : undefined}
         disabled={busy} onClick={() => exportOne(key)} />)}
-      <Row title={T.data.exportAll} disabled={busy} onClick={exportAll} />
+      <Row title={T.data.exportAll} disabled={busy} onClick={() => exportOne('all')} />
     </div>
     <div className="list gap">
       <Row title={T.data.import} disabled={busy} onClick={() => excelInput.current?.click()} />

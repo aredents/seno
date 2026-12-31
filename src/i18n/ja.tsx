@@ -101,7 +101,7 @@ export const ja: Text = {
     undoBody: (d: string) => `データは ${d} より前の状態に戻ります。それ以降の記録は消えます。`, undone: '元に戻しました',
     lastBackup: date => `前回 ${date}`, remind: 'バックアップのリマインド', days: n => `${n}日`,
     periods: { month: '今月', year: '今年', all: '全期間' },
-    exportAll: 'すべて書き出す（ZIP）', allTime: '全期間', import: 'インポート', template: 'インポート用テンプレート', backupTitle: 'バックアップ', backup: 'JSONバックアップ',
+    exportAll: 'すべて書き出す（1ファイル）', allTime: '全期間', import: 'インポート', template: 'インポート用テンプレート', backupTitle: 'バックアップ', backup: 'JSONバックアップ',
     restore: '復元', overwrites: 'すべてのデータを上書き', sample: 'サンプルデータを読み込む', sampleTitle: 'サンプルデータを読み込みますか？',
     sampleBody: '現在のデータは、ウェブプレビューを試すためのサンプルデータに置き換わります。', sampleDone: 'サンプルデータを読み込みました',
     saved: 'ファイルを保存しました', unreadable: 'Excelファイルを読み込めません',

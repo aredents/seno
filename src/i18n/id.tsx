@@ -101,7 +101,7 @@ export const id: Text = {
     undoBody: (d: string) => `Data kembali seperti sebelum ${d}. Catatan yang dibuat sesudahnya ikut hilang.`, undone: 'Data dikembalikan',
     lastBackup: date => `Terakhir ${date}`, remind: 'Ingatkan backup', days: n => `${n} hari`,
     periods: { month: 'Bulan ini', year: 'Tahun ini', all: 'Semua' },
-    exportAll: 'Export semua (ZIP)', allTime: 'Semua waktu', import: 'Import', template: 'Template import', backupTitle: 'Backup', backup: 'Backup JSON',
+    exportAll: 'Export semua (1 file)', allTime: 'Semua waktu', import: 'Import', template: 'Template import', backupTitle: 'Backup', backup: 'Backup JSON',
     restore: 'Restore', overwrites: 'Menimpa semua data', sample: 'Muat data contoh', sampleTitle: 'Muat data contoh?',
     sampleBody: 'Data sekarang akan diganti dengan data contoh untuk mencoba pratinjau web.', sampleDone: 'Data contoh dimuat',
     saved: 'File tersimpan', unreadable: 'File Excel tidak bisa dibaca',
