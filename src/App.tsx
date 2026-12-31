@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Icon, iconOf, Svg } from './icons'
 import { DataTab } from './DataTab'
 import { Reminders } from './Reminder'
-import { debtEntries, L, localizeStatements, NO_FIND, savedIn, short, type Data, type DebtEntry, type Find, type Lang } from '@seno/core'
+import { debtEntries, L, lang, localizeStatements, NO_FIND, savedIn, short, type Data, type DebtEntry, type Find, type Lang } from '@seno/core'
 import { storeLang, T } from './i18n'
 import { TxSheet } from './TxSheet'
 import { Row, Rp, Seg, today, rupiah } from './ui'
@@ -23,8 +23,11 @@ import { save, remove, runAll, type Rule, type Category, type Tx } from './db'
 
 import { Dock, type Tab } from './Dock'
 import { Editor, type Edit } from './Editor'
+import { nameShortcut, onAddShortcut } from './device'
 import { useStore } from './useStore'
 import { WalletList } from './WalletList'
+
+const newExpense = (wallet_id: number): Edit => ({ t: 'tx', v: { kind: 'expense', amount: 0, wallet_id, to_wallet_id: null, category_id: null, priority: null, note: '', date: today() } })
 
 export function App() {
   const tapped = useRef(false)
@@ -43,6 +46,16 @@ export function App() {
   const [find, setFind] = useState<Find>()
   // Hanya untuk menggambar ulang; teksnya sendiri dibaca dari kamus aktif.
   const [, setLanguage] = useState<Lang>()
+  const [wantAdd, setWantAdd] = useState(false)
+  useEffect(() => onAddShortcut(() => setWantAdd(true)), [])
+  useEffect(nameShortcut, [lang])
+  // Pintasan ikon: tunggu data siap; lembar yang sedang diisi tidak ditimpa.
+  useEffect(() => {
+    if (!wantAdd || !data?.wallets.length) return
+    setWantAdd(false)
+    setPicking(false)
+    setEdit(e => e ?? newExpense(data.wallets[0]!.id))
+  }, [wantAdd, data])
   useEffect(() => {
     let timer = 0
     const listener = listenBack(() => { setExiting(true); clearTimeout(timer); timer = window.setTimeout(() => setExiting(false), 2000) })
@@ -84,7 +97,7 @@ export function App() {
   const wName = (id: number | null) => wallets.find(w => w.id === id)?.name ?? ''
   const shown = txs.filter(t => t.date.startsWith(month))
   const debts = debtEntries(data)
-  const addTx = () => setEdit({ t: 'tx', v: { kind: 'expense', amount: 0, wallet_id: wallets[0]!.id, to_wallet_id: null, category_id: null, priority: null, note: '', date: today() } })
+  const addTx = () => setEdit(newExpense(wallets[0]!.id))
 
   const txRow = (t: Data['txs'][number], dated?: boolean) => {
     const category = categories.find(c => c.id === t.category_id)

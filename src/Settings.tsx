@@ -6,6 +6,7 @@ import { T } from './i18n'
 import type { Category } from './db'
 import { Icon, iconOf, Svg } from './icons'
 import { Door } from './More'
+import { LockDoor } from './device'
 import { loadPrefs } from './notify'
 
 const SETTINGS = ['wallets', 'categories', 'reminders', 'data', 'language', 'about'] as const
@@ -24,7 +25,7 @@ export function SettingsMenu({ data, open }: { data: Data; open: (s: Setting) =>
     about: T.settings.version(version),
   }
   const settings = SETTINGS.filter(k => k !== 'reminders' || Capacitor.isNativePlatform())
-  return <div>{settings.map(k => <Door key={k} title={T.settings.pages[k]} info={info[k]} onClick={() => open(k)} />)}</div>
+  return <div>{settings.map(k => <Door key={k} title={T.settings.pages[k]} info={info[k]} onClick={() => open(k)} />)}<LockDoor /></div>
 }
 
 // Nama bahasa ditulis dalam bahasanya sendiri, supaya bisa ditemukan walau sedang salah pilih.
