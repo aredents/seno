@@ -23,7 +23,8 @@ const about = (): Plugin => ({
     if (!cipher) throw new Error('SQLCipher version not found')
     libs.push({ name: 'SQLCipher for Android', version: cipher, license: 'BSD-style', text: read('./licenses/sqlcipher-android.txt').trim() })
     return `export const version = ${JSON.stringify(JSON.parse(read('./package.json')).version)}
-export const libs = ${JSON.stringify(libs)}`
+export const libs = ${JSON.stringify(libs)}
+export const repo = ${JSON.stringify(process.env.GITHUB_REPOSITORY ?? '')}`
   },
 })
 

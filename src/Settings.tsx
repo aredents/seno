@@ -8,6 +8,7 @@ import { Icon, iconOf, Svg } from './icons'
 import { Door } from './More'
 import { LockDoor } from './device'
 import { loadPrefs } from './notify'
+import { Update } from './Update'
 
 const SETTINGS = ['wallets', 'categories', 'reminders', 'data', 'language', 'about'] as const
 export type Setting = typeof SETTINGS[number]
@@ -53,6 +54,7 @@ export function About() {
     <h2>Seno</h2>
     <small>{T.settings.version(version)}</small>
     <p>{T.about.tagline}</p>
+    <Update />
 
     <div className="head"><h2>{T.about.storageTitle}</h2></div>
     {T.about.storage.map(p => <p key={p}>{p}</p>)}

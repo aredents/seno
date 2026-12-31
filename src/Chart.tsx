@@ -34,7 +34,7 @@ function Balance({ data, month }: { data: Data; month: string }) {
       <small>{at === undefined
         ? T.chart.since(<Rp n={Math.abs(diff)} sign={sign(diff)} />, day(first.date, true))
         : day(shown.date, true)}</small>
-      {!past && saved > 0 && <small>{T.chart.withGoals(<Rp n={saved} />)}</small>}
+      {!past && saved > 0 && <small style={{ display: 'block' }}>{T.chart.withGoals(<Rp n={saved} />)}</small>}
       <Plot key={range + month} values={points.map(p => p.total)} height={148} at={at} onScrub={setAt}
         label={T.chart.trend(day(first.date, true), day(last.date, true))} />
       <div className="ends"><small>{relDay(first.date)}</small><small>{relDay(last.date)}</small></div>

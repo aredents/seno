@@ -17,13 +17,16 @@ Your data stays on your phone, with no account and no server. If Android’s pho
 - Search and filter past transactions
 - Budgets, savings goals, debts and loans
 - Daily, budget, and backup reminders
-- Excel reports and import, plus JSON backup and restore
+- Category charts with month-to-month comparison
+- Excel dashboard reports and import, plus JSON backup, automatic restore points, and undo
+- Transfer fees, hidden balances, app lock, and a home screen shortcut
+- Update check in Settings > About
 
 ## Install
 
-Current version: **1.1.0**. Requires Android 7.0 or newer.
+Current version: **1.2.0**. Requires Android 7.0 or newer.
 
-1. Open [Releases](../../releases/latest) and download `seno-1.1.0.apk`.
+1. Open [Releases](../../releases/latest) and download `seno-1.2.0.apk`.
 2. Open the file on your phone and allow installation from that source.
 
 To update, save a JSON backup, then install the new APK over the old one. Do not uninstall first, because that deletes your data.
@@ -45,7 +48,7 @@ To update, save a JSON backup, then install the new APK over the old one. Do not
 The image in [Packages](../../packages) has JDK, Node, the Android SDK, every dependency, and the engine. It runs on x86-64. Replace `OWNER/REPO` with this repository's path in lowercase.
 
 ```sh
-docker pull ghcr.io/OWNER/REPO:1.1.0
+docker pull ghcr.io/OWNER/REPO:1.2.0
 ```
 
 Build a debug APK from your local source:
@@ -53,7 +56,7 @@ Build a debug APK from your local source:
 ```sh
 docker run --rm \
   -v "$PWD/src:/seno/src" -v "$PWD/packages:/seno/packages" -v "$PWD/out:/out" \
-  ghcr.io/OWNER/REPO:1.1.0 \
+  ghcr.io/OWNER/REPO:1.2.0 \
   sh -c "npm run apk && cp android/app/build/outputs/apk/debug/app-debug.apk /out/"
 ```
 
