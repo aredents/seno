@@ -1,10 +1,10 @@
 import { Capacitor } from '@capacitor/core'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ask } from './confirm'
-import { clock, importStatements, L, localizeStatements, parseBackup, REPORT_KEYS, restoreStatements, short, toBackup, type Data, type Period, type ReportKey } from '@seno/core'
-import { loadBackup, markBackup, setBackupEvery } from './backupState'
+import { clock, importStatements, L, localizeStatements, parseBackup, REPORT_KEYS, restoreStatements, short, toBackup, type Backup, type Data, type Period, type ReportKey } from '@seno/core'
+import { loadBackup, markBackup, resetBackup, setBackupEvery } from './backupState'
 import { day } from './date'
-import { load, runAll } from './db'
+import { keep, kept, load, runAll } from './db'
 import { T } from './i18n'
 import { saveFile } from './files'
 import { sampleData } from './sample'
@@ -15,6 +15,7 @@ const stamp = () => new Date().toLocaleString('sv').replace(/\D/g, '').replace(/
 const excel = () => import('./excelIo')
 const blob = (bytes: Uint8Array, type: string) => new Blob([bytes as Uint8Array<ArrayBuffer>], { type })
 const web = !Capacitor.isNativePlatform()
+const stampOf = (at: Date) => `${day(at.toLocaleDateString('sv'), true)} ${clock(at.getHours() * 60 + at.getMinutes())}`
 
 export function DataTab({ data, refresh }: { data: Data; refresh: () => Promise<unknown> }) {
   const [period, setPeriod] = useState<Period>('month')
@@ -23,6 +24,26 @@ export function DataTab({ data, refresh }: { data: Data; refresh: () => Promise<
   const excelInput = useRef<HTMLInputElement>(null)
   const jsonInput = useRef<HTMLInputElement>(null)
   const record = loadBackup()
+
+  const [undoAt, setUndoAt] = useState<string>()
+  const checkUndo = () => kept().then(k => setUndoAt(k?.at))
+  useEffect(() => { checkUndo() }, [])
+  // Data sekarang disimpan dulu, lalu diubah. Keduanya satu transaksi.
+  const guarded = async (set: Parameters<typeof runAll>[0]) => {
+    await runAll([keep(JSON.stringify(toBackup(data, new Date())), JSON.stringify(loadBackup())), ...set])
+    await checkUndo()
+  }
+  const undo = () => act(async () => {
+    const k = await kept()
+    if (!k) return
+    if (!await ask({ title: T.data.undoTitle, action: T.data.undo, danger: true, body: T.data.undoBody(stampOf(new Date(k.at))) })) return
+    const b: Backup = JSON.parse(k.data) // buatan app sendiri dari isi database, tidak perlu diperiksa ulang
+    await runAll([...restoreStatements(b), ...localizeStatements(b), { statement: 'DELETE FROM snapshot', values: [] }])
+    resetBackup(JSON.parse(k.prior))
+    await checkUndo()
+    await refresh()
+    return T.data.undone
+  })
 
   // job mengembalikan teks status; kosong berarti dibatalkan.
   const act = async (job: () => Promise<string | void>) => {
@@ -79,14 +100,14 @@ export function DataTab({ data, refresh }: { data: Data; refresh: () => Promise<
     if (!await ask({ title: T.data.addTitle(txs.length), action: T.common.add, body: [...(['income', 'expense', 'transfer'] as const).map(k => `${L.kind[k]} ${sum(k)}`),
       categories.length ? T.data.newCategories(categories.map(c => c.name).join(T.common.separator)) : '',
       skipped ? T.data.skipped(skipped) : ''].filter(Boolean).join('\n') })) return
-    await runAll(importStatements(categories, txs))
+    await guarded(importStatements(categories, txs))
     await refresh()
     return T.data.added(txs.length)
   })
 
   const sample = () => act(async () => {
     if (!await ask({ title: T.data.sampleTitle, action: T.data.replace, danger: true, body: T.data.sampleBody })) return
-    await runAll(restoreStatements(toBackup(sampleData(), new Date())))
+    await guarded(restoreStatements(toBackup(sampleData(), new Date())))
     await refresh()
     return T.data.sampleDone
   })
@@ -94,10 +115,10 @@ export function DataTab({ data, refresh }: { data: Data; refresh: () => Promise<
   const restore = (file: File) => act(async () => {
     const b = parseBackup(await file.text())
     const at = new Date(b.exported_at)
-    const date = Number.isNaN(at.getTime()) ? '?' : `${day(at.toLocaleDateString('sv'), true)} ${clock(at.getHours() * 60 + at.getMinutes())}`
+    const date = Number.isNaN(at.getTime()) ? '?' : stampOf(at)
     if (!await ask({ title: T.data.replaceTitle, action: T.data.replace, danger: true,
       body: T.data.replaceBody(date, b.wallets.length, b.transactions.length, data.txs.length) })) return
-    await runAll([...restoreStatements(b), ...localizeStatements(b)])
+    await guarded([...restoreStatements(b), ...localizeStatements(b)])
     // Isi aplikasi sekarang sama dengan file itu, jadi tanggalnya dianggap backup terakhir.
     if (!Number.isNaN(at.getTime())) markBackup(await load(), at.toLocaleDateString('sv'))
     await refresh()
@@ -128,6 +149,7 @@ export function DataTab({ data, refresh }: { data: Data; refresh: () => Promise<
       {web && <Row title={T.data.sample} disabled={busy} onClick={sample} />}
       <Row title={T.data.backup} sub={record.at && T.data.lastBackup(day(record.at, true))} disabled={busy} onClick={backup} />
       <Row title={T.data.restore} sub={T.data.overwrites} disabled={busy} onClick={() => jsonInput.current?.click()} />
+      {undoAt && <Row title={T.data.undo} sub={T.data.undoSub(stampOf(new Date(undoAt)))} disabled={busy} onClick={undo} />}
     </div>
     <div className="head"><h2>{T.data.remind}</h2></div>
     <Seg options={{ 0: T.settings.off, 7: T.data.days(7), 14: T.data.days(14), 30: T.data.days(30) }} value={String(record.every)} onChange={remindEvery} />

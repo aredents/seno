@@ -98,6 +98,8 @@ export const en = {
     autostart: 'Autostart', battery: 'Battery saver', batterySub: 'On the app info page', hour: 'Hour', minute: 'Minute',
   },
   data: {
+    undo: 'Undo restore/import', undoSub: (d: string) => `Go back to the data before ${d}`, undoTitle: 'Undo the change?',
+    undoBody: (d: string) => `Data returns to how it was before ${d}. Anything recorded after that is lost.`, undone: 'Data returned',
     lastBackup: (date: string) => `Last saved ${date}`, remind: 'Backup reminder', days: (n: number) => `${n} days`,
     periods: { month: 'This month', year: 'This year', all: 'All' },
     exportAll: 'Export all (ZIP)', allTime: 'All time', import: 'Import', template: 'Import template', backupTitle: 'Backup', backup: 'JSON backup',
@@ -124,6 +126,7 @@ export const en = {
     weekday: 'Day', monthDay: 'Day of month (1-31)', resume: 'Resume', pause: 'Pause',
   },
   tx: {
+    fee: 'Fee',
     useGoal: 'Spend goal', edit: 'Edit transaction', new: 'New entry', removeDigit: 'Delete digit',
     amountLabel: (a: string) => `Amount ${a}`, dateLabel: (d: string) => `Date ${d}`,
     goalInWallet: (amount: string) => `This wallet holds ${amount} for the goal`,

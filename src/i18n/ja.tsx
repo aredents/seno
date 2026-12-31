@@ -95,6 +95,8 @@ export const ja: Text = {
     autostart: '自動起動', battery: 'バッテリーセーバー', batterySub: 'アプリ情報の画面', hour: '時', minute: '分',
   },
   data: {
+    undo: '復元・取り込みを取り消す', undoSub: (d: string) => `${d} より前のデータに戻します`, undoTitle: '取り消しますか？',
+    undoBody: (d: string) => `データは ${d} より前の状態に戻ります。それ以降の記録は消えます。`, undone: '元に戻しました',
     lastBackup: date => `前回 ${date}`, remind: 'バックアップのリマインド', days: n => `${n}日`,
     periods: { month: '今月', year: '今年', all: '全期間' },
     exportAll: 'すべて書き出す（ZIP）', allTime: '全期間', import: 'インポート', template: 'インポート用テンプレート', backupTitle: 'バックアップ', backup: 'JSONバックアップ',
@@ -120,6 +122,7 @@ export const ja: Text = {
     weekday: '曜日', monthDay: '日付（1〜31）', resume: '再開', pause: '一時停止',
   },
   tx: {
+    fee: '手数料',
     useGoal: '目標のお金を使う', edit: '取引を編集', new: '記録', removeDigit: '1文字削除',
     amountLabel: a => `金額 ${a}`, dateLabel: d => `日付 ${d}`,
     goalInWallet: amount => `この財布にある目標分は${amount}です`,

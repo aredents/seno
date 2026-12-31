@@ -16,7 +16,7 @@ export const en = {
   noCategory: 'Uncategorized',
   // Urutan sama di semua bahasa: dipakai untuk mengenali nama bawaan.
   defaults: {
-    expense: ['Food', 'Transport', 'Shopping', 'Bills', 'Health', 'Entertainment', 'Other'],
+    expense: ['Food', 'Transport', 'Shopping', 'Bills', 'Health', 'Entertainment', 'Other', 'Admin fee'],
     income: ['Salary', 'Bonus', 'Other'],
     wallets: ['Cash', 'Bank', 'E-wallet'],
   },

@@ -2,12 +2,12 @@ import { toDate, isAmount } from './excel'
 import { paidOf } from './finance'
 import { L } from './i18n'
 import { insert } from './sql'
-import type { Budget, Category, Data, Debt, Move, Payment, Rule, Statement, Target, Tx, Wallet } from './types'
+import type { Budget, Category, Data, Debt, Move, Payment, Rule, Saved, Statement, Target, Wallet } from './types'
 
-export type Backup = { app: 'seno'; version: 1 | 2 | 3 | 4 | 5 | 6; debts: Debt[]; payments: Payment[]; rules: Rule[]; budgets: Budget[]; targets: Target[]; moves: Move[]; exported_at: string; wallets: Omit<Wallet, 'balance' | 'saved'>[]; categories: Category[]; transactions: Required<Tx>[] }
+export type Backup = { app: 'seno'; version: 1 | 2 | 3 | 4 | 5 | 6 | 7; debts: Debt[]; payments: Payment[]; rules: Rule[]; budgets: Budget[]; targets: Target[]; moves: Move[]; exported_at: string; wallets: Omit<Wallet, 'balance' | 'saved'>[]; categories: Category[]; transactions: Saved[] }
 
 export const toBackup = (data: Data, now: Date): Backup => ({
-  app: 'seno', version: 6, debts: data.debts, payments: data.payments, rules: data.rules, budgets: data.budgets, targets: data.targets, moves: data.moves, exported_at: now.toISOString(),
+  app: 'seno', version: 7, debts: data.debts, payments: data.payments, rules: data.rules, budgets: data.budgets, targets: data.targets, moves: data.moves, exported_at: now.toISOString(),
   wallets: data.wallets.map(({ balance, saved, ...w }) => w), categories: data.categories, transactions: data.txs,
 })
 
@@ -17,7 +17,7 @@ export function parseBackup(json: string): Backup {
   try { b = JSON.parse(json) } catch { throw new Error(L.backup.notJson) }
   if (b?.app !== 'seno' && b?.app !== 'montra') throw new Error(L.backup.notSeno) // 'montra' = nama lama
   b.app = 'seno'
-  if (![1, 2, 3, 4, 5, 6].includes(b.version)) throw new Error(L.backup.version)
+  if (![1, 2, 3, 4, 5, 6, 7].includes(b.version)) throw new Error(L.backup.version)
   if (b.version === 1) { b.targets = []; b.moves = [] } // backup lama belum punya target
   if (b.version < 3) b.budgets = [] // atau budget
   if (b.version < 5) b.rules = []
@@ -47,6 +47,9 @@ export function parseBackup(json: string): Backup {
       && typeof t.date === 'string' && toDate(t.date) === t.date && typeof t.note === 'string'
       && wallets.has(t.wallet_id) && (t.kind === 'transfer' ? wallets.has(t.to_wallet_id) && t.to_wallet_id !== t.wallet_id : t.to_wallet_id === null)
       && (t.category_id === null || categories.has(t.category_id)) && (t.priority === null || Object.hasOwn(L.priority, t.priority)))
+  // Biaya admin: pengeluaran, menunjuk transfer yang ada, paling banyak satu per transfer.
+  const charged = new Set<number>(ok ? b.transactions.filter((t: any) => t.kind === 'transfer').map((t: any) => t.id) : [])
+  const feesOk = ok && b.transactions.every((t: any) => t.fee_of == null || (t.kind === 'expense' && charged.delete(t.fee_of)))
   const held = new Map<string, number>()
   const targetsOk = b.targets.every((t: any) => name(t) && isAmount(t.amount) && (t.deadline === null || toDate(t.deadline) === t.deadline))
     && b.moves.every((m: any) => {
@@ -71,7 +74,7 @@ export function parseBackup(json: string): Backup {
   const debtsOk = b.debts.every((d: any) => name(d) && (d.kind === 'owe' || d.kind === 'lend') && source(d) && (d.deadline === null || toDate(d.deadline) === d.deadline))
     && b.payments.every((p: any) => debts.has(p.debt_id) && source(p))
     && b.debts.every((d: any) => paidOf(b.payments, d.id) <= d.amount)
-  if (!debtsOk || !ok || !targetsOk || !budgetsOk || !rulesOk) throw broken()
+  if (!debtsOk || !ok || !feesOk || !targetsOk || !budgetsOk || !rulesOk) throw broken()
   return b as Backup
 }
 
@@ -80,8 +83,9 @@ export const restoreStatements = (b: Backup): Statement[] => [
   ...['payments', 'debts', 'rules', 'budgets', 'moves', 'targets', 'transactions', 'categories', 'wallets'].map(t => ({ statement: `DELETE FROM ${t}`, values: [] })),
   ...b.wallets.map(({ id, name, type, initial_balance }) => insert('wallets', { id, name, type, initial_balance })),
   ...b.categories.map(({ id, name, kind, icon }) => insert('categories', { id, name, kind, icon: typeof icon === 'string' ? icon : null })),
-  ...b.transactions.map(({ id, kind, amount, wallet_id, to_wallet_id, category_id, priority, note, date }) =>
-    insert('transactions', { id, kind, amount, wallet_id, to_wallet_id, category_id, priority, note, date })),
+  // Biaya ditulis sesudah transfernya, supaya rujukan fee_of sudah ada.
+  ...[...b.transactions].sort((x, y) => Number(x.fee_of != null) - Number(y.fee_of != null)).map(({ id, kind, amount, wallet_id, to_wallet_id, category_id, priority, note, date, fee_of }) =>
+    insert('transactions', { id, kind, amount, wallet_id, to_wallet_id, category_id, priority, note, date, fee_of: fee_of ?? null })),
   ...b.rules.map(({ id, name, kind, amount, wallet_id, to_wallet_id, category_id, priority, note, every, day, next, paused, last }) =>
     insert('rules', { id, name, kind, amount, wallet_id, to_wallet_id, category_id, priority, note, every, day, next, paused, last: last ?? null })),
   ...b.debts.map(({ id, kind, name, amount, wallet_id, date, deadline }) => insert('debts', { id, kind, name, amount, wallet_id, date, deadline })),

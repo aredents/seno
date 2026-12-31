@@ -95,6 +95,8 @@ export const id: Text = {
     autostart: 'Autostart', battery: 'Penghemat baterai', batterySub: 'Di halaman info aplikasi', hour: 'Jam', minute: 'Menit',
   },
   data: {
+    undo: 'Batalkan restore/import', undoSub: (d: string) => `Kembali ke data sebelum ${d}`, undoTitle: 'Batalkan perubahan?',
+    undoBody: (d: string) => `Data kembali seperti sebelum ${d}. Catatan yang dibuat sesudahnya ikut hilang.`, undone: 'Data dikembalikan',
     lastBackup: date => `Terakhir ${date}`, remind: 'Ingatkan backup', days: n => `${n} hari`,
     periods: { month: 'Bulan ini', year: 'Tahun ini', all: 'Semua' },
     exportAll: 'Export semua (ZIP)', allTime: 'Semua waktu', import: 'Import', template: 'Template import', backupTitle: 'Backup', backup: 'Backup JSON',
@@ -120,6 +122,7 @@ export const id: Text = {
     weekday: 'Hari', monthDay: 'Tanggal (1-31)', resume: 'Lanjutkan', pause: 'Jeda',
   },
   tx: {
+    fee: 'Biaya',
     useGoal: 'Pakai target', edit: 'Ubah transaksi', new: 'Catat', removeDigit: 'Hapus angka',
     amountLabel: a => `Nominal ${a}`, dateLabel: d => `Tanggal ${d}`,
     goalInWallet: amount => `Dana target di dompet ini ${amount}`,

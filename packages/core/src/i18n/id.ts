@@ -16,7 +16,7 @@ export const id: Messages = {
   },
   noCategory: 'Tanpa kategori',
   defaults: {
-    expense: ['Makan', 'Transportasi', 'Belanja', 'Tagihan', 'Kesehatan', 'Hiburan', 'Lainnya'],
+    expense: ['Makan', 'Transportasi', 'Belanja', 'Tagihan', 'Kesehatan', 'Hiburan', 'Lainnya', 'Biaya admin'],
     income: ['Gaji', 'Bonus', 'Lainnya'],
     wallets: ['Cash', 'Bank', 'E-wallet'],
   },

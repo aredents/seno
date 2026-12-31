@@ -1,7 +1,7 @@
 import { Capacitor } from '@capacitor/core'
 import { CapacitorSQLite, SQLiteConnection, type SQLiteDBConnection } from '@capacitor-community/sqlite'
 
-import type { Budget, Category, Debt, Move, Payment, Rule, Table, Target, Tx, Wallet } from '@seno/core'
+import type { Budget, Category, Debt, Move, Payment, Rule, Saved, Table, Target, Wallet } from '@seno/core'
 
 const sqlite = new SQLiteConnection(CapacitorSQLite)
 const NAME = 'seno'
@@ -64,6 +64,12 @@ UPDATE rules SET last=date('now','localtime') WHERE every IS NOT NULL AND EXISTS
   WHERE t.date=date('now','localtime') AND t.kind=rules.kind AND t.amount=rules.amount AND t.wallet_id=rules.wallet_id);
 PRAGMA user_version=7;`
 
+// fee_of = biaya admin milik transfer. snapshot = data sebelum restore/import terakhir, untuk dibatalkan.
+const V8 = `
+ALTER TABLE transactions ADD COLUMN fee_of INTEGER REFERENCES transactions(id) ON DELETE CASCADE;
+CREATE TABLE snapshot(id INTEGER PRIMARY KEY CHECK(id=1), at TEXT NOT NULL, data TEXT NOT NULL, prior TEXT NOT NULL);
+PRAGMA user_version=8;`
+
 export type * from '@seno/core'
 
 let ready: Promise<SQLiteDBConnection> | undefined
@@ -106,6 +112,7 @@ async function open() {
   if (v < 5) await db.execute(V5)
   if (v < 6) await db.execute(V6)
   if (v < 7) await db.execute(V7)
+  if (v < 8) await db.execute(V8)
   // Perbaikan data: tanggal 0 sama dengan akhir bulan.
   await db.run("UPDATE rules SET day=31 WHERE every='month' AND day=0", [])
   await persist()
@@ -130,7 +137,7 @@ export const load = async () => ({
     + COALESCE((SELECT SUM(CASE d.kind WHEN 'owe' THEN -p.amount ELSE p.amount END) FROM payments p JOIN debts d ON d.id=p.debt_id WHERE p.wallet_id=w.id),0) AS balance,
     COALESCE((SELECT SUM(amount) FROM moves m WHERE m.wallet_id=w.id),0) AS saved FROM wallets w ORDER BY w.id`),
   categories: await all<Category>('SELECT * FROM categories ORDER BY id'),
-  txs: await all<Required<Tx>>('SELECT * FROM transactions ORDER BY date DESC, id DESC'),
+  txs: await all<Saved>('SELECT * FROM transactions ORDER BY date DESC, id DESC'),
   targets: await all<Target>('SELECT * FROM targets ORDER BY id'),
   moves: await all<Move>('SELECT * FROM moves ORDER BY date DESC, id DESC'),
   budgets: await all<Budget>('SELECT * FROM budgets ORDER BY month, id'),
@@ -155,3 +162,8 @@ export async function runAll(set: { statement: string; values: unknown[] }[]) {
   await (await getDb()).executeSet(set, true)
   await persist()
 }
+
+// Satu cadangan saja: ditulis dalam transaksi yang sama dengan perubahan yang dilindunginya.
+export const keep = (data: string, prior: string) =>
+  ({ statement: 'INSERT OR REPLACE INTO snapshot(id,at,data,prior) VALUES(1,?,?,?)', values: [new Date().toISOString(), data, prior] as unknown[] })
+export const kept = async () => (await all<{ at: string; data: string; prior: string }>('SELECT * FROM snapshot'))[0]

@@ -19,7 +19,7 @@ export const ICONS: Record<string, string> = {
   swap: 'M4 8h15l-4-4M20 16H5l4 4',
 }
 // Ikon untuk nama bawaan yang belum punya ikon sendiri, urut seperti `defaults` di engine.
-const BY_SLOT = { expense: ['food', 'car', 'bag', 'bill', 'health', 'play'], income: ['work', 'gift'] }
+const BY_SLOT = { expense: ['food', 'car', 'bag', 'bill', 'health', 'play', 'tag', 'bill'], income: ['work', 'gift'] }
 
 const byName = (name: string) => BY_SLOT.expense[slotOf('expense', name)] ?? BY_SLOT.income[slotOf('income', name)]
 export const iconOf = (c?: { name?: string; icon?: string | null }) =>

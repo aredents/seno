@@ -93,7 +93,11 @@ export function App() {
       title={t.kind === 'transfer' ? L.kind.transfer : category?.name ?? L.noCategory}
       sub={[dated && day(t.date), t.kind === 'transfer' ? T.app.transferRoute(wName(t.wallet_id), wName(t.to_wallet_id)) : wName(t.wallet_id), t.priority && L.priority[t.priority as keyof typeof L.priority], t.note].filter(Boolean).join(T.common.separator)}
       value={<Rp n={t.amount} sign={t.kind === 'income' ? '+' : t.kind === 'expense' ? '−' : ''} />}
-      tone={t.kind === 'income' ? 'in' : t.kind === 'transfer' ? 'aside' : undefined} onClick={() => setEdit({ t: 'tx', v: t, use: moves.find(m => m.tx_id === t.id)?.target_id })} />
+      tone={t.kind === 'income' ? 'in' : t.kind === 'transfer' ? 'aside' : undefined} onClick={() => {
+        // Biaya admin diubah lewat transfernya.
+        const v = txs.find(x => x.id === t.fee_of) ?? t
+        setEdit({ t: 'tx', v, use: moves.find(m => m.tx_id === v.id)?.target_id })
+      }} />
   }
   // Baris utang piutang di Catatan: redup seperti transfer karena bukan masuk atau keluar.
   const debtRow = (e: DebtEntry) => <Row key={e.key} state={state(e.key)}
