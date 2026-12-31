@@ -39,6 +39,8 @@ export const id: Text = {
     range: { '1': '1B', '3': '3B', '12': '1T' }, cashFlow: 'Arus Kas', noFlow: 'Tidak ada transaksi dalam 6 bulan ini.', withGoals: (n: import("react").ReactNode) => <>Termasuk dana target {n}</>, noExpense: 'Belum ada pengeluaran.',
     monthSummary: (month, income, expense) => `${month}, masuk ${income}, keluar ${expense}`,
     net: 'Selisih',
+    byCategory: 'Per kategori', vs: m => `vs ${m}`, vsUntil: (m, d) => `vs ${m}, s.d. tgl ${d}`,
+    isNew: 'Tidak ada bulan lalu', same: 'Sama seperti bulan lalu', noCategory: 'Tanpa kategori', hideBalance: 'Sembunyikan saldo', showBalance: 'Tampilkan saldo',
   },
   budget: {
     title: 'Budget', over: 'Lewat budget', left: 'Sisa budget',

@@ -39,6 +39,8 @@ export const ja: Text = {
     range: { '1': '1か月', '3': '3か月', '12': '1年' }, cashFlow: '収支の推移', noFlow: 'この6か月の取引はありません。', withGoals: (n: import("react").ReactNode) => <>目標の資金を含む {n}</>, noExpense: '支出はまだありません。',
     monthSummary: (month, income, expense) => `${month}、収入${income}、支出${expense}`,
     net: '収支',
+    byCategory: 'カテゴリ別', vs: m => `${m}との比較`, vsUntil: (m, d) => `${m}の${d}日までと比較`,
+    isNew: '前月の支出なし', same: '前月と同じ', noCategory: 'カテゴリなし', hideBalance: '残高を隠す', showBalance: '残高を表示',
   },
   budget: {
     title: '予算', over: '予算超過', left: '予算の残り',

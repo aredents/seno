@@ -1,11 +1,12 @@
 import { Blank } from './art'
 // Grafik: panel total saldo dengan garis miring, lalu arus kas dan prioritas sebagai baris bergaris tipis.
 import { useState } from 'react'
-import { balanceTrend, cashFlow, iso, L, prioritySplit, type Data } from '@seno/core'
+import { balanceTrend, cashFlow, categorySplit, iso, L, prioritySplit, type Data } from '@seno/core'
 import { T } from './i18n'
 import { day, monthName, relDay } from './date'
 import { Plot } from './plot'
-import { fmt, Roll, Rp, Seg, today } from './ui'
+import { Icon, iconOf } from './icons'
+import { fmt, loadHidden, Mask, Roll, Rp, Seg, today } from './ui'
 
 const sign = (n: number) => n > 0 ? '+' : n < 0 ? '−' : ''
 
@@ -29,7 +30,7 @@ function Balance({ data, month }: { data: Data; month: string }) {
   return <section className="hero balance">
     <h2>{T.chart.totalBalance}</h2>
     {!shown || !first || !last ? <Blank art="chart" text={data.txs.length ? T.home.noTxMonth : T.home.noTx} /> : <>
-      <p className="amount"><Roll n={shown.total} /></p>
+      <p className="amount"><Roll n={shown.total} still={at !== undefined} /></p>
       <small>{at === undefined
         ? T.chart.since(<Rp n={Math.abs(diff)} sign={sign(diff)} />, day(first.date, true))
         : day(shown.date, true)}</small>
@@ -48,7 +49,8 @@ const Key = ({ tone, name, value, share, className, signed }: { tone?: string; n
     <b className={className}><Roll n={Math.abs(value)} sign={signed ? sign(value) : ''} /></b>
   </div>
 
-function Months({ txs, month }: { txs: Data['txs']; month: string }) {
+function Months({ data, month }: { data: Data; month: string }) {
+  const { txs } = data
   const rows = cashFlow(txs, month)
   // Ganti bulan tidak memasang ulang bagian ini, supaya nominalnya sempat bergulir.
   const [pick, setPick] = useState({ of: month, at: month })
@@ -59,6 +61,10 @@ function Months({ txs, month }: { txs: Data['txs']; month: string }) {
   const split = prioritySplit(txs, picked)
   const total = split.reduce((n, s) => n + s.amount, 0)
   const parts = split.filter(s => s.amount)
+  // Bulan berjalan dibandingkan sampai tanggal yang sama, supaya adil.
+  const running = picked === today().slice(0, 7), upTo = running ? Number(today().slice(8)) : 31
+  const cats = categorySplit(data, picked, upTo)
+  const top = Math.max(1, ...cats.rows.map(c => c.amount))
 
   return <>
     <div className="head"><h2>{T.chart.cashFlow}</h2><small>{monthName(picked)}</small></div>
@@ -87,12 +93,21 @@ function Months({ txs, month }: { txs: Data['txs']; month: string }) {
       </div>
       <div className="rows">{split.map(s => <Key key={s.key} tone={s.key} name={s.name} value={s.amount} share={Math.round(s.amount / total * 100)} />)}</div>
     </>}
+
+    <div className="head"><h2>{T.chart.byCategory}</h2><small>{running ? T.chart.vsUntil(monthName(cats.prev), upTo) : T.chart.vs(monthName(cats.prev))}</small></div>
+    {!cats.rows.length ? <Blank art="budget" text={T.chart.noExpense} /> :
+      <div className="rows">{cats.rows.map(c => <div className="item cat" key={c.id ?? 'none'}>
+        <span><Icon id={iconOf(c.category)} />{c.category?.name ?? T.chart.noCategory}</span>
+        <b><Roll n={c.amount} /></b>
+        <div className="bar"><i style={{ width: `${c.amount / top * 100}%` }} /></div>
+        <small>{!c.before ? T.chart.isNew : c.amount === c.before ? T.chart.same : <>{c.amount > c.before ? '↑' : '↓'} <Rp n={Math.abs(c.amount - c.before)} /></>}</small>
+      </div>)}</div>}
   </>
 }
 
 export function ChartView({ data, month }: { data: Data; month: string }) {
   return <>
-    <Balance data={data} month={month} />
-    <Months txs={data.txs} month={month} />
+    <Mask.Provider value={loadHidden()}><Balance data={data} month={month} /></Mask.Provider>
+    <Months data={data} month={month} />
   </>
 }

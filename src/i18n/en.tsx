@@ -42,6 +42,8 @@ export const en = {
     range: { '1': '1M', '3': '3M', '12': '1Y' }, cashFlow: 'Cash flow', noFlow: 'No transactions in these 6 months.', withGoals: (n: import("react").ReactNode) => <>Includes goal funds {n}</>, noExpense: 'No expenses yet.',
     monthSummary: (month: string, income: string, expense: string) => `${month}, income ${income}, expense ${expense}`,
     net: 'Net',
+    byCategory: 'By category', vs: (m: string) => `vs ${m}`, vsUntil: (m: string, d: number) => `vs ${m}, up to day ${d}`,
+    isNew: 'Nothing the month before', same: 'Same as the month before', noCategory: 'No category', hideBalance: 'Hide balance', showBalance: 'Show balance',
   },
   budget: {
     title: 'Budget', over: 'Over budget', left: 'Budget left',
