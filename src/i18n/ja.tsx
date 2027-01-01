@@ -20,6 +20,7 @@ export const ja: Text = {
     transferRoute: (a, b) => `${a} → ${b}`,
   },
   home: {
+    autoFailed: '自動バックアップに失敗しました', autoFix: 'フォルダをもう一度選んでください',
     neverBackedUp: 'データは未バックアップです', backupOld: n => `${n}日間バックアップしていません`, backupNow: 'バックアップを保存',
     delayed: name => `${name}は未記録`, short: (wallet, n) => <>{wallet}の残高が{n}不足</>, since: date => `${date}から`, moreDelayed: n => `ほか${n}件`,
     available: '利用可能', incomeMonth: '今月の収入', expenseMonth: '今月の支出',
@@ -99,6 +100,8 @@ export const ja: Text = {
   data: {
     undo: '復元・取り込みを取り消す', undoSub: (d: string) => `${d} より前のデータに戻します`, undoTitle: '取り消しますか？',
     undoBody: (d: string) => `データは ${d} より前の状態に戻ります。それ以降の記録は消えます。`, undone: '元に戻しました',
+    auto: '自動バックアップ', autoWaiting: '最初の記録を待っています', autoFailed: '保存できませんでした。タップしてフォルダを選び直してください。', autoRefused: 'そのフォルダは使えません',
+    autoHint: '自動バックアップは1日1ファイル、最新5件を暗号化せずに保存します。Documents/Senoなどを選んでください。Downloadフォルダは使えません（Androidの制限）。',
     lastBackup: date => `前回 ${date}`, remind: 'バックアップのリマインド', days: n => `${n}日`,
     periods: { month: '今月', year: '今年', all: '全期間' },
     exportAll: 'すべて書き出す（1ファイル）', allTime: '全期間', import: 'インポート', template: 'インポート用テンプレート', backupTitle: 'バックアップ', backup: 'JSONバックアップ',

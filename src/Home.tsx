@@ -2,6 +2,7 @@
 import { useContext, useMemo, useState, type ReactNode } from 'react'
 import { Blank } from './art'
 import { backupDue, budgetRows, budgetTone, delayedRules, L, savedIn, type Data } from '@seno/core'
+import { useAutoBackup } from './autoBackup'
 import { loadBackup } from './backupState'
 import { T } from './i18n'
 import { Collapse } from './motion'
@@ -83,8 +84,9 @@ export function Home({ data, recent, shortcuts, openHistory, openBudget, openAut
   const worst = hot[0]
   const late = delayedRules(data.rules, wallets, today())
   const first = late[0]
-  // Dihitung hanya saat data berubah.
-  const backup = useMemo(() => backupDue(data, loadBackup(), today()), [data])
+  const auto = useAutoBackup()
+  // Dihitung hanya saat data berubah, atau setelah backup otomatis menulis.
+  const backup = useMemo(() => backupDue(data, loadBackup(), today()), [data, auto.at])
 
   return <>
     <UpdateCard />
@@ -115,7 +117,10 @@ export function Home({ data, recent, shortcuts, openHistory, openBudget, openAut
         aside={(worst.spent > worst.limit ? T.budget.overBy : T.budget.leftOf)(<Rp n={Math.abs(worst.limit - worst.spent)} />)} />
     </div>}
 
-    {backup && <div className="rows alert">
+    {/* Backup otomatis yang gagal lebih penting daripada pengingat biasa; cukup satu baris. */}
+    {auto.failed ? <div className="rows alert">
+      <Row title={T.home.autoFailed} sub={T.home.autoFix} onClick={openData} />
+    </div> : backup && <div className="rows alert">
       <Row title={backup.days === null ? T.home.neverBackedUp : T.home.backupOld(backup.days)} sub={T.home.backupNow} onClick={openData} />
     </div>}
 

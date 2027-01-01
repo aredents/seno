@@ -23,6 +23,7 @@ export const en = {
     transferRoute: (a: string, b: string) => `${a} to ${b}`,
   },
   home: {
+    autoFailed: 'Automatic backup failed', autoFix: 'Choose the folder again',
     neverBackedUp: 'Data not backed up yet', backupOld: (n: number) => `No backup for ${n} days`, backupNow: 'Save a copy',
     delayed: (name: string) => `${name} not recorded yet`, short: (wallet: string, n: ReactNode) => <>{wallet} is short {n}</>, since: (date: string) => `since ${date}`, moreDelayed: (n: number) => `+${n} more`,
     available: 'Available', incomeMonth: 'Income this month', expenseMonth: 'Expense this month',
@@ -102,6 +103,8 @@ export const en = {
   data: {
     undo: 'Undo restore/import', undoSub: (d: string) => `Go back to the data before ${d}`, undoTitle: 'Undo the change?',
     undoBody: (d: string) => `Data returns to how it was before ${d}. Anything recorded after that is lost.`, undone: 'Data returned',
+    auto: 'Automatic backup', autoWaiting: 'waiting for the first record', autoFailed: 'Could not save. Tap to choose the folder again.', autoRefused: 'That folder cannot be used',
+    autoHint: 'Automatic backup keeps the last 5 files, one per day, not encrypted. Pick a folder such as Documents/Seno; Android does not allow Download.',
     lastBackup: (date: string) => `Last saved ${date}`, remind: 'Backup reminder', days: (n: number) => `${n} days`,
     periods: { month: 'This month', year: 'This year', all: 'All' },
     exportAll: 'Export all (1 file)', allTime: 'All time', import: 'Import', template: 'Import template', backupTitle: 'Backup', backup: 'JSON backup',

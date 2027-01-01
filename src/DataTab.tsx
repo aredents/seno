@@ -1,9 +1,10 @@
 import { Capacitor } from '@capacitor/core'
 import { useEffect, useRef, useState } from 'react'
+import { AutoBackup } from './AutoBackup'
 import { ask } from './confirm'
-import { clock, importStatements, L, localizeStatements, parseBackup, REPORT_KEYS, restoreStatements, short, toBackup, type Backup, type Data, type Period, type ReportKey } from '@seno/core'
+import { importStatements, L, localizeStatements, parseBackup, REPORT_KEYS, restoreStatements, short, toBackup, type Backup, type Data, type Period, type ReportKey } from '@seno/core'
 import { loadBackup, markBackup, resetBackup, setBackupEvery } from './backupState'
-import { day } from './date'
+import { day, stampOf } from './date'
 import { keep, kept, load, runAll } from './db'
 import { T } from './i18n'
 import { saveFile } from './files'
@@ -15,7 +16,6 @@ const stamp = () => new Date().toLocaleString('sv').replace(/\D/g, '').replace(/
 const excel = () => import('./excelIo')
 const blob = (bytes: Uint8Array, type: string) => new Blob([bytes as Uint8Array<ArrayBuffer>], { type })
 const web = !Capacitor.isNativePlatform()
-const stampOf = (at: Date) => `${day(at.toLocaleDateString('sv'), true)} ${clock(at.getHours() * 60 + at.getMinutes())}`
 
 export function DataTab({ data, refresh }: { data: Data; refresh: () => Promise<unknown> }) {
   const [period, setPeriod] = useState<Period>('month')
@@ -138,10 +138,12 @@ export function DataTab({ data, refresh }: { data: Data; refresh: () => Promise<
     <div className="head"><h2>{T.data.backupTitle}</h2></div>
     <div className="list">
       {web && <Row title={T.data.sample} disabled={busy} onClick={sample} />}
+      {!web && <AutoBackup />}
       <Row title={T.data.backup} sub={record.at && T.data.lastBackup(day(record.at, true))} disabled={busy} onClick={backup} />
       <Row title={T.data.restore} sub={T.data.overwrites} disabled={busy} onClick={() => jsonInput.current?.click()} />
       {undoAt && <Row title={T.data.undo} sub={T.data.undoSub(stampOf(new Date(undoAt)))} disabled={busy} onClick={undo} />}
     </div>
+    {!web && <p className="status">{T.data.autoHint}</p>}
     <div className="head"><h2>{T.data.remind}</h2></div>
     <Seg options={{ 0: T.settings.off, 7: T.data.days(7), 14: T.data.days(14), 30: T.data.days(30) }} value={String(record.every)} onChange={remindEvery} />
     {message && <p className={message.error ? 'error' : 'status'} role="status">{message.text}</p>}

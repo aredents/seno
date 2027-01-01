@@ -20,6 +20,7 @@ export const id: Text = {
     transferRoute: (a, b) => `${a} ke ${b}`,
   },
   home: {
+    autoFailed: 'Backup otomatis gagal', autoFix: 'Pilih foldernya lagi',
     neverBackedUp: 'Data belum di-backup', backupOld: n => `Belum backup ${n} hari`, backupNow: 'Simpan salinannya',
     delayed: name => `${name} belum tercatat`, short: (wallet, n) => <>{wallet} kurang {n}</>, since: date => `sejak ${date}`, moreDelayed: n => `+${n} lainnya`,
     available: 'Bisa dipakai', incomeMonth: 'Masuk bulan ini', expenseMonth: 'Keluar bulan ini',
@@ -99,6 +100,8 @@ export const id: Text = {
   data: {
     undo: 'Batalkan restore/import', undoSub: (d: string) => `Kembali ke data sebelum ${d}`, undoTitle: 'Batalkan perubahan?',
     undoBody: (d: string) => `Data kembali seperti sebelum ${d}. Catatan yang dibuat sesudahnya ikut hilang.`, undone: 'Data dikembalikan',
+    auto: 'Backup otomatis', autoWaiting: 'menunggu catatan pertama', autoFailed: 'Gagal menyimpan. Ketuk untuk memilih folder lagi.', autoRefused: 'Folder itu tidak bisa dipakai',
+    autoHint: 'Backup otomatis menyimpan 5 file terakhir, satu per hari, tanpa enkripsi. Pilih mis. Documents/Seno; folder Download ditolak Android.',
     lastBackup: date => `Terakhir ${date}`, remind: 'Ingatkan backup', days: n => `${n} hari`,
     periods: { month: 'Bulan ini', year: 'Tahun ini', all: 'Semua' },
     exportAll: 'Export semua (1 file)', allTime: 'Semua waktu', import: 'Import', template: 'Template import', backupTitle: 'Backup', backup: 'Backup JSON',
