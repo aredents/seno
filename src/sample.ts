@@ -96,7 +96,7 @@ export function sampleData(): Data {
     rule(2, names.rent, 'month', monthDay(-1, 1), bills, 'must'),
   ]
   const debts = [
-    { id: 1, kind: 'owe' as const, name: names.friend, amount: 500_000, wallet_id: 1, date: daysAgo(20), deadline: null },
+    { id: 1, kind: 'owe' as const, name: names.friend, amount: 500_000, wallet_id: 1, date: daysAgo(20), deadline: daysAgo(-3) },
     { id: 2, kind: 'lend' as const, name: names.sister, amount: 300_000, wallet_id: 2, date: daysAgo(10), deadline: null },
   ]
   const payments = [

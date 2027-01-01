@@ -66,7 +66,7 @@ export const id: Text = {
   },
   recap: {
     title: 'Rekap bulanan', summary: 'Ringkasan', count: 'Jumlah transaksi', daily: 'Rata-rata pengeluaran harian', biggest: 'Pengeluaran terbesar',
-    budget: (over, all) => over ? `${over} dari ${all} lewat` : `Semua ${all} aman`,
+    budget: (over, all) => over ? `${over} dari ${all} lewat` : all === 1 ? 'Aman' : `Semua ${all} aman`,
     saved: 'Ditabung ke target', others: 'Kategori lain', save: 'Simpan sebagai gambar', done: 'Gambar tersimpan', empty: 'Belum ada catatan di bulan ini.',
   },
   more: {

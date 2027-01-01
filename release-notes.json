@@ -1,4 +1,30 @@
 {
+  "1.3.0": {
+    "en": [
+      "Monthly recap you can save as an image",
+      "Due date reminders for debts and loans",
+      "Automatic backup to a folder you choose",
+      "Updates from inside the app",
+      "Category charts, hidden balances, and an Excel dashboard",
+      "App lock, transfer fees, undo restore, and a home screen shortcut"
+    ],
+    "id": [
+      "Rekap bulanan yang bisa disimpan sebagai gambar",
+      "Pengingat jatuh tempo utang dan piutang",
+      "Backup otomatis ke folder pilihan",
+      "Pembaruan langsung dari aplikasi",
+      "Grafik per kategori, sembunyikan saldo, dan dashboard Excel",
+      "Kunci aplikasi, biaya admin transfer, batalkan restore, dan pintasan ikon"
+    ],
+    "ja": [
+      "画像として保存できる月次まとめ",
+      "借入・貸付の期日リマインダー",
+      "選んだフォルダへの自動バックアップ",
+      "アプリ内アップデート",
+      "カテゴリ別グラフ、残高の非表示、Excelダッシュボード",
+      "アプリロック、振込手数料、復元の取り消し、ホーム画面のショートカット"
+    ]
+  },
   "1.2.0": {
     "en": [
       "Category charts with month comparison, and hidden balances",

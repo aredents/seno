@@ -69,7 +69,7 @@ export const en = {
   },
   recap: {
     title: 'Monthly recap', summary: 'Summary', count: 'Transactions', daily: 'Average daily spending', biggest: 'Biggest expense',
-    budget: (over: number, all: number) => over ? `${over} of ${all} over` : `All ${all} within limit`,
+    budget: (over: number, all: number) => over ? `${over} of ${all} over` : all === 1 ? 'Within limit' : `All ${all} within limit`,
     saved: 'Saved to goals', others: 'Other categories', save: 'Save as image', done: 'Image saved', empty: 'Nothing recorded this month.',
   },
   more: {

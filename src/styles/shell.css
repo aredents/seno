@@ -37,3 +37,5 @@ em.rp{font-style:normal;font-weight:500;font-size:max(.62em,11px);letter-spacing
 .amountbox{display:flex;justify-content:center;align-items:baseline;gap:4px;min-height:96px;font-size:44px;font-weight:600;color:var(--text)}
 .amountbox em.rp{font-size:20px}
 .sheet .amountbox input.money{width:auto;max-width:85%;min-height:96px;padding:0;text-align:left;border-radius:0}
+/* HP sempit: judul panjang ("Rekap bulanan") tetap satu baris di samping pil bulan. */
+@media (max-width:380px){.top h1{font-size:20px}.top{gap:8px}.top .tools .pill{padding:0 10px 0 12px}}
