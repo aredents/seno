@@ -23,6 +23,7 @@ export const en = {
     transferRoute: (a: string, b: string) => `${a} to ${b}`,
   },
   home: {
+    dueWeek: 'Due within 7 days', overdue: 'Overdue', dueToday: 'Today', dueTomorrow: 'Tomorrow',
     autoFailed: 'Automatic backup failed', autoFix: 'Choose the folder again',
     neverBackedUp: 'Data not backed up yet', backupOld: (n: number) => `No backup for ${n} days`, backupNow: 'Save a copy',
     delayed: (name: string) => `${name} not recorded yet`, short: (wallet: string, n: ReactNode) => <>{wallet} is short {n}</>, since: (date: string) => `since ${date}`, moreDelayed: (n: number) => `+${n} more`,
@@ -77,7 +78,7 @@ export const en = {
   settings: {
     pages: { wallets: 'Wallets', categories: 'Categories', reminders: 'Reminders', data: 'Data', language: 'Language', about: 'About' },
     wallets: (n: number) => many(n, 'wallet'), categories: (out: number, income: number) => `${out} expense, ${income} income`,
-    evening: (time: string) => `Evening ${time}`, morning: (time: string) => `Morning ${time}`, off: 'Off',
+    evening: (time: string) => `Evening ${time}`, morning: (time: string) => `Morning ${time}`, due: (time: string) => `Due ${time}`, off: 'Off',
     data: 'Excel and backup', version: (v: string) => `Version ${v}`,
   },
   about: {
@@ -92,11 +93,12 @@ export const en = {
     licenses: 'Library licenses',
   },
   reminder: {
-    slots: { evening: 'Evening log reminder', morning: 'Morning budget alert' },
+    slots: { evening: 'Evening log reminder', morning: 'Morning budget alert', due: 'Debt and loan due dates' },
     changeTime: (name: string) => `Change time for ${name}`, whenOver: 'when a budget reaches 70%',
     blocked: 'Notifications are blocked', allow: 'Tap to allow', test: 'Test notification',
     testSent: 'A test notification will arrive in about 1 minute. You can close the app.',
     quiet: 'No budget has reached 70% yet, so no morning alert is scheduled.',
+    whenDue: 'the day before and on the day', dueQuiet: 'No unpaid debt or loan has an upcoming due date.',
     xiaomi: 'On Xiaomi/Redmi, turn on Autostart and set battery saver to No restrictions. Without these, reminders may not appear.',
     autostart: 'Autostart', battery: 'Battery saver', batterySub: 'On the app info page', hour: 'Hour', minute: 'Minute',
   },

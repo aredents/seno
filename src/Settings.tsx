@@ -16,7 +16,7 @@ export type Setting = typeof SETTINGS[number]
 export function SettingsMenu({ data, open }: { data: Data; open: (s: Setting) => void }) {
   const prefs = loadPrefs()
   const count = (kind: Category['kind']) => data.categories.filter(c => c.kind === kind).length
-  const reminders = [prefs.evening.on && T.settings.evening(clock(prefs.evening.at)), prefs.morning.on && T.settings.morning(clock(prefs.morning.at))].filter(Boolean).join(T.common.separator)
+  const reminders = [prefs.evening.on && T.settings.evening(clock(prefs.evening.at)), prefs.morning.on && T.settings.morning(clock(prefs.morning.at)), prefs.due.on && T.settings.due(clock(prefs.due.at))].filter(Boolean).join(T.common.separator)
   const info: Record<Setting, string> = {
     wallets: T.settings.wallets(data.wallets.length),
     categories: T.settings.categories(count('expense'), count('income')),

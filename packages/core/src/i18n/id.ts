@@ -75,6 +75,8 @@ export const id: Messages = {
     eveningTitle: 'Sudah catat hari ini?', eveningBody: 'Catat pengeluaran hari ini sebelum lupa.',
     over: 'Budget terlewati', full: 'Budget habis',
     reached: percent => `Budget sudah ${percent}%`,
+    dueToday: 'Jatuh tempo hari ini', dueTomorrow: 'Jatuh tempo besok', tomorrow: 'besok',
+    dueItem: { owe: name => `Bayar utang ke ${name}`, lend: name => `Tagih piutang ${name}` },
     list: (items, rest) => items.join(', ') + (rest > 0 ? `, ${rest} lainnya` : ''),
   },
 }

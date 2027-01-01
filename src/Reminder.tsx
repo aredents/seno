@@ -2,14 +2,14 @@
 import { Capacitor } from '@capacitor/core'
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { budgetAlert, clock, type Data, type ReminderPrefs } from '@seno/core'
+import { budgetAlert, clock, dueDays, type Data, type ReminderPrefs } from '@seno/core'
 import { Sheet } from './motion'
 import { T } from './i18n'
 import { loadPrefs, Notify, storePrefs, syncReminders } from './notify'
 import { Row, today } from './ui'
 
 type Slot = keyof ReminderPrefs
-const SLOTS: Slot[] = ['evening', 'morning']
+const SLOTS: Slot[] = ['evening', 'morning', 'due']
 const two = (n: number) => String(n).padStart(2, '0')
 
 // Pemilih jam sendiri: input jam bawaan ikut bahasa HP.
@@ -64,14 +64,14 @@ export function Reminders({ data }: { data: Data }) {
   }
   const test = () => Notify.test().then(() => setMessage({ text: T.reminder.testSent }), fail)
 
-  const active = prefs.evening.on || prefs.morning.on
+  const active = SLOTS.some(s => prefs[s].on)
   const quiet = prefs.morning.on && !budgetAlert(data, today().slice(0, 7))
 
   return <>
     <div className="list">
       {SLOTS.map(slot => <div key={slot} className="remind">
         <button type="button" className="row" onClick={() => setPicking(slot)} aria-label={T.reminder.changeTime(T.reminder.slots[slot])}>
-          <span><b>{T.reminder.slots[slot]}</b><small>{clock(prefs[slot].at)}{slot === 'morning' && T.common.separator + T.reminder.whenOver}</small></span>
+          <span><b>{T.reminder.slots[slot]}</b><small>{clock(prefs[slot].at)}{slot === 'morning' && T.common.separator + T.reminder.whenOver}{slot === 'due' && T.common.separator + T.reminder.whenDue}</small></span>
         </button>
         <button type="button" role="switch" className="switch" aria-checked={prefs[slot].on} aria-label={T.reminder.slots[slot]} onClick={() => toggle(slot)}><i /></button>
       </div>)}
@@ -79,6 +79,7 @@ export function Reminders({ data }: { data: Data }) {
       {active && status.allowed && native && <Row title={T.reminder.test} onClick={test} />}
     </div>
     {quiet && <p className="status">{T.reminder.quiet}</p>}
+    {prefs.due.on && !dueDays(data, today()).length && <p className="status">{T.reminder.dueQuiet}</p>}
     {active && status.xiaomi && <>
       <p className="status">{T.reminder.xiaomi}</p>
       <div className="list gap">

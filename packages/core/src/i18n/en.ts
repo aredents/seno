@@ -76,6 +76,8 @@ export const en = {
     eveningTitle: 'Logged everything today?', eveningBody: 'Add today’s spending before you forget.',
     over: 'Budget exceeded', full: 'Budget used up',
     reached: (percent: number) => `Budget at ${percent}%`,
+    dueToday: 'Due today', dueTomorrow: 'Due tomorrow', tomorrow: 'tomorrow',
+    dueItem: { owe: (name: string) => `Pay ${name}`, lend: (name: string) => `Collect from ${name}` },
     list: (items: string[], rest: number) => items.join(', ') + (rest > 0 ? `, ${rest} more` : ''),
   },
 }

@@ -20,6 +20,7 @@ export const id: Text = {
     transferRoute: (a, b) => `${a} ke ${b}`,
   },
   home: {
+    dueWeek: 'Jatuh tempo 7 hari ini', overdue: 'Terlambat', dueToday: 'Hari ini', dueTomorrow: 'Besok',
     autoFailed: 'Backup otomatis gagal', autoFix: 'Pilih foldernya lagi',
     neverBackedUp: 'Data belum di-backup', backupOld: n => `Belum backup ${n} hari`, backupNow: 'Simpan salinannya',
     delayed: name => `${name} belum tercatat`, short: (wallet, n) => <>{wallet} kurang {n}</>, since: date => `sejak ${date}`, moreDelayed: n => `+${n} lainnya`,
@@ -74,7 +75,7 @@ export const id: Text = {
   settings: {
     pages: { wallets: 'Dompet', categories: 'Kategori', reminders: 'Pengingat', data: 'Data', language: 'Bahasa', about: 'Tentang' },
     wallets: n => `${n} dompet`, categories: (out, income) => `${out} keluar, ${income} masuk`,
-    evening: time => `Malam ${time}`, morning: time => `Pagi ${time}`, off: 'Mati',
+    evening: time => `Malam ${time}`, morning: time => `Pagi ${time}`, due: time => `Tenggat ${time}`, off: 'Mati',
     data: 'Excel dan backup', version: v => `Versi ${v}`,
   },
   about: {
@@ -89,11 +90,12 @@ export const id: Text = {
     licenses: 'Lisensi pustaka',
   },
   reminder: {
-    slots: { evening: 'Catat tiap malam', morning: 'Budget tiap pagi' },
+    slots: { evening: 'Catat tiap malam', morning: 'Budget tiap pagi', due: 'Jatuh tempo utang piutang' },
     changeTime: name => `Ubah jam ${name}`, whenOver: 'kalau sudah 70% ke atas',
     blocked: 'Notifikasi diblokir', allow: 'Ketuk untuk mengizinkan', test: 'Tes notifikasi',
     testSent: 'Notifikasi tes muncul sekitar 1 menit lagi. Boleh tutup aplikasinya.',
     quiet: 'Belum ada budget yang mencapai 70%, jadi pagi belum dijadwalkan.',
+    whenDue: 'H-1 dan hari H', dueQuiet: 'Belum ada utang atau piutang dengan tenggat mendatang.',
     xiaomi: 'Di Xiaomi/Redmi, nyalakan Autostart dan atur penghemat baterai ke Tanpa batasan. Tanpa itu pengingat bisa tidak muncul.',
     autostart: 'Autostart', battery: 'Penghemat baterai', batterySub: 'Di halaman info aplikasi', hour: 'Jam', minute: 'Menit',
   },

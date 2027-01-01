@@ -73,6 +73,8 @@ export const ja: Messages = {
     eveningTitle: '今日の記録はしましたか？', eveningBody: '忘れないうちに今日の支出を記録しましょう。',
     over: '予算を超えました', full: '予算を使い切りました',
     reached: percent => `予算の${percent}%に達しました`,
+    dueToday: '今日が期限です', dueTomorrow: '明日が期限です', tomorrow: '明日',
+    dueItem: { owe: name => `${name}への返済`, lend: name => `${name}からの受取` },
     list: (items, rest) => items.join('、') + (rest > 0 ? `、ほか${rest}件` : ''),
   },
 }

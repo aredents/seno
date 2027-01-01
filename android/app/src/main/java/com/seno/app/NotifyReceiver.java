@@ -9,6 +9,7 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Build;
+import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
@@ -21,7 +22,7 @@ public class NotifyReceiver extends BroadcastReceiver {
     private static final String REMIND = "com.seno.app.REMIND";
     private static final String PREFS = "pengingat";
     private static final String CHANNEL = "pengingat";
-    private static final String[] SLOTS = { "evening", "morning" };
+    private static final String[] SLOTS = { "evening", "morning", "due" };
     private static final int TEST = 9;
 
     @Override
@@ -37,6 +38,12 @@ public class NotifyReceiver extends BroadcastReceiver {
         }
         JSONObject item = plan(context).optJSONObject(slot);
         if (item == null) return;
+        if ("due".equals(slot)) {
+            JSONObject today = today(item);
+            if (today != null) show(context, code(slot), today.optString("title"), today.optString("body"));
+            schedule(context, slot, item);
+            return;
+        }
         String until = item.optString("until", null);
         // Alarm yang terlambat sampai bulan berikutnya tidak ditampilkan.
         if (until == null || Schedule.date(System.currentTimeMillis()).compareTo(until) <= 0) {
@@ -76,7 +83,7 @@ public class NotifyReceiver extends BroadcastReceiver {
     }
 
     private static int code(String slot) {
-        return "evening".equals(slot) ? 1 : "morning".equals(slot) ? 2 : TEST;
+        return "evening".equals(slot) ? 1 : "morning".equals(slot) ? 2 : "due".equals(slot) ? 3 : TEST;
     }
 
     private static PendingIntent alarm(Context context, String slot) {
@@ -87,8 +94,30 @@ public class NotifyReceiver extends BroadcastReceiver {
     private static void schedule(Context context, String slot, JSONObject item) {
         context.getSystemService(AlarmManager.class).cancel(alarm(context, slot));
         if (item == null) return;
-        long at = Schedule.next(System.currentTimeMillis(), item.optInt("at"), item.optString("until", null));
+        long at = "due".equals(slot) ? nextDue(item)
+            : Schedule.next(System.currentTimeMillis(), item.optInt("at"), item.optString("until", null));
         if (at > 0) set(context, slot, at);
+    }
+
+    /** Isi pengingat jatuh tempo hari ini; alarm yang terlambat sampai besok dilewati. */
+    private static JSONObject today(JSONObject item) {
+        JSONArray days = item.optJSONArray("days");
+        String date = Schedule.date(System.currentTimeMillis());
+        for (int i = 0; days != null && i < days.length(); i++) {
+            JSONObject day = days.optJSONObject(i);
+            if (date.equals(day.optString("day"))) return day;
+        }
+        return null;
+    }
+
+    /** Hari pengingat terdekat yang jamnya belum lewat; -1 kalau habis. */
+    private static long nextDue(JSONObject item) {
+        JSONArray days = item.optJSONArray("days");
+        for (int i = 0; days != null && i < days.length(); i++) {
+            long at = Schedule.on(days.optJSONObject(i).optString("day"), item.optInt("at"));
+            if (at > System.currentTimeMillis()) return at;
+        }
+        return -1;
     }
 
     private static void set(Context context, String slot, long at) {

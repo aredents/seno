@@ -20,6 +20,7 @@ export const ja: Text = {
     transferRoute: (a, b) => `${a} → ${b}`,
   },
   home: {
+    dueWeek: '7日以内の返済期限', overdue: '期限切れ', dueToday: '今日', dueTomorrow: '明日',
     autoFailed: '自動バックアップに失敗しました', autoFix: 'フォルダをもう一度選んでください',
     neverBackedUp: 'データは未バックアップです', backupOld: n => `${n}日間バックアップしていません`, backupNow: 'バックアップを保存',
     delayed: name => `${name}は未記録`, short: (wallet, n) => <>{wallet}の残高が{n}不足</>, since: date => `${date}から`, moreDelayed: n => `ほか${n}件`,
@@ -74,7 +75,7 @@ export const ja: Text = {
   settings: {
     pages: { wallets: '財布', categories: 'カテゴリ', reminders: 'リマインダー', data: 'データ', language: '言語', about: 'このアプリについて' },
     wallets: n => `財布${n}個`, categories: (out, income) => `支出${out}、収入${income}`,
-    evening: time => `夜 ${time}`, morning: time => `朝 ${time}`, off: 'オフ',
+    evening: time => `夜 ${time}`, morning: time => `朝 ${time}`, due: time => `期限 ${time}`, off: 'オフ',
     data: 'Excelとバックアップ', version: v => `バージョン ${v}`,
   },
   about: {
@@ -89,11 +90,12 @@ export const ja: Text = {
     licenses: 'ライブラリのライセンス',
   },
   reminder: {
-    slots: { evening: '毎晩の記録リマインダー', morning: '毎朝の予算アラート' },
+    slots: { evening: '毎晩の記録リマインダー', morning: '毎朝の予算アラート', due: '貸し借りの返済期限' },
     changeTime: name => `${name}の時刻を変更`, whenOver: '予算の70%以上で通知',
     blocked: '通知がブロックされています', allow: 'タップして許可する', test: '通知をテスト',
     testSent: '約1分後にテスト通知が届きます。アプリを閉じてもかまいません。',
     quiet: '70%に達した予算がないため、朝の通知はまだ予約されていません。',
+    whenDue: '前日と当日に通知', dueQuiet: '期限が近づく予定の貸し借りはありません。',
     xiaomi: 'Xiaomi/Redmiでは、自動起動をオンにし、バッテリーセーバーを「制限なし」にしてください。設定しないと通知が届かないことがあります。',
     autostart: '自動起動', battery: 'バッテリーセーバー', batterySub: 'アプリ情報の画面', hour: '時', minute: '分',
   },

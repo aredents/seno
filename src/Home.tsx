@@ -1,7 +1,7 @@
 // Beranda ringkas: satu kartu, shortcut, dompet, peringatan budget, transaksi terakhir.
 import { useContext, useMemo, useState, type ReactNode } from 'react'
 import { Blank } from './art'
-import { backupDue, budgetRows, budgetTone, delayedRules, L, savedIn, type Data } from '@seno/core'
+import { backupDue, budgetRows, budgetTone, delayedRules, dueSoon, L, savedIn, type Data } from '@seno/core'
 import { useAutoBackup } from './autoBackup'
 import { loadBackup } from './backupState'
 import { T } from './i18n'
@@ -70,9 +70,9 @@ function Wallets({ data, onEdit }: { data: Data; onEdit: (w: Wallet) => void }) 
   </>
 }
 
-type Props = { data: Data; recent: ReactNode; shortcuts: ReactNode; openHistory: () => void; openBudget: () => void; openAuto: () => void; openData: () => void; editWallet: (w: Wallet) => void }
+type Props = { data: Data; recent: ReactNode; shortcuts: ReactNode; openHistory: () => void; openBudget: () => void; openAuto: () => void; openData: () => void; editDebt: (id: number) => void; editWallet: (w: Wallet) => void }
 
-export function Home({ data, recent, shortcuts, openHistory, openBudget, openAuto, openData, editWallet }: Props) {
+export function Home({ data, recent, shortcuts, openHistory, openBudget, openAuto, openData, editDebt, editWallet }: Props) {
   const { wallets, txs } = data
   const [hidden, setHidden] = useState(loadHidden)
   const month = today().slice(0, 7)
@@ -84,6 +84,10 @@ export function Home({ data, recent, shortcuts, openHistory, openBudget, openAut
   const worst = hot[0]
   const late = delayedRules(data.rules, wallets, today())
   const first = late[0]
+  const now = today()
+  const due = dueSoon(data, now)
+  const tomorrow = new Date(Date.parse(now) + 86_400_000).toISOString().slice(0, 10)
+  const when = (date: string) => date < now ? T.home.overdue : date === now ? T.home.dueToday : date === tomorrow ? T.home.dueTomorrow : day(date, true)
   const auto = useAutoBackup()
   // Dihitung hanya saat data berubah, atau setelah backup otomatis menulis.
   const backup = useMemo(() => backupDue(data, loadBackup(), today()), [data, auto.at])
@@ -116,6 +120,12 @@ export function Home({ data, recent, shortcuts, openHistory, openBudget, openAut
         note={hot.length > 1 ? T.home.moreCategories(hot.length - 1) : undefined} onClick={openBudget}
         aside={(worst.spent > worst.limit ? T.budget.overBy : T.budget.leftOf)(<Rp n={Math.abs(worst.limit - worst.spent)} />)} />
     </div>}
+
+    {due.length > 0 && <Mask.Provider value={hidden}>
+      <div className="head"><h2>{T.home.dueWeek}</h2></div>
+      <div className="rows">{due.map(d => <Row key={d.id} title={d.name} sub={T.debt.kinds[d.kind] + T.common.separator + when(d.deadline)}
+        value={<Rp n={d.rest} />} onClick={() => editDebt(d.id)} />)}</div>
+    </Mask.Provider>}
 
     {/* Backup otomatis yang gagal lebih penting daripada pengingat biasa; cukup satu baris. */}
     {auto.failed ? <div className="rows alert">
