@@ -1,5 +1,6 @@
 // Memastikan versi sama di semua tempat, lalu mencetaknya.
 import { readFileSync } from 'node:fs'
+import { notesFor } from './release-notes.mjs'
 
 const read = path => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8')
 const json = path => JSON.parse(read(path))
@@ -19,6 +20,8 @@ const others = {
 for (const [where, found] of Object.entries(others))
   if (found !== version) errors.push(`${where}: ${found}, expected ${version}`)
 if (!read('README.md').includes(`seno-${version}.apk`)) errors.push(`README.md: does not mention seno-${version}.apk`)
+// Catatan pembaruan yang ditampilkan aplikasi harus ada sebelum versi itu dirilis.
+try { notesFor(version) } catch (e) { errors.push(e.message) }
 
 if (errors.length) {
   for (const error of errors) console.error(`::error::${error}`)

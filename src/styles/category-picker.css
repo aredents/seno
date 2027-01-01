@@ -1,9 +1,6 @@
 /* Pemilih kategori: baris bisa digeser, "Semua" tetap di kanan */
 .catpick{flex:1;min-width:0;display:flex;align-items:center;gap:6px}
 .late .row small{color:var(--warn)}
-.update{margin-top:16px;display:grid;justify-items:start;gap:8px}
-.update p{margin:0}
-.update button,.update a{min-height:44px;display:inline-flex;align-items:center;padding:0 18px;border:1px solid var(--line);border-radius:999px;background:none;color:var(--text);font:inherit;text-decoration:none}
 .catpick .chips{margin-right:0;padding-right:16px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 16px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 16px),transparent)}
 .sheet .cats{margin-top:0}
 .sheet .cats button{background:var(--raised)}

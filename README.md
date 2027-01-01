@@ -2,7 +2,7 @@
 
 A personal money tracker for Android. Record income, expenses, and transfers across wallets, set budgets and goals, keep track of debts, and turn it all into Excel reports with charts.
 
-Your data stays on your phone, with no account and no server. If Android’s phone backup is on, a copy may go to your Google account. Available in English, Bahasa Indonesia, and 日本語. Amounts are in Rupiah.
+Your data stays on your phone, with no account and no server. The app contacts GitHub at most once a day to look for a new version, sends none of your records, and you can turn that off. If Android’s phone backup is on, a copy may go to your Google account. Available in English, Bahasa Indonesia, and 日本語. Amounts are in Rupiah.
 
 ## About app
 
@@ -20,7 +20,7 @@ Your data stays on your phone, with no account and no server. If Android’s pho
 - Category charts with month-to-month comparison
 - Excel dashboard reports and import, plus JSON backup, automatic restore points, and undo
 - Transfer fees, hidden balances, app lock, and a home screen shortcut
-- Update check in Settings > About
+- In-app updates: a once-a-day check you can turn off, then download, verify, and install
 
 ## Install
 
@@ -29,7 +29,7 @@ Current version: **1.2.0**. Requires Android 7.0 or newer.
 1. Open [Releases](../../releases/latest) and download `seno-1.2.0.apk`.
 2. Open the file on your phone and allow installation from that source.
 
-To update, save a JSON backup, then install the new APK over the old one. Do not uninstall first, because that deletes your data.
+From version 1.3.0 the app offers new versions itself: tap **Update**, and allow Seno to install apps when Android asks. You can also install a new APK over the old one by hand. Either way, save a JSON backup first, and do not uninstall, because that deletes your data.
 
 ## Structure
 

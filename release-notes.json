@@ -1,0 +1,22 @@
+{
+  "1.2.0": {
+    "en": [
+      "Category charts with month comparison, and hidden balances",
+      "Excel reports with a dashboard sheet",
+      "Automatic restore points, undo, and transfer fees",
+      "App lock and a home screen shortcut"
+    ],
+    "id": [
+      "Grafik per kategori dengan banding bulan lalu, dan sembunyikan saldo",
+      "Laporan Excel dengan lembar dashboard",
+      "Cadangan otomatis, bisa dibatalkan, dan biaya admin transfer",
+      "Kunci aplikasi dan pintasan di ikon"
+    ],
+    "ja": [
+      "前月と比較できるカテゴリ別グラフと残高の非表示",
+      "ダッシュボード付きのExcelレポート",
+      "自動復元ポイント、取り消し、振込手数料",
+      "アプリロックとホーム画面のショートカット"
+    ]
+  }
+}

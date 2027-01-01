@@ -37,4 +37,6 @@ if [ -n "$PREVIOUS" ]; then
 fi
 
 sha256sum "$APK" > "$APK.sha256"
-gh release create "$TAG" "$APK" "$APK.sha256" --target "$GITHUB_SHA" --title "Seno $VERSION" --generate-notes
+# Catatan tiga bahasa di awal isi rilis, disusul daftar commit dari GitHub.
+node "$(dirname "$0")/release-notes.mjs" "$VERSION" > notes.md
+gh release create "$TAG" "$APK" "$APK.sha256" --target "$GITHUB_SHA" --title "Seno $VERSION" --notes-file notes.md --generate-notes

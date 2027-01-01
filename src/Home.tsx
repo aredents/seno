@@ -6,6 +6,7 @@ import { loadBackup } from './backupState'
 import { T } from './i18n'
 import { Collapse } from './motion'
 import { day } from './date'
+import { UpdateCard } from './Update'
 import { Svg } from './icons'
 import { ruleName } from './Rules'
 import { loadHidden, Mask, Meter, Roll, Row, Rp, storeHidden, today } from './ui'
@@ -86,6 +87,7 @@ export function Home({ data, recent, shortcuts, openHistory, openBudget, openAut
   const backup = useMemo(() => backupDue(data, loadBackup(), today()), [data])
 
   return <>
+    <UpdateCard />
     <Mask.Provider value={hidden}><section className="hero">
       <button type="button" className="eye" aria-pressed={hidden} aria-label={hidden ? T.chart.showBalance : T.chart.hideBalance}
         onClick={() => { storeHidden(!hidden); setHidden(!hidden) }}>

@@ -25,6 +25,7 @@ import { save, remove, runAll, type Rule, type Category, type Tx } from './db'
 import { Dock, type Tab } from './Dock'
 import { Editor, type Edit } from './Editor'
 import { nameShortcut, onAddShortcut } from './device'
+import { startUpdates } from './updater'
 import { useStore } from './useStore'
 import { WalletList } from './WalletList'
 
@@ -49,6 +50,7 @@ export function App() {
   const [, setLanguage] = useState<Lang>()
   const [wantAdd, setWantAdd] = useState(false)
   useEffect(() => onAddShortcut(() => setWantAdd(true)), [])
+  useEffect(startUpdates, [])
   useEffect(nameShortcut, [lang])
   // Pintasan ikon: tunggu data siap; lembar yang sedang diisi tidak ditimpa.
   useEffect(() => {

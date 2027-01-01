@@ -10,6 +10,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(FilesPlugin.class);
         registerPlugin(NotifyPlugin.class);
         registerPlugin(DevicePlugin.class);
+        registerPlugin(UpdatePlugin.class);
         super.onCreate(savedInstanceState);
         // Tanpa efek tarik Android, supaya nav dan kop tidak ikut melar.
         getBridge().getWebView().setOverScrollMode(View.OVER_SCROLL_NEVER);
