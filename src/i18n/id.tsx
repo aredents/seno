@@ -64,9 +64,14 @@ export const id: Text = {
     deleteMove: { in: 'Hapus setoran ini?', out: 'Hapus tarikan ini?' },
     deleteTitle: name => `Hapus target ${name}?`, deleteBody: 'Dananya kembali bisa dipakai.',
   },
+  recap: {
+    title: 'Rekap bulanan', summary: 'Ringkasan', count: 'Jumlah transaksi', daily: 'Rata-rata pengeluaran harian', biggest: 'Pengeluaran terbesar',
+    budget: (over, all) => over ? `${over} dari ${all} lewat` : `Semua ${all} aman`,
+    saved: 'Ditabung ke target', others: 'Kategori lain', save: 'Simpan sebagai gambar', done: 'Gambar tersimpan', empty: 'Belum ada catatan di bulan ini.',
+  },
   more: {
     delayed: n => `${n} tertunda`,
-    pages: { budget: 'Budget', target: 'Target', shortcut: 'Shortcut', auto: 'Otomatis', debt: 'Utang & Piutang' },
+    pages: { recap: 'Rekap bulanan', budget: 'Budget', target: 'Target', shortcut: 'Shortcut', auto: 'Otomatis', debt: 'Utang & Piutang' },
     budgetOver: a => <>Lewat {a} bulan ini</>, budgetLeft: a => <>Sisa {a} bulan ini</>,
     saved: (a, b) => <>Terkumpul {a} dari {b}</>,
     buttons: n => `${n} tombol`, schedules: n => `${n} jadwal aktif`,

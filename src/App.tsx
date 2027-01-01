@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { iconOf, Svg } from './icons'
 import { DataTab } from './DataTab'
 import { Reminders } from './Reminder'
-import { debtEntries, L, lang, localizeStatements, NO_FIND, savedIn, short, type Data, type DebtEntry, type Find, type Lang } from '@seno/core'
+import { debtEntries, L, lang, localizeStatements, NO_FIND, recapMonth, savedIn, short, type Data, type DebtEntry, type Find, type Lang } from '@seno/core'
 import { storeLang, T } from './i18n'
 import { TxSheet } from './TxSheet'
 import { Row, Rp, Seg, today, rupiah } from './ui'
@@ -19,6 +19,7 @@ import { More, type Page } from './More'
 import { About, CategoryGrid, Languages, SettingsMenu, type Setting } from './Settings'
 import { DebtSheet, DebtView } from './Debt'
 import { newRule, RuleSheet, RulesView } from './Rules'
+import { RecapView } from './Recap'
 import { Shortcuts } from './Shortcuts'
 import { save, remove, runAll, type Rule, type Category, type Tx } from './db'
 
@@ -124,10 +125,11 @@ export function App() {
   const entryRow = (e: Entry) => isDebt(e) ? debtRow(e) : txRow(e)
   const go = (next: Tab, m?: string) => { if (m) setMonth(m); setSub(undefined); setFind(undefined); setTab(next); window.scrollTo(0, 0) }
   // Budget selalu dibuka di bulan ini, sama seperti ringkasannya.
-  const openSub = (page: Page) => { if (page === 'budget') setBudgetMonth(today().slice(0, 7)); setSub({ page, from: tab }); setTab('more'); window.scrollTo(0, 0) }
-  const monthly = !settings && tab !== 'home' && (tab !== 'more' || sub?.page === 'budget')
+  const openSub = (page: Page) => { if (page === 'budget') setBudgetMonth(today().slice(0, 7))
+    if (page === 'recap') setBudgetMonth(recapMonth(today())); setSub({ page, from: tab }); setTab('more'); window.scrollTo(0, 0) }
+  const monthly = !settings && tab !== 'home' && (tab !== 'more' || sub?.page === 'budget' || sub?.page === 'recap')
 
-  const inBudget = sub?.page === 'budget'
+  const inBudget = sub?.page === 'budget' || sub?.page === 'recap' // keduanya punya bulan sendiri
   const picked = inBudget ? budgetMonth : month
   const walletList = <WalletList data={data} state={state} onEdit={v => setEdit({ t: 'wallet', v })} />
   const home = !settings && tab === 'home'
@@ -184,6 +186,7 @@ export function App() {
           editWallet={w => setEdit({ t: 'wallet', v: w })}
           editDebt={id => setEdit({ t: 'debt', v: data.debts.find(d => d.id === id)! })} />
       </> : finding ? <Results data={data} find={find} onChange={setFind} row={entryRow} /> : tab === 'history' ? <History month={month} any={txs.length + debts.length > 0} txs={shown} debts={debts.filter(e => e.date.startsWith(month))} row={entryRow} /> : tab === 'chart' ? <ChartView data={data} month={month} />
+        : sub?.page === 'recap' ? <RecapView data={data} month={budgetMonth} notify={notify} />
         : sub?.page === 'budget' ? <BudgetView data={data} month={budgetMonth} state={state} onEdit={v => setEdit({ t: 'budget', v })} />
         : sub?.page === 'target' ? <TargetView data={data} state={state} onEdit={v => setEdit({ t: 'target', v })} />
         : sub?.page === 'shortcut' || sub?.page === 'auto' ? <RulesView key={sub.page} data={data} auto={sub.page === 'auto'} state={state} onEdit={v => setEdit({ t: 'rule', v })} />

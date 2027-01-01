@@ -67,9 +67,14 @@ export const en = {
     deleteMove: { in: 'Delete this deposit?', out: 'Delete this withdrawal?' },
     deleteTitle: (name: string) => `Delete goal ${name}?`, deleteBody: 'Its money becomes available again.',
   },
+  recap: {
+    title: 'Monthly recap', summary: 'Summary', count: 'Transactions', daily: 'Average daily spending', biggest: 'Biggest expense',
+    budget: (over: number, all: number) => over ? `${over} of ${all} over` : `All ${all} within limit`,
+    saved: 'Saved to goals', others: 'Other categories', save: 'Save as image', done: 'Image saved', empty: 'Nothing recorded this month.',
+  },
   more: {
     delayed: (n: number) => `${n} delayed`,
-    pages: { budget: 'Budget', target: 'Goals', shortcut: 'Shortcuts', auto: 'Scheduled', debt: 'Debts & Loans' },
+    pages: { recap: 'Monthly recap', budget: 'Budget', target: 'Goals', shortcut: 'Shortcuts', auto: 'Scheduled', debt: 'Debts & Loans' },
     budgetOver: (a: ReactNode) => <>{a} over this month</>, budgetLeft: (a: ReactNode) => <>{a} left this month</>,
     saved: (a: ReactNode, b: ReactNode) => <>{a} saved of {b}</>,
     buttons: (n: number) => many(n, 'button'), schedules: (n: number) => many(n, 'active schedule'),

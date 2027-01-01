@@ -64,9 +64,14 @@ export const ja: Text = {
     deleteMove: { in: 'この入金を削除しますか？', out: 'この引き出しを削除しますか？' },
     deleteTitle: name => `目標「${name}」を削除しますか？`, deleteBody: '貯めたお金はまた使えるようになります。',
   },
+  recap: {
+    title: '月次まとめ', summary: '概要', count: '取引件数', daily: '1日平均の支出', biggest: '最大の支出',
+    budget: (over, all) => over ? `${all}件中${over}件超過` : `${all}件すべて予算内`,
+    saved: '目標への積立', others: 'その他のカテゴリ', save: '画像として保存', done: '画像を保存しました', empty: 'この月の記録はありません。',
+  },
   more: {
     delayed: n => `${n}件保留`,
-    pages: { budget: '予算', target: '貯金目標', shortcut: 'ショートカット', auto: '定期取引', debt: '貸し借り' },
+    pages: { recap: '月次まとめ', budget: '予算', target: '貯金目標', shortcut: 'ショートカット', auto: '定期取引', debt: '貸し借り' },
     budgetOver: a => <>今月は {a} 超過</>, budgetLeft: a => <>今月の残り {a}</>,
     saved: (a, b) => <>貯金額 {a} / {b}</>,
     buttons: n => `ボタン${n}個`, schedules: n => `有効な定期取引${n}件`,
