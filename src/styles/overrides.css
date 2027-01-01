@@ -1,9 +1,4 @@
-.catpick .chips{margin-right:0;padding-right:16px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 16px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 16px),transparent)}
-.sheet .cats{margin-top:0}
-.sheet .cats button{background:var(--raised)}
-.sheet .cats button[aria-pressed=true]{background:var(--text);border-color:transparent;color:var(--bg);font-weight:500}
-
-/* Sesi 28: hasil audit */
+/* Menimpa aturan di file sebelumnya, jadi diimpor sesudahnya */
 .hero{border-radius:var(--radius-lg)}
 nav button{font-size:11px}
 .rows>.row>span:last-child{flex:none;white-space:nowrap}

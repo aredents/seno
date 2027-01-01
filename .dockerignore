@@ -1,6 +1,7 @@
 .git
 node_modules
 dist
+test-results
 docs
 out
 **/build
@@ -8,3 +9,5 @@ out
 **/local.properties
 *.jks
 *.keystore
+
+!android/dev.keystore

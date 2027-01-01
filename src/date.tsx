@@ -1,6 +1,6 @@
 // Tanggal ikut bahasa aplikasi, bukan bahasa HP (input date bawaan ikut bahasa sistem).
 import { useState } from 'react'
-import { L } from '@seno/core'
+import { clock, L } from '@seno/core'
 import { T } from './i18n'
 import { Svg } from './icons'
 import { useBack } from './back'
@@ -15,6 +15,7 @@ export const day = (d: string, year = false) => {
 }
 
 // "Hari ini", "Kemarin", selebihnya tanggal; tahun ditulis hanya kalau bukan tahun ini.
+export const stampOf = (at: Date) => `${day(at.toLocaleDateString('sv'), true)} ${clock(at.getHours() * 60 + at.getMinutes())}`
 export const relDay = (d: string) => {
   if (d === today()) return T.common.today
   const y = new Date()

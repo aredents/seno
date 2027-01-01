@@ -20,6 +20,8 @@ export const ja: Text = {
     transferRoute: (a, b) => `${a} → ${b}`,
   },
   home: {
+    dueWeek: '7日以内の返済期限', overdue: '期限切れ', dueToday: '今日', dueTomorrow: '明日',
+    autoFailed: '自動バックアップに失敗しました', autoFix: 'フォルダをもう一度選んでください',
     neverBackedUp: 'データは未バックアップです', backupOld: n => `${n}日間バックアップしていません`, backupNow: 'バックアップを保存',
     delayed: name => `${name}は未記録`, short: (wallet, n) => <>{wallet}の残高が{n}不足</>, since: date => `${date}から`, moreDelayed: n => `ほか${n}件`,
     available: '利用可能', incomeMonth: '今月の収入', expenseMonth: '今月の支出',
@@ -39,6 +41,8 @@ export const ja: Text = {
     range: { '1': '1か月', '3': '3か月', '12': '1年' }, cashFlow: '収支の推移', noFlow: 'この6か月の取引はありません。', withGoals: (n: import("react").ReactNode) => <>目標の資金を含む {n}</>, noExpense: '支出はまだありません。',
     monthSummary: (month, income, expense) => `${month}、収入${income}、支出${expense}`,
     net: '収支',
+    byCategory: 'カテゴリ別', vs: m => `${m}との比較`, vsUntil: (m, d) => `${m}の${d}日までと比較`,
+    isNew: '前月の支出なし', same: '前月と同じ', noCategory: 'カテゴリなし', hideBalance: '残高を隠す', showBalance: '残高を表示',
   },
   budget: {
     title: '予算', over: '予算超過', left: '予算の残り',
@@ -60,9 +64,14 @@ export const ja: Text = {
     deleteMove: { in: 'この入金を削除しますか？', out: 'この引き出しを削除しますか？' },
     deleteTitle: name => `目標「${name}」を削除しますか？`, deleteBody: '貯めたお金はまた使えるようになります。',
   },
+  recap: {
+    title: '月次まとめ', summary: '概要', count: '取引件数', daily: '1日平均の支出', biggest: '最大の支出',
+    budget: (over, all) => over ? `${all}件中${over}件超過` : `${all}件すべて予算内`,
+    saved: '目標への積立', others: 'その他のカテゴリ', save: '画像として保存', done: '画像を保存しました', empty: 'この月の記録はありません。',
+  },
   more: {
     delayed: n => `${n}件保留`,
-    pages: { budget: '予算', target: '貯金目標', shortcut: 'ショートカット', auto: '定期取引', debt: '貸し借り' },
+    pages: { recap: '月次まとめ', budget: '予算', target: '貯金目標', shortcut: 'ショートカット', auto: '定期取引', debt: '貸し借り' },
     budgetOver: a => <>今月は {a} 超過</>, budgetLeft: a => <>今月の残り {a}</>,
     saved: (a, b) => <>貯金額 {a} / {b}</>,
     buttons: n => `ボタン${n}個`, schedules: n => `有効な定期取引${n}件`,
@@ -71,7 +80,7 @@ export const ja: Text = {
   settings: {
     pages: { wallets: '財布', categories: 'カテゴリ', reminders: 'リマインダー', data: 'データ', language: '言語', about: 'このアプリについて' },
     wallets: n => `財布${n}個`, categories: (out, income) => `支出${out}、収入${income}`,
-    evening: time => `夜 ${time}`, morning: time => `朝 ${time}`, off: 'オフ',
+    evening: time => `夜 ${time}`, morning: time => `朝 ${time}`, due: time => `期限 ${time}`, off: 'オフ',
     data: 'Excelとバックアップ', version: v => `バージョン ${v}`,
   },
   about: {
@@ -86,18 +95,23 @@ export const ja: Text = {
     licenses: 'ライブラリのライセンス',
   },
   reminder: {
-    slots: { evening: '毎晩の記録リマインダー', morning: '毎朝の予算アラート' },
+    slots: { evening: '毎晩の記録リマインダー', morning: '毎朝の予算アラート', due: '貸し借りの返済期限' },
     changeTime: name => `${name}の時刻を変更`, whenOver: '予算の70%以上で通知',
     blocked: '通知がブロックされています', allow: 'タップして許可する', test: '通知をテスト',
     testSent: '約1分後にテスト通知が届きます。アプリを閉じてもかまいません。',
     quiet: '70%に達した予算がないため、朝の通知はまだ予約されていません。',
+    whenDue: '前日と当日に通知', dueQuiet: '期限が近づく予定の貸し借りはありません。',
     xiaomi: 'Xiaomi/Redmiでは、自動起動をオンにし、バッテリーセーバーを「制限なし」にしてください。設定しないと通知が届かないことがあります。',
     autostart: '自動起動', battery: 'バッテリーセーバー', batterySub: 'アプリ情報の画面', hour: '時', minute: '分',
   },
   data: {
+    undo: '復元・取り込みを取り消す', undoSub: (d: string) => `${d} より前のデータに戻します`, undoTitle: '取り消しますか？',
+    undoBody: (d: string) => `データは ${d} より前の状態に戻ります。それ以降の記録は消えます。`, undone: '元に戻しました',
+    auto: '自動バックアップ', autoWaiting: '最初の記録を待っています', autoFailed: '保存できませんでした。タップしてフォルダを選び直してください。', autoRefused: 'そのフォルダは使えません',
+    autoHint: '自動バックアップは1日1ファイル、最新5件を暗号化せずに保存します。Documents/Senoなどを選んでください。Downloadフォルダは使えません（Androidの制限）。',
     lastBackup: date => `前回 ${date}`, remind: 'バックアップのリマインド', days: n => `${n}日`,
     periods: { month: '今月', year: '今年', all: '全期間' },
-    exportAll: 'すべて書き出す（ZIP）', allTime: '全期間', import: 'インポート', template: 'インポート用テンプレート', backupTitle: 'バックアップ', backup: 'JSONバックアップ',
+    exportAll: 'すべて書き出す（1ファイル）', allTime: '全期間', import: 'インポート', template: 'インポート用テンプレート', backupTitle: 'バックアップ', backup: 'JSONバックアップ',
     restore: '復元', overwrites: 'すべてのデータを上書き', sample: 'サンプルデータを読み込む', sampleTitle: 'サンプルデータを読み込みますか？',
     sampleBody: '現在のデータは、ウェブプレビューを試すためのサンプルデータに置き換わります。', sampleDone: 'サンプルデータを読み込みました',
     saved: 'ファイルを保存しました', unreadable: 'Excelファイルを読み込めません',
@@ -120,6 +134,7 @@ export const ja: Text = {
     weekday: '曜日', monthDay: '日付（1〜31）', resume: '再開', pause: '一時停止',
   },
   tx: {
+    fee: '手数料',
     useGoal: '目標のお金を使う', edit: '取引を編集', new: '記録', removeDigit: '1文字削除',
     amountLabel: a => `金額 ${a}`, dateLabel: d => `日付 ${d}`,
     goalInWallet: amount => `この財布にある目標分は${amount}です`,

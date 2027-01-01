@@ -16,7 +16,7 @@ export const id: Messages = {
   },
   noCategory: 'Tanpa kategori',
   defaults: {
-    expense: ['Makan', 'Transportasi', 'Belanja', 'Tagihan', 'Kesehatan', 'Hiburan', 'Lainnya'],
+    expense: ['Makan', 'Transportasi', 'Belanja', 'Tagihan', 'Kesehatan', 'Hiburan', 'Lainnya', 'Biaya admin'],
     income: ['Gaji', 'Bonus', 'Lainnya'],
     wallets: ['Cash', 'Bank', 'E-wallet'],
   },
@@ -31,7 +31,7 @@ export const id: Messages = {
     shortMonth: (month, year) => SHORT_MONTHS[month]! + (year ? ' ' + year : ''),
   },
   excel: {
-    sheets: { summary: 'Ringkasan', tx: 'Transaksi', wallets: 'Dompet', targets: 'Target', budgets: 'Budget', rules: 'Jadwal', debts: 'Utang Piutang', options: 'Isian', payments: 'Pembayaran', activity: 'Setor Tarik' },
+    sheets: { dashboard: 'Dashboard', flow: 'Arus kas', tx: 'Transaksi', wallets: 'Dompet', targets: 'Target', budgets: 'Budget', rules: 'Jadwal', debts: 'Utang Piutang', options: 'Isian', payments: 'Pembayaran', activity: 'Setor Tarik' },
     txHeaders: ['Tanggal', 'Jenis', 'Nominal', 'Dompet', 'Ke dompet', 'Kategori', 'Prioritas', 'Catatan'],
     optionHeaders: ['Jenis', 'Dompet', 'Kategori keluar', 'Kategori masuk', 'Prioritas'],
     period: 'Periode', all: 'Semua', net: 'Selisih', balanceNow: 'Total saldo saat ini',
@@ -42,7 +42,7 @@ export const id: Messages = {
     ruleHeaders: ['Nama', 'Jenis', 'Nominal', 'Dompet', 'Jadwal', 'Berikutnya'],
     every: { day: 'Harian', week: 'Mingguan', month: 'Bulanan' }, shortcut: 'Shortcut',
     debtHeaders: ['Nama', 'Jenis', 'Nominal', 'Terbayar', 'Sisa', 'Dompet', 'Tanggal', 'Tenggat'],
-    files: { tx: 'Transaksi', debts: 'Utang Piutang', budgets: 'Budget', targets: 'Target' },
+    files: { tx: 'Transaksi', debts: 'Utang Piutang', budgets: 'Budget', targets: 'Target', all: 'Semua' },
     month: 'Bulan', balance: 'Saldo', noData: 'Belum ada data',
     cashFlow: 'Arus kas', balanceTrend: 'Total saldo', paidVsLeft: 'Terbayar dan sisa', byPerson: 'Per orang',
     limitVsSpent: month => `Limit dan pemakaian, ${month}`, budgetByMonth: 'Budget per bulan',
@@ -50,6 +50,9 @@ export const id: Messages = {
     paymentHeaders: ['Tanggal', 'Nama', 'Jenis', 'Nominal', 'Dompet'],
     activityHeaders: ['Tanggal', 'Target', 'Dompet', 'Jenis', 'Nominal'],
     owe: 'Utang', lend: 'Piutang',
+    more: n => `+${n} lainnya`,
+    lastMonths: n => `${n} bulan terakhir`,
+    share: 'Porsi', used: 'Terpakai', budgetUsed: 'Budget terpakai', debtLeft: 'Sisa utang', loanLeft: 'Sisa piutang', paidBack: 'Sudah dibayar', received: 'Sudah diterima',
   },
   import: {
     notTemplate: 'Bukan template Seno',
@@ -72,6 +75,8 @@ export const id: Messages = {
     eveningTitle: 'Sudah catat hari ini?', eveningBody: 'Catat pengeluaran hari ini sebelum lupa.',
     over: 'Budget terlewati', full: 'Budget habis',
     reached: percent => `Budget sudah ${percent}%`,
+    dueToday: 'Jatuh tempo hari ini', dueTomorrow: 'Jatuh tempo besok', tomorrow: 'besok',
+    dueItem: { owe: name => `Bayar utang ke ${name}`, lend: name => `Tagih piutang ${name}` },
     list: (items, rest) => items.join(', ') + (rest > 0 ? `, ${rest} lainnya` : ''),
   },
 }

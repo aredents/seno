@@ -6,7 +6,9 @@ import { T } from './i18n'
 import type { Category } from './db'
 import { Icon, iconOf, Svg } from './icons'
 import { Door } from './More'
+import { LockDoor } from './device'
 import { loadPrefs } from './notify'
+import { Update } from './Update'
 
 const SETTINGS = ['wallets', 'categories', 'reminders', 'data', 'language', 'about'] as const
 export type Setting = typeof SETTINGS[number]
@@ -14,7 +16,7 @@ export type Setting = typeof SETTINGS[number]
 export function SettingsMenu({ data, open }: { data: Data; open: (s: Setting) => void }) {
   const prefs = loadPrefs()
   const count = (kind: Category['kind']) => data.categories.filter(c => c.kind === kind).length
-  const reminders = [prefs.evening.on && T.settings.evening(clock(prefs.evening.at)), prefs.morning.on && T.settings.morning(clock(prefs.morning.at))].filter(Boolean).join(T.common.separator)
+  const reminders = [prefs.evening.on && T.settings.evening(clock(prefs.evening.at)), prefs.morning.on && T.settings.morning(clock(prefs.morning.at)), prefs.due.on && T.settings.due(clock(prefs.due.at))].filter(Boolean).join(T.common.separator)
   const info: Record<Setting, string> = {
     wallets: T.settings.wallets(data.wallets.length),
     categories: T.settings.categories(count('expense'), count('income')),
@@ -24,7 +26,7 @@ export function SettingsMenu({ data, open }: { data: Data; open: (s: Setting) =>
     about: T.settings.version(version),
   }
   const settings = SETTINGS.filter(k => k !== 'reminders' || Capacitor.isNativePlatform())
-  return <div>{settings.map(k => <Door key={k} title={T.settings.pages[k]} info={info[k]} onClick={() => open(k)} />)}</div>
+  return <div>{settings.map(k => <Door key={k} title={T.settings.pages[k]} info={info[k]} onClick={() => open(k)} />)}<LockDoor /></div>
 }
 
 // Nama bahasa ditulis dalam bahasanya sendiri, supaya bisa ditemukan walau sedang salah pilih.
@@ -52,6 +54,7 @@ export function About() {
     <h2>Seno</h2>
     <small>{T.settings.version(version)}</small>
     <p>{T.about.tagline}</p>
+    <Update />
 
     <div className="head"><h2>{T.about.storageTitle}</h2></div>
     {T.about.storage.map(p => <p key={p}>{p}</p>)}

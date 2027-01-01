@@ -1,0 +1,12 @@
+/* Pengingat: baris jam, saklar, dan pemilih jam */
+.remind{display:flex;align-items:center;gap:12px}
+.remind .row{flex:1;min-width:0}
+.settings .switch,.switch{flex:none;display:grid;place-items:center;width:52px;min-height:44px;padding:0;border:0}
+.switch i{display:block;width:44px;height:26px;padding:3px;border-radius:999px;background:var(--high);transition:background-color 150ms var(--ease)}
+.switch i::after{content:'';display:block;width:20px;height:20px;border-radius:50%;background:var(--muted);transition:transform 250ms var(--ease),background-color 150ms var(--ease)}
+.switch[aria-checked=true] i{background:var(--text)}
+.switch[aria-checked=true] i::after{background:var(--bg);transform:translateX(18px)}
+.clockface{text-align:center;font-size:44px;font-weight:600;letter-spacing:-.04em}
+.clock{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.clock button{padding:0;border-radius:12px;background:var(--raised)}
+.clock [aria-pressed=true]{background:var(--text);border-color:transparent;color:var(--bg);font-weight:600}

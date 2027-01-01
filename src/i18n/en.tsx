@@ -23,6 +23,8 @@ export const en = {
     transferRoute: (a: string, b: string) => `${a} to ${b}`,
   },
   home: {
+    dueWeek: 'Due within 7 days', overdue: 'Overdue', dueToday: 'Today', dueTomorrow: 'Tomorrow',
+    autoFailed: 'Automatic backup failed', autoFix: 'Choose the folder again',
     neverBackedUp: 'Data not backed up yet', backupOld: (n: number) => `No backup for ${n} days`, backupNow: 'Save a copy',
     delayed: (name: string) => `${name} not recorded yet`, short: (wallet: string, n: ReactNode) => <>{wallet} is short {n}</>, since: (date: string) => `since ${date}`, moreDelayed: (n: number) => `+${n} more`,
     available: 'Available', incomeMonth: 'Income this month', expenseMonth: 'Expense this month',
@@ -42,6 +44,8 @@ export const en = {
     range: { '1': '1M', '3': '3M', '12': '1Y' }, cashFlow: 'Cash flow', noFlow: 'No transactions in these 6 months.', withGoals: (n: import("react").ReactNode) => <>Includes goal funds {n}</>, noExpense: 'No expenses yet.',
     monthSummary: (month: string, income: string, expense: string) => `${month}, income ${income}, expense ${expense}`,
     net: 'Net',
+    byCategory: 'By category', vs: (m: string) => `vs ${m}`, vsUntil: (m: string, d: number) => `vs ${m}, up to day ${d}`,
+    isNew: 'Nothing the month before', same: 'Same as the month before', noCategory: 'No category', hideBalance: 'Hide balance', showBalance: 'Show balance',
   },
   budget: {
     title: 'Budget', over: 'Over budget', left: 'Budget left',
@@ -63,9 +67,14 @@ export const en = {
     deleteMove: { in: 'Delete this deposit?', out: 'Delete this withdrawal?' },
     deleteTitle: (name: string) => `Delete goal ${name}?`, deleteBody: 'Its money becomes available again.',
   },
+  recap: {
+    title: 'Monthly recap', summary: 'Summary', count: 'Transactions', daily: 'Average daily spending', biggest: 'Biggest expense',
+    budget: (over: number, all: number) => over ? `${over} of ${all} over` : all === 1 ? 'Within limit' : `All ${all} within limit`,
+    saved: 'Saved to goals', others: 'Other categories', save: 'Save as image', done: 'Image saved', empty: 'Nothing recorded this month.',
+  },
   more: {
     delayed: (n: number) => `${n} delayed`,
-    pages: { budget: 'Budget', target: 'Goals', shortcut: 'Shortcuts', auto: 'Scheduled', debt: 'Debts & Loans' },
+    pages: { recap: 'Monthly recap', budget: 'Budget', target: 'Goals', shortcut: 'Shortcuts', auto: 'Scheduled', debt: 'Debts & Loans' },
     budgetOver: (a: ReactNode) => <>{a} over this month</>, budgetLeft: (a: ReactNode) => <>{a} left this month</>,
     saved: (a: ReactNode, b: ReactNode) => <>{a} saved of {b}</>,
     buttons: (n: number) => many(n, 'button'), schedules: (n: number) => many(n, 'active schedule'),
@@ -74,7 +83,7 @@ export const en = {
   settings: {
     pages: { wallets: 'Wallets', categories: 'Categories', reminders: 'Reminders', data: 'Data', language: 'Language', about: 'About' },
     wallets: (n: number) => many(n, 'wallet'), categories: (out: number, income: number) => `${out} expense, ${income} income`,
-    evening: (time: string) => `Evening ${time}`, morning: (time: string) => `Morning ${time}`, off: 'Off',
+    evening: (time: string) => `Evening ${time}`, morning: (time: string) => `Morning ${time}`, due: (time: string) => `Due ${time}`, off: 'Off',
     data: 'Excel and backup', version: (v: string) => `Version ${v}`,
   },
   about: {
@@ -89,18 +98,23 @@ export const en = {
     licenses: 'Library licenses',
   },
   reminder: {
-    slots: { evening: 'Evening log reminder', morning: 'Morning budget alert' },
+    slots: { evening: 'Evening log reminder', morning: 'Morning budget alert', due: 'Debt and loan due dates' },
     changeTime: (name: string) => `Change time for ${name}`, whenOver: 'when a budget reaches 70%',
     blocked: 'Notifications are blocked', allow: 'Tap to allow', test: 'Test notification',
     testSent: 'A test notification will arrive in about 1 minute. You can close the app.',
     quiet: 'No budget has reached 70% yet, so no morning alert is scheduled.',
+    whenDue: 'the day before and on the day', dueQuiet: 'No unpaid debt or loan has an upcoming due date.',
     xiaomi: 'On Xiaomi/Redmi, turn on Autostart and set battery saver to No restrictions. Without these, reminders may not appear.',
     autostart: 'Autostart', battery: 'Battery saver', batterySub: 'On the app info page', hour: 'Hour', minute: 'Minute',
   },
   data: {
+    undo: 'Undo restore/import', undoSub: (d: string) => `Go back to the data before ${d}`, undoTitle: 'Undo the change?',
+    undoBody: (d: string) => `Data returns to how it was before ${d}. Anything recorded after that is lost.`, undone: 'Data returned',
+    auto: 'Automatic backup', autoWaiting: 'waiting for the first record', autoFailed: 'Could not save. Tap to choose the folder again.', autoRefused: 'That folder cannot be used',
+    autoHint: 'Automatic backup keeps the last 5 files, one per day, not encrypted. Pick a folder such as Documents/Seno; Android does not allow Download.',
     lastBackup: (date: string) => `Last saved ${date}`, remind: 'Backup reminder', days: (n: number) => `${n} days`,
     periods: { month: 'This month', year: 'This year', all: 'All' },
-    exportAll: 'Export all (ZIP)', allTime: 'All time', import: 'Import', template: 'Import template', backupTitle: 'Backup', backup: 'JSON backup',
+    exportAll: 'Export all (1 file)', allTime: 'All time', import: 'Import', template: 'Import template', backupTitle: 'Backup', backup: 'JSON backup',
     restore: 'Restore', overwrites: 'Replaces all data', sample: 'Load sample data', sampleTitle: 'Load sample data?',
     sampleBody: 'Current data will be replaced with sample data for trying the web preview.', sampleDone: 'Sample data loaded',
     saved: 'File saved', unreadable: 'Could not read the Excel file',
@@ -124,6 +138,7 @@ export const en = {
     weekday: 'Day', monthDay: 'Day of month (1-31)', resume: 'Resume', pause: 'Pause',
   },
   tx: {
+    fee: 'Fee',
     useGoal: 'Spend goal', edit: 'Edit transaction', new: 'New entry', removeDigit: 'Delete digit',
     amountLabel: (a: string) => `Amount ${a}`, dateLabel: (d: string) => `Date ${d}`,
     goalInWallet: (amount: string) => `This wallet holds ${amount} for the goal`,

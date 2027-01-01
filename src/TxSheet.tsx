@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useBack } from './back'
 import { CategoryPick } from './CategoryPick'
 import { ask } from './confirm'
-import { L, savedIn, short, spareSince, type Data } from '@seno/core'
+import { L, savedIn, short, spareSince, spendStatements, transferStatements, type Data } from '@seno/core'
 import { T } from './i18n'
 import { Calendar, day, relDay } from './date'
 import { remove, runAll, save, type Kind, type Tx } from './db'
@@ -44,6 +44,8 @@ export function TxSheet({ tx, use, data, close, refresh, removed }: Props) {
   const [v, setV] = useState(tx)
   // Saat mengubah "Pakai target", catatan tariknya sendiri tidak ikut mengurangi dana tersedia.
   const others = tx.id ? moves.filter(m => m.tx_id !== tx.id) : moves
+  const charge = tx.id ? data.txs.find(t => t.fee_of === tx.id) : undefined
+  const [fee, setFee] = useState(charge?.amount ?? 0)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const [picking, setPicking] = useState(false)
@@ -64,7 +66,7 @@ export function TxSheet({ tx, use, data, close, refresh, removed }: Props) {
     const settle = () => {
       full = Math.max(full, view.height)
       if (view.height < full - 120) open = true
-      else if (open) { open = false; note.current?.blur() }
+      else if (open) { open = false; (document.activeElement as HTMLElement | null)?.blur() }
     }
     const resize = () => { clearTimeout(timer); timer = window.setTimeout(settle, 300) }
     view.addEventListener('resize', resize)
@@ -86,21 +88,15 @@ export function TxSheet({ tx, use, data, close, refresh, removed }: Props) {
       // Sama seperti tombol Tarik: tanggal mundur tidak boleh mendahului setorannya.
       const spare = spareSince(others, use, v.wallet_id, v.date)
       if (v.amount > spare) return setError(spare > 0 ? T.target.max(rupiah(spare)) : T.target.emptyOn(day(v.date, true)))
-      const row = [v.amount, v.wallet_id, next.category_id, next.priority, next.note, v.date]
-      return act(() => runAll(tx.id ? [
-        { statement: 'UPDATE transactions SET amount=?,wallet_id=?,category_id=?,priority=?,note=?,date=? WHERE id=?', values: [...row, tx.id] },
-        { statement: 'UPDATE moves SET wallet_id=?,amount=?,date=? WHERE tx_id=?', values: [v.wallet_id, -v.amount, v.date, tx.id] },
-      ] : [
-        { statement: "INSERT INTO transactions(kind,amount,wallet_id,category_id,priority,note,date) VALUES('expense',?,?,?,?,?,?)", values: row },
-        { statement: 'INSERT INTO moves(target_id,wallet_id,amount,date,tx_id) VALUES(?,?,?,?,last_insert_rowid())', values: [use, v.wallet_id, -v.amount, v.date] },
-      ]))
+      return act(() => runAll(spendStatements({ ...next, id: tx.id }, use)))
     }
-    const lack = short(wallets, [next], v.id ? [tx] : [])
+    const charged = transfer && fee ? [{ kind: 'expense' as const, amount: fee, wallet_id: v.wallet_id, to_wallet_id: null }] : []
+    const lack = short(wallets, [next, ...charged], v.id ? [tx, ...charge ? [charge] : []] : [])
     if (lack) return setError(T.app.notEnough(lack.name))
-    act(() => save('transactions', next))
+    act(() => transfer || charge ? runAll(transferStatements(next, fee, charge?.category_id ?? null)) : save('transactions', next))
   }
   const del = async () => {
-    const lack = short(wallets, [], [tx])
+    const lack = short(wallets, [], [tx, ...charge ? [charge] : []])
     if (lack) return setError(T.tx.cantDelete(lack.name))
     if (await ask({ title: T.tx.deleteTitle, body: `${L.kind[tx.kind]} ${rupiah(tx.amount)}${T.common.separator}${day(tx.date, true)}`, action: T.common.delete, danger: true }))
       act(() => remove('transactions', tx.id!), 'transactions' + tx.id)
@@ -139,6 +135,11 @@ export function TxSheet({ tx, use, data, close, refresh, removed }: Props) {
         </Line> : <div className="line" key={v.kind}>
           <CategoryPick data={data} kind={v.kind as 'income' | 'expense'} value={v.category_id} onChange={category_id => set({ category_id })} />
         </div>}
+        {transfer && <Line label={T.tx.fee}>
+          <input className="note" inputMode="numeric" value={fee ? fmt.format(fee) : ''} placeholder="0" aria-label={T.tx.fee} enterKeyHint="done"
+            onChange={e => { setFee(Number(e.target.value.replace(/\D/g, '').slice(0, DIGITS))); setError('') }} onFocus={() => { setTyping(true); setPicking(false) }} onBlur={() => setTyping(false)}
+            onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); e.currentTarget.blur() } }} />
+        </Line>}
         {expense && <Line label={T.common.priority}>
           <div className="chips" role="group" aria-label={T.common.priority}>
             {(Object.keys(L.priority) as (keyof typeof L.priority)[]).map(p => <Chip key={p} on={v.priority === p} onClick={() => set({ priority: v.priority === p ? null : p })}>{L.priority[p]}</Chip>)}

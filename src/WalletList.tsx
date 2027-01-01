@@ -3,13 +3,13 @@ import { L, savedIn, type Data, type Wallet } from '@seno/core'
 import { T } from './i18n'
 import { Svg } from './icons'
 import { Collapse } from './motion'
-import { Row, Rp } from './ui'
+import { loadHidden, Mask, Row, Rp } from './ui'
 
 type Props = { data: Data; state: (key: string) => 'enter' | 'leave' | undefined; onEdit: (v: Partial<Wallet>) => void }
 
 export function WalletList({ data: { wallets, targets, moves }, state, onEdit }: Props) {
   const [open, setOpen] = useState(0)
-  return <>
+  return <Mask.Provider value={loadHidden()}>
     <div className="head"><h2>{T.home.available}</h2><button onClick={() => onEdit({ type: 'cash' })}>{T.common.add}</button></div>
     <div className="list">{wallets.map(w => <div key={w.id} className="wallet">
       <Row state={state('wallets' + w.id)} title={w.name} sub={L.walletType[w.type]} value={<Rp n={w.balance - w.saved} />} onClick={() => onEdit(w)} />
@@ -22,5 +22,5 @@ export function WalletList({ data: { wallets, targets, moves }, state, onEdit }:
         </dl></Collapse>
       </>}
     </div>)}</div>
-  </>
+  </Mask.Provider>
 }

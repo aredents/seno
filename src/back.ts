@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react'
 
 const layers: (() => void)[] = []
 let armed = 0
+export const gate = { locked: false }
 
 // Selama `active`, kembali memanggil `close`. Yang aktif paling akhir ditutup lebih dulu.
 export function useBack(active: boolean, close: () => void) {
@@ -18,6 +19,7 @@ export function useBack(active: boolean, close: () => void) {
 }
 
 export const listenBack = (warn: () => void) => App.addListener('backButton', () => {
+  if (gate.locked) { App.minimizeApp(); return }
   const top = layers.at(-1)
   if (top) { armed = 0; top() }
   else if (Date.now() - armed < 2000) App.exitApp()

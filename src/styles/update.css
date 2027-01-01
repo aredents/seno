@@ -1,0 +1,16 @@
+/* Pembaruan: kartu Beranda dan bagian di Tentang */
+.notice{margin-bottom:12px;padding:16px;background:var(--card);border:1px solid var(--line);border-top-color:var(--edge);border-radius:var(--radius-lg)}
+.offer{display:grid;grid-template-columns:minmax(0,1fr);justify-items:start;gap:8px}
+.offer h3{font-size:15px;font-weight:600}
+.offer ul{padding-left:18px;color:var(--muted);font-size:13px}
+.offer li+li{margin-top:2px}
+.offer>p{font-size:13px}
+.offer>div{display:flex;flex-wrap:wrap;gap:8px}
+.offer button,.offer a.primary,.update>button{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border:1px solid var(--line);border-radius:999px;color:var(--text);text-decoration:none}
+.offer button.primary,.offer a.primary{background:var(--text);border-color:transparent;color:var(--bg);font-weight:600}
+.offer .link{display:inline-flex;align-items:center;min-height:44px;color:var(--text)}
+.update{margin-top:16px;display:grid;grid-template-columns:minmax(0,1fr);justify-items:start;gap:8px}
+.update>.offer{justify-self:stretch;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.about .update p{margin:0}
+.update>span{margin-top:8px;font-size:13px;color:var(--muted)}
+.update>.seg{justify-self:stretch}

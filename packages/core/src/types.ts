@@ -11,6 +11,9 @@ export type Payment = { id: number; debt_id: number; amount: number; wallet_id: 
 export type Category = { id: number; name: string; kind: 'income' | 'expense'; icon?: string | null }
 export type Tx = { id?: number; kind: Kind; amount: number; wallet_id: number; to_wallet_id: number | null; category_id: number | null; priority: string | null; note: string; date: string }
 
-export type Data = { wallets: Wallet[]; categories: Category[]; txs: Required<Tx>[]; targets: Target[]; moves: Move[]; budgets: Budget[]; rules: Rule[]; debts: Debt[]; payments: Payment[] }
+// fee_of = id transfer yang dikenai biaya ini.
+export type Saved = Required<Tx> & { fee_of?: number | null }
+
+export type Data = { wallets: Wallet[]; categories: Category[]; txs: Saved[]; targets: Target[]; moves: Move[]; budgets: Budget[]; rules: Rule[]; debts: Debt[]; payments: Payment[] }
 
 export type Statement = { statement: string; values: unknown[] }

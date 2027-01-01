@@ -1,27 +1,52 @@
 import { T } from './i18n'
-import { useEffect, useRef, type CSSProperties, type FormEvent, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, type CSSProperties, type FormEvent, type ReactNode } from 'react'
 import { Icon, Svg } from './icons'
 
 export const fmt = new Intl.NumberFormat('id-ID')
 export const today = () => new Date().toLocaleDateString('sv')
 // Teks biasa untuk pesan dan konfirmasi.
 export const rupiah = (n: number) => 'Rp' + fmt.format(n)
-// Untuk tampilan: "Rp" kecil dan redup di depan angka.
-export const Rp = ({ n, sign = '' }: { n: number; sign?: string }) => <>{sign}<em className="rp">Rp</em>{fmt.format(n)}</>
+// Sembunyikan saldo: hanya bagian yang dibungkus <Mask.Provider> yang tertutup.
+export const Mask = createContext(false)
+export const loadHidden = () => localStorage.getItem('seno.hide') === '1'
+export const storeHidden = (on: boolean) => localStorage.setItem('seno.hide', on ? '1' : '0')
+const DOTS = '••••••'
 
-// Nominal bergulir per digit ala mesin gacha: naik kalau digit membesar, turun kalau mengecil.
-// Kunci dihitung dari kanan supaya satuan tetap satuan saat panjang angka berubah.
-export function Roll({ n, sign = '' }: { n: number; sign?: string }) {
+// Untuk tampilan: "Rp" kecil dan redup di depan angka.
+export const Rp = ({ n, sign = '' }: { n: number; sign?: string }) => {
+  const hide = useContext(Mask)
+  return <>{hide ? '' : sign}<em className="rp">Rp</em>{hide ? DOTS : fmt.format(n)}</>
+}
+
+// Satu gulungan slot: angka acak berputar cepat lalu mendarat di `c`. Makin ke kanan makin lama berhenti.
+function Digit({ c, n, order, spin }: { c: string; n: number; order: number; spin: boolean }) {
+  const strip = useRef<HTMLSpanElement>(null)
+  const reel = useMemo(() => [c, ...Array.from({ length: 9 + order * 2 }, () => String(Math.floor(Math.random() * 10)))], [c, n])
+  useLayoutEffect(() => {
+    if (!spin || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const run = strip.current!.animate([{ transform: `translateY(-${(reel.length - 1) * 100}%)` }, { transform: 'translateY(0)' }],
+      { duration: 320 + order * 80, easing: 'cubic-bezier(.25,.6,.3,1)' })
+    return () => run.cancel()
+  }, [reel])
+  return <span className="digit">
+    <span>{c}</span>
+    <span aria-hidden="true"><span ref={strip}>{reel.map((d, i) => <span key={i}>{d}</span>)}</span></span>
+  </span>
+}
+
+// Nominal ala mesin slot. Tidak berputar saat pertama tampil, atau selama `still` (grafik sedang digeser).
+export function Roll({ n, sign = '', still }: { n: number; sign?: string; still?: boolean }) {
+  const hide = useContext(Mask)
+  const first = useRef(n), moved = useRef(false)
+  if (n !== first.current) moved.current = true
+  if (hide) return <><em className="rp">Rp</em>{DOTS}</>
   const chars = [...fmt.format(n)]
-  return <>{sign}<em className="rp">Rp</em>{chars.map((c, i) => {
+  let order = 0
+  return <><span className="sr">{sign}Rp {fmt.format(n)}</span><span aria-hidden="true">{sign}<em className="rp">Rp</em>{chars.map((c, i) => {
+    // Kunci dihitung dari kanan supaya satuan tetap satuan saat panjang angka berubah.
     const pos = chars.length - i
-    return c < '0' || c > '9' ? <span key={'s' + pos}>{c}</span> : <span className="digit" key={pos}>
-      <span>{c}</span>
-      <span aria-hidden="true"><span style={{ transform: `translateY(${-Number(c) * 100}%)`, transitionDelay: `${Math.min(pos, 8) * 25}ms` }}>
-        {[...'0123456789'].map(d => <span key={d}>{d}</span>)}
-      </span></span>
-    </span>
-  })}</>
+    return c < '0' || c > '9' ? <span key={'s' + pos}>{c}</span> : <Digit key={pos} c={c} n={n} order={Math.min(order++, 8)} spin={moved.current && !still} />
+  })}</span></>
 }
 
 // Pil dengan penanda yang bergeser, sama seperti nav.

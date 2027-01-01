@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { dueStatements } from '@seno/core'
+import { flushAutoBackup, queueAutoBackup } from './autoBackup'
 import { trackBackup } from './backupState'
 import { load, runAll } from './db'
 import { T } from './i18n'
@@ -47,11 +48,13 @@ export function useStore() {
     if (now !== before) { current.current = now; setMonth(m => m === before ? now : m) }
     // Pengingat dihitung ulang tiap data berubah. Gagal di sini tidak boleh mengganggu pencatatan.
     syncReminders(next).catch(e => console.warn(e))
+    queueAutoBackup(next)
     setTimeout(() => setFresh([]), 400)
   }, e => setError(String(e?.message ?? e)))
   useEffect(() => {
     refresh()
-    const resume = () => { if (!document.hidden) refresh() }
+    // Ditinggalkan: backup yang masih menunggu langsung ditulis.
+    const resume = () => { if (document.hidden) flushAutoBackup(); else refresh() }
     document.addEventListener('visibilitychange', resume)
     return () => document.removeEventListener('visibilitychange', resume)
   }, [])

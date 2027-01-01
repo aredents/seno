@@ -1,0 +1,9 @@
+/* Beranda: satu panel, selebihnya baris dan garis tipis */
+main{padding-inline:20px}
+.hero{margin-top:28px;padding:22px 20px 14px;border-radius:14px;background:var(--card)}
+.hero .amount{font-size:40px;font-weight:600;letter-spacing:-.04em;line-height:1.2;overflow-wrap:anywhere}
+.hero .amount em.rp{font-size:18px}
+.home .head{margin-top:20px}
+.home .rows,.home .list{background:none;border:0;border-radius:0}
+.home dl{padding-inline:0}
+button.item:active,.meter:active{background:rgba(255,255,255,.04)}

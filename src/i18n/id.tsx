@@ -20,6 +20,8 @@ export const id: Text = {
     transferRoute: (a, b) => `${a} ke ${b}`,
   },
   home: {
+    dueWeek: 'Jatuh tempo 7 hari ini', overdue: 'Terlambat', dueToday: 'Hari ini', dueTomorrow: 'Besok',
+    autoFailed: 'Backup otomatis gagal', autoFix: 'Pilih foldernya lagi',
     neverBackedUp: 'Data belum di-backup', backupOld: n => `Belum backup ${n} hari`, backupNow: 'Simpan salinannya',
     delayed: name => `${name} belum tercatat`, short: (wallet, n) => <>{wallet} kurang {n}</>, since: date => `sejak ${date}`, moreDelayed: n => `+${n} lainnya`,
     available: 'Bisa dipakai', incomeMonth: 'Masuk bulan ini', expenseMonth: 'Keluar bulan ini',
@@ -39,6 +41,8 @@ export const id: Text = {
     range: { '1': '1B', '3': '3B', '12': '1T' }, cashFlow: 'Arus Kas', noFlow: 'Tidak ada transaksi dalam 6 bulan ini.', withGoals: (n: import("react").ReactNode) => <>Termasuk dana target {n}</>, noExpense: 'Belum ada pengeluaran.',
     monthSummary: (month, income, expense) => `${month}, masuk ${income}, keluar ${expense}`,
     net: 'Selisih',
+    byCategory: 'Per kategori', vs: m => `vs ${m}`, vsUntil: (m, d) => `vs ${m}, s.d. tgl ${d}`,
+    isNew: 'Tidak ada bulan lalu', same: 'Sama seperti bulan lalu', noCategory: 'Tanpa kategori', hideBalance: 'Sembunyikan saldo', showBalance: 'Tampilkan saldo',
   },
   budget: {
     title: 'Budget', over: 'Lewat budget', left: 'Sisa budget',
@@ -60,9 +64,14 @@ export const id: Text = {
     deleteMove: { in: 'Hapus setoran ini?', out: 'Hapus tarikan ini?' },
     deleteTitle: name => `Hapus target ${name}?`, deleteBody: 'Dananya kembali bisa dipakai.',
   },
+  recap: {
+    title: 'Rekap bulanan', summary: 'Ringkasan', count: 'Jumlah transaksi', daily: 'Rata-rata pengeluaran harian', biggest: 'Pengeluaran terbesar',
+    budget: (over, all) => over ? `${over} dari ${all} lewat` : all === 1 ? 'Aman' : `Semua ${all} aman`,
+    saved: 'Ditabung ke target', others: 'Kategori lain', save: 'Simpan sebagai gambar', done: 'Gambar tersimpan', empty: 'Belum ada catatan di bulan ini.',
+  },
   more: {
     delayed: n => `${n} tertunda`,
-    pages: { budget: 'Budget', target: 'Target', shortcut: 'Shortcut', auto: 'Otomatis', debt: 'Utang & Piutang' },
+    pages: { recap: 'Rekap bulanan', budget: 'Budget', target: 'Target', shortcut: 'Shortcut', auto: 'Otomatis', debt: 'Utang & Piutang' },
     budgetOver: a => <>Lewat {a} bulan ini</>, budgetLeft: a => <>Sisa {a} bulan ini</>,
     saved: (a, b) => <>Terkumpul {a} dari {b}</>,
     buttons: n => `${n} tombol`, schedules: n => `${n} jadwal aktif`,
@@ -71,7 +80,7 @@ export const id: Text = {
   settings: {
     pages: { wallets: 'Dompet', categories: 'Kategori', reminders: 'Pengingat', data: 'Data', language: 'Bahasa', about: 'Tentang' },
     wallets: n => `${n} dompet`, categories: (out, income) => `${out} keluar, ${income} masuk`,
-    evening: time => `Malam ${time}`, morning: time => `Pagi ${time}`, off: 'Mati',
+    evening: time => `Malam ${time}`, morning: time => `Pagi ${time}`, due: time => `Tenggat ${time}`, off: 'Mati',
     data: 'Excel dan backup', version: v => `Versi ${v}`,
   },
   about: {
@@ -86,18 +95,23 @@ export const id: Text = {
     licenses: 'Lisensi pustaka',
   },
   reminder: {
-    slots: { evening: 'Catat tiap malam', morning: 'Budget tiap pagi' },
+    slots: { evening: 'Catat tiap malam', morning: 'Budget tiap pagi', due: 'Jatuh tempo utang piutang' },
     changeTime: name => `Ubah jam ${name}`, whenOver: 'kalau sudah 70% ke atas',
     blocked: 'Notifikasi diblokir', allow: 'Ketuk untuk mengizinkan', test: 'Tes notifikasi',
     testSent: 'Notifikasi tes muncul sekitar 1 menit lagi. Boleh tutup aplikasinya.',
     quiet: 'Belum ada budget yang mencapai 70%, jadi pagi belum dijadwalkan.',
+    whenDue: 'H-1 dan hari H', dueQuiet: 'Belum ada utang atau piutang dengan tenggat mendatang.',
     xiaomi: 'Di Xiaomi/Redmi, nyalakan Autostart dan atur penghemat baterai ke Tanpa batasan. Tanpa itu pengingat bisa tidak muncul.',
     autostart: 'Autostart', battery: 'Penghemat baterai', batterySub: 'Di halaman info aplikasi', hour: 'Jam', minute: 'Menit',
   },
   data: {
+    undo: 'Batalkan restore/import', undoSub: (d: string) => `Kembali ke data sebelum ${d}`, undoTitle: 'Batalkan perubahan?',
+    undoBody: (d: string) => `Data kembali seperti sebelum ${d}. Catatan yang dibuat sesudahnya ikut hilang.`, undone: 'Data dikembalikan',
+    auto: 'Backup otomatis', autoWaiting: 'menunggu catatan pertama', autoFailed: 'Gagal menyimpan. Ketuk untuk memilih folder lagi.', autoRefused: 'Folder itu tidak bisa dipakai',
+    autoHint: 'Backup otomatis menyimpan 5 file terakhir, satu per hari, tanpa enkripsi. Pilih mis. Documents/Seno; folder Download ditolak Android.',
     lastBackup: date => `Terakhir ${date}`, remind: 'Ingatkan backup', days: n => `${n} hari`,
     periods: { month: 'Bulan ini', year: 'Tahun ini', all: 'Semua' },
-    exportAll: 'Export semua (ZIP)', allTime: 'Semua waktu', import: 'Import', template: 'Template import', backupTitle: 'Backup', backup: 'Backup JSON',
+    exportAll: 'Export semua (1 file)', allTime: 'Semua waktu', import: 'Import', template: 'Template import', backupTitle: 'Backup', backup: 'Backup JSON',
     restore: 'Restore', overwrites: 'Menimpa semua data', sample: 'Muat data contoh', sampleTitle: 'Muat data contoh?',
     sampleBody: 'Data sekarang akan diganti dengan data contoh untuk mencoba pratinjau web.', sampleDone: 'Data contoh dimuat',
     saved: 'File tersimpan', unreadable: 'File Excel tidak bisa dibaca',
@@ -120,6 +134,7 @@ export const id: Text = {
     weekday: 'Hari', monthDay: 'Tanggal (1-31)', resume: 'Lanjutkan', pause: 'Jeda',
   },
   tx: {
+    fee: 'Biaya',
     useGoal: 'Pakai target', edit: 'Ubah transaksi', new: 'Catat', removeDigit: 'Hapus angka',
     amountLabel: a => `Nominal ${a}`, dateLabel: d => `Tanggal ${d}`,
     goalInWallet: amount => `Dana target di dompet ini ${amount}`,

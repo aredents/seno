@@ -1,0 +1,7 @@
+/* Pengaturan dan pegangan sheet */
+.settings .list{background:none;border:0;border-radius:0}
+.settings .list>*{border-top:1px solid var(--line)}
+.settings .row,.settings dl{padding-inline:0}
+.settings .wallet .row{border:0}
+.settings .head{margin-top:28px}
+.sheet:not(.entry)::before{content:'';justify-self:center;width:36px;height:4px;border-radius:2px;background:var(--high)}

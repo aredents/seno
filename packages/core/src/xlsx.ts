@@ -12,11 +12,11 @@ export type Chart = {
   cats: { ref: Ref; values: string[] }
   series: { name: string; ref: Ref; values: number[]; color: string }[]
   colors?: string[] // warna per potongan donat
-  at: { col: number; row: number }
-  width: number
-  height: number // piksel
+  // Sudut kiri atas dan kanan bawah, menempel ke kisi sel.
+  from: { col: number; row: number }
+  to: { col: number; row: number }
 }
-export type Extras = { charts: Chart[]; formulas: Record<string, string>; breaks?: number[] } // breaks: ganti halaman cetak
+export type Extras = { charts: Chart[]; formulas: Record<string, string>; onePage?: boolean } // onePage: cetak pas satu halaman
 
 const esc = (s: string) => s.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g, '')
   .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
@@ -63,6 +63,9 @@ function series(chart: Chart, i: number) {
     + `<c:cat>${strings(chart.cats.ref, chart.cats.values)}</c:cat><c:val>${numbers(s.ref, s.values)}</c:val>${isLine ? '<c:smooth val="0"/>' : ''}</c:ser>`
 }
 
+// Angka sumbu disingkat (500K, 1.5M) supaya grafik kecil tetap terbaca.
+const SHORT = '[>=1000000]#,##0.0,,"M";[>=1000]#,##0,"K";#,##0'
+
 export function chartXml(chart: Chart) {
   const all = chart.series.map((_, i) => series(chart, i)).join('')
   const flat = chart.type === 'bar' // batang mendatar: urutan pertama di atas
@@ -74,7 +77,7 @@ export function chartXml(chart: Chart) {
       : `<c:barChart><c:barDir val="${flat ? 'bar' : 'col'}"/><c:grouping val="${chart.stacked ? 'stacked' : 'clustered'}"/><c:varyColors val="0"/>${all}${chart.labels ? valueLabels(false) : ''}<c:gapWidth val="60"/>${chart.stacked ? '<c:overlap val="100"/>' : ''}${axes}</c:barChart>`
   const axis = (tag: 'catAx' | 'valAx', id: number, pos: string, cross: number, extra: string, reverse = false, crosses = 'autoZero') =>
     `<c:${tag}><c:axId val="${id}"/><c:scaling><c:orientation val="${reverse ? 'maxMin' : 'minMax'}"/></c:scaling><c:delete val="0"/><c:axPos val="${pos}"/>`
-    + (tag === 'valAx' ? `<c:majorGridlines><c:spPr>${line('E6E7EA')}</c:spPr></c:majorGridlines><c:numFmt formatCode="#,##0" sourceLinked="0"/>` : '')
+    + (tag === 'valAx' ? `<c:majorGridlines><c:spPr>${line('E6E7EA')}</c:spPr></c:majorGridlines><c:numFmt formatCode="${esc(SHORT)}" sourceLinked="0"/>` : '')
     + `<c:majorTickMark val="none"/><c:minorTickMark val="none"/><c:tickLblPos val="${tag === 'catAx' ? 'low' : 'nextTo'}"/>`
     + `<c:spPr>${tag === 'catAx' ? line('BFC2C8') : '<a:ln><a:noFill/></a:ln>'}</c:spPr>${font(900, '6B6F7A')}<c:crossAx val="${cross}"/><c:crosses val="${crosses}"/>${extra}</c:${tag}>`
   const axisXml = chart.type === 'doughnut' ? ''
@@ -88,10 +91,13 @@ export function chartXml(chart: Chart) {
 }
 
 const EMU = 9525 // per piksel
+const GAP = 6 // jarak antar grafik yang bersebelahan
+const corner = (tag: 'from' | 'to', { col, row }: { col: number; row: number }, offset = 0) =>
+  `<xdr:${tag}><xdr:col>${col}</xdr:col><xdr:colOff>${offset * EMU}</xdr:colOff><xdr:row>${row}</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:${tag}>`
 export const drawingXml = (charts: Chart[]) => `${HEADER}<xdr:wsDr xmlns:xdr="${NS.xdr}" xmlns:a="${NS.a}" xmlns:r="${NS.r}" xmlns:c="${NS.c}">${charts.map((c, i) =>
-  `<xdr:oneCellAnchor><xdr:from><xdr:col>${c.at.col}</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>${c.at.row}</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:from><xdr:ext cx="${c.width * EMU}" cy="${c.height * EMU}"/>`
+  `<xdr:twoCellAnchor editAs="oneCell">${corner('from', c.from, c.from.col ? GAP : 0)}${corner('to', c.to)}`
   + `<xdr:graphicFrame macro=""><xdr:nvGraphicFramePr><xdr:cNvPr id="${i + 2}" name="Chart ${i + 1}" descr="${esc(c.title)}"/><xdr:cNvGraphicFramePr/></xdr:nvGraphicFramePr><xdr:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/></xdr:xfrm>`
-  + `<a:graphic><a:graphicData uri="${NS.c}"><c:chart r:id="rId${i + 1}"/></a:graphicData></a:graphic></xdr:graphicFrame><xdr:clientData/></xdr:oneCellAnchor>`).join('')}</xdr:wsDr>`
+  + `<a:graphic><a:graphicData uri="${NS.c}"><c:chart r:id="rId${i + 1}"/></a:graphicData></a:graphic></xdr:graphicFrame><xdr:clientData/></xdr:twoCellAnchor>`).join('')}</xdr:wsDr>`
 
 const relations = (items: [id: string, type: string, target: string][]) =>
   `${HEADER}<Relationships xmlns="${NS.rels}">${items.map(([id, type, target]) => `<Relationship Id="${id}" Type="${NS.r}/${type}" Target="${target}"/>`).join('')}</Relationships>`
@@ -119,11 +125,11 @@ export function finishBook(book: Uint8Array, extras: Extras[]): Uint8Array {
     let xml = read(path)
     for (const [cell, formula] of Object.entries(extra.formulas))
       xml = swap(xml, new RegExp(`<c r="${cell}"[^>]*>(?=<v>)`), m => `${m}<f>${esc(formula)}</f>`)
-    // Cetak atau PDF: mendatar, selebar satu halaman.
+    // Cetak atau PDF: mendatar, selebar satu halaman. Dashboard juga setinggi satu halaman.
     xml = swap(xml, /<dimension /, m => `<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>${m}`)
-    xml = swap(xml, /<pageSetup [^>]*?(?=\/>)/, m => `${m} fitToWidth="1" fitToHeight="0"`)
-    const breaks = extra.breaks ?? []
-    if (breaks.length) xml = swap(xml, /<pageSetup [^>]*\/>/, m => `${m}<rowBreaks count="${breaks.length}" manualBreakCount="${breaks.length}">${breaks.map(row => `<brk id="${row}" max="16383" man="1"/>`).join('')}</rowBreaks>`)
+    xml = swap(xml, /<pageSetup [^>]*?(?=\/>)/, m => `${m} fitToWidth="1" fitToHeight="${extra.onePage ? 1 : 0}"`)
+    if (extra.onePage) xml = swap(xml, /<pageMargins [^>]*\/>/, () =>
+      '<printOptions horizontalCentered="1"/><pageMargins left="0.25" right="0.25" top="0.3" bottom="0.3" header="0" footer="0"/>')
     if (extra.charts.length) {
       const n = ++drawings
       const own = extra.charts.map(chart => {
@@ -143,6 +149,3 @@ export function finishBook(book: Uint8Array, extras: Extras[]): Uint8Array {
   if (types.length) write('[Content_Types].xml', swap(read('[Content_Types].xml'), '</Types>', m => types.join('') + m))
   return zipSync(files)
 }
-
-// Isi .xlsx sudah terkompresi, jadi ZIP hanya membungkus.
-export const bundle = (files: Record<string, Uint8Array>) => zipSync(files, { level: 0 })

@@ -1,11 +1,12 @@
 // Tab Lainnya: satu baris ringkasan per fitur, masing-masing membuka sub-halaman.
 import type { ReactNode } from 'react'
-import { budgetRows, budgetTone, delayedRules, paidOf, savedIn, type Data } from '@seno/core'
+import { budgetRows, budgetTone, delayedRules, recapMonth, paidOf, savedIn, type Data } from '@seno/core'
 import { Svg } from './icons'
 import { Rp, today } from './ui'
 import { T } from './i18n'
+import { monthName } from './date'
 
-export type Page = 'budget' | 'target' | 'shortcut' | 'auto' | 'debt'
+export type Page = 'budget' | 'target' | 'shortcut' | 'auto' | 'debt' | 'recap'
 
 export const Door = ({ title, info, tone, onClick }: { title: string; info: ReactNode; tone?: string; onClick: () => void }) =>
   <button type="button" className={tone ? `door ${tone}` : 'door'} onClick={onClick}>
@@ -29,6 +30,7 @@ export function More({ data, open }: { data: Data; open: (page: Page) => void })
   const owe = rest('owe'), lend = rest('lend')
 
   return <div className="more">
+    <Door title={T.more.pages.recap} info={monthName(recapMonth(today()))} onClick={() => open('recap')} />
     <Door title={T.more.pages.budget} tone={limit ? budgetTone(spent, limit) : undefined} onClick={() => open('budget')}
       info={!limit ? T.common.none : (spent > limit ? T.more.budgetOver : T.more.budgetLeft)(<Rp n={Math.abs(limit - spent)} />)} />
     <Door title={T.more.pages.target} onClick={() => open('target')}

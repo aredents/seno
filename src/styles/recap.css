@@ -1,0 +1,2 @@
+.recap{display:grid;gap:12px}
+.recap canvas{width:100%;border:1px solid var(--line);border-radius:var(--radius-lg)}

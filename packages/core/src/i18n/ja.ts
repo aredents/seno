@@ -14,7 +14,7 @@ export const ja: Messages = {
   },
   noCategory: '未分類',
   defaults: {
-    expense: ['食費', '交通費', '買い物', '固定費', '健康', '娯楽', 'その他'],
+    expense: ['食費', '交通費', '買い物', '固定費', '健康', '娯楽', 'その他', '手数料'],
     income: ['給料', 'ボーナス', 'その他'],
     wallets: ['現金', '銀行', '電子マネー'],
   },
@@ -29,7 +29,7 @@ export const ja: Messages = {
     shortMonth: (month, year) => `${year ? year + '年' : ''}${month + 1}月`,
   },
   excel: {
-    sheets: { summary: 'まとめ', tx: '取引', wallets: '財布', targets: '貯金目標', budgets: '予算', rules: '定期', debts: '貸し借り', options: '選択肢', payments: '返済記録', activity: '入出金' },
+    sheets: { dashboard: 'ダッシュボード', flow: '収支の流れ', tx: '取引', wallets: '財布', targets: '貯金目標', budgets: '予算', rules: '定期', debts: '貸し借り', options: '選択肢', payments: '返済記録', activity: '入出金' },
     txHeaders: ['日付', '種類', '金額', '財布', '振替先', 'カテゴリ', '優先度', 'メモ'],
     optionHeaders: ['種類', '財布', '支出カテゴリ', '収入カテゴリ', '優先度'],
     period: '期間', all: '全期間', net: '収支', balanceNow: '現在の総残高',
@@ -40,7 +40,7 @@ export const ja: Messages = {
     ruleHeaders: ['名前', '種類', '金額', '財布', '繰り返し', '次回'],
     every: { day: '毎日', week: '毎週', month: '毎月' }, shortcut: 'ショートカット',
     debtHeaders: ['名前', '種類', '金額', '返済済み', '残り', '財布', '日付', '期限'],
-    files: { tx: '取引', debts: '貸し借り', budgets: '予算', targets: '貯金目標' },
+    files: { tx: '取引', debts: '貸し借り', budgets: '予算', targets: '貯金目標', all: '全体' },
     month: '月', balance: '残高', noData: 'データはまだありません',
     cashFlow: '収支の流れ', balanceTrend: '総残高', paidVsLeft: '返済済みと残り', byPerson: '相手別',
     limitVsSpent: month => `${month}の上限と使用額`, budgetByMonth: '月ごとの予算',
@@ -48,6 +48,9 @@ export const ja: Messages = {
     paymentHeaders: ['日付', '名前', '種類', '金額', '財布'],
     activityHeaders: ['日付', '目標', '財布', '種類', '金額'],
     owe: '借金', lend: '貸付',
+    more: n => `ほか${n}件`,
+    lastMonths: n => `直近${n}か月`,
+    share: '割合', used: '使用率', budgetUsed: '予算の使用率', debtLeft: '借金の残り', loanLeft: '貸付の残り', paidBack: '返済した額', received: '返済された額',
   },
   import: {
     notTemplate: 'Senoのテンプレートではありません',
@@ -70,6 +73,8 @@ export const ja: Messages = {
     eveningTitle: '今日の記録はしましたか？', eveningBody: '忘れないうちに今日の支出を記録しましょう。',
     over: '予算を超えました', full: '予算を使い切りました',
     reached: percent => `予算の${percent}%に達しました`,
+    dueToday: '今日が期限です', dueTomorrow: '明日が期限です', tomorrow: '明日',
+    dueItem: { owe: name => `${name}への返済`, lend: name => `${name}からの受取` },
     list: (items, rest) => items.join('、') + (rest > 0 ? `、ほか${rest}件` : ''),
   },
 }

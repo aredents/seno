@@ -1,0 +1,15 @@
+/* Seg: pil dengan penanda bergeser */
+.seg{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;padding:3px;border:1px solid var(--line);border-radius:999px;background:var(--card)}
+.seg::before{content:'';position:absolute;top:3px;bottom:3px;left:3px;width:calc((100% - 6px)/var(--n));border-radius:999px;background:var(--high);transform:translateX(calc(var(--i)*100%));transition:transform 250ms var(--ease)}
+.seg button{position:relative;z-index:1;border:0;border-radius:999px;min-height:44px;color:var(--muted)}
+.seg [aria-pressed=true]{color:var(--text)}
+
+/* Garis saldo */
+.trend{position:relative;margin:8px 6px 0 0}
+.trend.scrub{touch-action:pan-y;margin-top:14px}
+.trend svg{display:block;width:100%;height:100%;overflow:visible}
+.trend path{fill:none;stroke:var(--text);stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.trend .cursor{stroke:var(--muted);stroke-width:1}
+.trend i{position:absolute;width:7px;height:7px;margin:-3.5px;border-radius:50%;background:var(--text);box-shadow:0 0 0 4.5px var(--card),0 0 0 5.5px rgba(242,242,243,.25);animation:fade-in 250ms var(--ease) 400ms backwards}
+.wipe{animation:wipe 500ms var(--ease)}
+@keyframes wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}

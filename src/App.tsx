@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
-import { Icon, iconOf, Svg } from './icons'
+import { iconOf, Svg } from './icons'
 import { DataTab } from './DataTab'
 import { Reminders } from './Reminder'
-import { debtEntries, L, localizeStatements, NO_FIND, savedIn, short, type Data, type DebtEntry, type Find, type Lang } from '@seno/core'
+import { debtEntries, L, lang, localizeStatements, NO_FIND, recapMonth, savedIn, short, type Data, type DebtEntry, type Find, type Lang } from '@seno/core'
 import { storeLang, T } from './i18n'
 import { TxSheet } from './TxSheet'
 import { Row, Rp, Seg, today, rupiah } from './ui'
@@ -18,13 +18,19 @@ import { listenBack, useBack } from './back'
 import { More, type Page } from './More'
 import { About, CategoryGrid, Languages, SettingsMenu, type Setting } from './Settings'
 import { DebtSheet, DebtView } from './Debt'
-import { newRule, ruleName, RuleSheet, RulesView } from './Rules'
+import { newRule, RuleSheet, RulesView } from './Rules'
+import { RecapView } from './Recap'
+import { Shortcuts } from './Shortcuts'
 import { save, remove, runAll, type Rule, type Category, type Tx } from './db'
 
 import { Dock, type Tab } from './Dock'
 import { Editor, type Edit } from './Editor'
+import { nameShortcut, onAddShortcut } from './device'
+import { startUpdates } from './updater'
 import { useStore } from './useStore'
 import { WalletList } from './WalletList'
+
+const newExpense = (wallet_id: number): Edit => ({ t: 'tx', v: { kind: 'expense', amount: 0, wallet_id, to_wallet_id: null, category_id: null, priority: null, note: '', date: today() } })
 
 export function App() {
   const tapped = useRef(false)
@@ -43,6 +49,17 @@ export function App() {
   const [find, setFind] = useState<Find>()
   // Hanya untuk menggambar ulang; teksnya sendiri dibaca dari kamus aktif.
   const [, setLanguage] = useState<Lang>()
+  const [wantAdd, setWantAdd] = useState(false)
+  useEffect(() => onAddShortcut(() => setWantAdd(true)), [])
+  useEffect(startUpdates, [])
+  useEffect(nameShortcut, [lang])
+  // Pintasan ikon: tunggu data siap; lembar yang sedang diisi tidak ditimpa.
+  useEffect(() => {
+    if (!wantAdd || !data?.wallets.length) return
+    setWantAdd(false)
+    setPicking(false)
+    setEdit(e => e ?? newExpense(data.wallets[0]!.id))
+  }, [wantAdd, data])
   useEffect(() => {
     let timer = 0
     const listener = listenBack(() => { setExiting(true); clearTimeout(timer); timer = window.setTimeout(() => setExiting(false), 2000) })
@@ -84,7 +101,7 @@ export function App() {
   const wName = (id: number | null) => wallets.find(w => w.id === id)?.name ?? ''
   const shown = txs.filter(t => t.date.startsWith(month))
   const debts = debtEntries(data)
-  const addTx = () => setEdit({ t: 'tx', v: { kind: 'expense', amount: 0, wallet_id: wallets[0]!.id, to_wallet_id: null, category_id: null, priority: null, note: '', date: today() } })
+  const addTx = () => setEdit(newExpense(wallets[0]!.id))
 
   const txRow = (t: Data['txs'][number], dated?: boolean) => {
     const category = categories.find(c => c.id === t.category_id)
@@ -93,7 +110,11 @@ export function App() {
       title={t.kind === 'transfer' ? L.kind.transfer : category?.name ?? L.noCategory}
       sub={[dated && day(t.date), t.kind === 'transfer' ? T.app.transferRoute(wName(t.wallet_id), wName(t.to_wallet_id)) : wName(t.wallet_id), t.priority && L.priority[t.priority as keyof typeof L.priority], t.note].filter(Boolean).join(T.common.separator)}
       value={<Rp n={t.amount} sign={t.kind === 'income' ? '+' : t.kind === 'expense' ? '−' : ''} />}
-      tone={t.kind === 'income' ? 'in' : t.kind === 'transfer' ? 'aside' : undefined} onClick={() => setEdit({ t: 'tx', v: t, use: moves.find(m => m.tx_id === t.id)?.target_id })} />
+      tone={t.kind === 'income' ? 'in' : t.kind === 'transfer' ? 'aside' : undefined} onClick={() => {
+        // Biaya admin diubah lewat transfernya.
+        const v = txs.find(x => x.id === t.fee_of) ?? t
+        setEdit({ t: 'tx', v, use: moves.find(m => m.tx_id === v.id)?.target_id })
+      }} />
   }
   // Baris utang piutang di Catatan: redup seperti transfer karena bukan masuk atau keluar.
   const debtRow = (e: DebtEntry) => <Row key={e.key} state={state(e.key)}
@@ -104,10 +125,11 @@ export function App() {
   const entryRow = (e: Entry) => isDebt(e) ? debtRow(e) : txRow(e)
   const go = (next: Tab, m?: string) => { if (m) setMonth(m); setSub(undefined); setFind(undefined); setTab(next); window.scrollTo(0, 0) }
   // Budget selalu dibuka di bulan ini, sama seperti ringkasannya.
-  const openSub = (page: Page) => { if (page === 'budget') setBudgetMonth(today().slice(0, 7)); setSub({ page, from: tab }); setTab('more'); window.scrollTo(0, 0) }
-  const monthly = !settings && tab !== 'home' && (tab !== 'more' || sub?.page === 'budget')
+  const openSub = (page: Page) => { if (page === 'budget') setBudgetMonth(today().slice(0, 7))
+    if (page === 'recap') setBudgetMonth(recapMonth(today())); setSub({ page, from: tab }); setTab('more'); window.scrollTo(0, 0) }
+  const monthly = !settings && tab !== 'home' && (tab !== 'more' || sub?.page === 'budget' || sub?.page === 'recap')
 
-  const inBudget = sub?.page === 'budget'
+  const inBudget = sub?.page === 'budget' || sub?.page === 'recap' // keduanya punya bulan sendiri
   const picked = inBudget ? budgetMonth : month
   const walletList = <WalletList data={data} state={state} onEdit={v => setEdit({ t: 'wallet', v })} />
   const home = !settings && tab === 'home'
@@ -156,13 +178,15 @@ export function App() {
           : setting === 'language' ? <Languages onPick={pickLanguage} />
           : <About />}
       </> : tab === 'home' ? <>
-        <Home data={data} shortcuts={shortcuts.length > 0 && <div className="shortcuts">{shortcuts.map(r => <button type="button" key={r.id} aria-label={`${ruleName(r, data)}, ${rupiah(r.amount)}`} onClick={() => tap(r)}><i><Icon id={r.kind === 'transfer' ? 'swap' : iconOf(categories.find(c => c.id === r.category_id))} /></i><span>{ruleName(r, data)}</span></button>)}<button type="button" className="add" aria-label={T.home.addShortcut} onClick={() => setEdit({ t: 'rule', v: newRule(false, wallets[0]!.id) })}><i><Svg d="M12 5v14M5 12h14" /></i><span>{T.common.add}</span></button></div>} recent={txs.slice(0, 3).map(t => txRow(t, true))}
+        <Home data={data} shortcuts={shortcuts.length > 0 && <Shortcuts data={data} items={shortcuts} onTap={tap} onAdd={() => setEdit({ t: 'rule', v: newRule(false, wallets[0]!.id) })} />} recent={txs.slice(0, 3).map(t => txRow(t, true))}
           openHistory={() => go('history', (txs[0]?.date ?? today()).slice(0, 7))}
           openBudget={() => openSub('budget')}
           openAuto={() => openSub('auto')}
           openData={() => { setSettings(true); openSetting('data') }}
-          editWallet={w => setEdit({ t: 'wallet', v: w })} />
+          editWallet={w => setEdit({ t: 'wallet', v: w })}
+          editDebt={id => setEdit({ t: 'debt', v: data.debts.find(d => d.id === id)! })} />
       </> : finding ? <Results data={data} find={find} onChange={setFind} row={entryRow} /> : tab === 'history' ? <History month={month} any={txs.length + debts.length > 0} txs={shown} debts={debts.filter(e => e.date.startsWith(month))} row={entryRow} /> : tab === 'chart' ? <ChartView data={data} month={month} />
+        : sub?.page === 'recap' ? <RecapView data={data} month={budgetMonth} notify={notify} />
         : sub?.page === 'budget' ? <BudgetView data={data} month={budgetMonth} state={state} onEdit={v => setEdit({ t: 'budget', v })} />
         : sub?.page === 'target' ? <TargetView data={data} state={state} onEdit={v => setEdit({ t: 'target', v })} />
         : sub?.page === 'shortcut' || sub?.page === 'auto' ? <RulesView key={sub.page} data={data} auto={sub.page === 'auto'} state={state} onEdit={v => setEdit({ t: 'rule', v })} />

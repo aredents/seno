@@ -1,0 +1,29 @@
+/* Grafik, Budget, Target: satu panel di atas, selebihnya baris */
+:root{--warn:#CDB077}
+.budget>.hero,.goals>.hero{margin-top:8px}
+.hero>h2+.empty{margin:28px 0}
+.balance>.seg{margin-top:12px;background:var(--bg)}
+.ends{display:flex;justify-content:space-between;margin-top:4px}
+.total{padding-bottom:18px}
+.total .bar{margin:12px 0 10px}
+.total.warn .bar i{background:var(--warn)}
+.total.over .bar i{background:var(--danger)}
+.total.over .amount{color:var(--danger)}
+.budget .bar i,.goals .bar i{transform-origin:left;animation:bar-in 250ms var(--ease)}
+@keyframes bar-in{from{transform:scaleX(0)}}
+.flow{display:grid;grid-template-columns:repeat(6,1fr);margin-bottom:12px}
+.flow button{display:grid;gap:10px;justify-items:center;border:0;padding:8px 0 0}
+.flow svg{display:block;width:18px;height:112px}
+.flow rect{transform-box:fill-box;transform-origin:bottom;animation:grow 500ms var(--ease) backwards;transition:opacity 150ms}
+@keyframes grow{from{transform:scaleY(0)}}
+.flow [aria-pressed=false] rect{opacity:.4}
+.flow [aria-pressed=true] small{color:var(--text)}
+.flow .inc,.key.inc{fill:var(--in);background:var(--in)}
+.flow .out,.key.out{fill:#7A7A7F;background:#7A7A7F}
+.key{flex:none;width:8px;height:8px;border-radius:2px}
+.split{display:flex;gap:2px;height:6px;margin-bottom:14px}
+.split i{flex-basis:0;min-width:3px;border-radius:2px}
+.must{background:var(--text)}
+.need{background:#A0A0A5}
+.want{background:#5F5F65}
+.none{background:rgba(255,255,255,.16)}

@@ -1,0 +1,3 @@
+/* Layar terkunci */
+.lock { position: fixed; inset: 0; z-index: 999; background: #08090a; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; }
+.lock button { min-height: 48px; padding: 0 28px; border-radius: 999px; border: 1px solid rgba(255,255,255,.08); background: #fff; color: #08090a; font: inherit; font-weight: 600; }

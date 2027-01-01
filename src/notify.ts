@@ -13,7 +13,7 @@ export const Notify = registerPlugin<{
 }>('Notify')
 
 const KEY = 'pengingat'
-const START: ReminderPrefs = { evening: { on: false, at: 20 * 60 }, morning: { on: false, at: 7 * 60 } }
+const START: ReminderPrefs = { evening: { on: false, at: 20 * 60 }, morning: { on: false, at: 7 * 60 }, due: { on: false, at: 9 * 60 } }
 export function loadPrefs(): ReminderPrefs {
   try { return { ...START, ...JSON.parse(localStorage.getItem(KEY) ?? '{}') } } catch { return START }
 }

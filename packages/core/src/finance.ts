@@ -113,3 +113,18 @@ export function short(wallets: Wallet[], add: Delta[], drop: Delta[] = []) {
   }
   return wallets.find(w => { const n = change.get(w.id) ?? 0; return n < 0 && w.balance - w.saved + n < 0 })
 }
+
+// Pengeluaran per kategori di satu bulan, dibanding bulan sebelumnya sampai tanggal `upTo`.
+export function categorySplit({ txs, categories }: Pick<Data, 'txs' | 'categories'>, month: string, upTo = 31) {
+  const prev = iso(Date.UTC(Number(month.slice(0, 4)), Number(month.slice(5)) - 2, 1)).slice(0, 7)
+  const rows = new Map<number | null, { amount: number; before: number }>()
+  for (const t of txs) {
+    if (t.kind !== 'expense') continue
+    const now = t.date.startsWith(month)
+    if (!now && !(t.date.startsWith(prev) && Number(t.date.slice(8, 10)) <= upTo)) continue
+    const row = rows.get(t.category_id) ?? { amount: 0, before: 0 }
+    row[now ? 'amount' : 'before'] += t.amount
+    rows.set(t.category_id, row)
+  }
+  return { prev, rows: [...rows].map(([id, r]) => ({ id, category: categories.find(c => c.id === id), ...r })).sort((a, b) => b.amount - a.amount || b.before - a.before) }
+}

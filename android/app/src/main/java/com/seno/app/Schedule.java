@@ -15,6 +15,13 @@ final class Schedule {
         return new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(time);
     }
 
+    /** Jam `minutes` pada tanggal yyyy-MM-dd. */
+    static long on(String day, int minutes) {
+        String[] part = day.split("-");
+        return new GregorianCalendar(Integer.parseInt(part[0]), Integer.parseInt(part[1]) - 1, Integer.parseInt(part[2]),
+            minutes / 60, minutes % 60).getTimeInMillis();
+    }
+
     /** Kemunculan berikutnya jam `minutes` (menit sejak 00:00) setelah `now`; -1 kalau lewat `until`. */
     static long next(long now, int minutes, String until) {
         Calendar at = new GregorianCalendar();
