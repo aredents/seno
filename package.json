@@ -7,8 +7,10 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
     "build:android": "tsc --noEmit && vite build --mode android",
     "test": "npm test --workspace @seno/core",
+    "test:e2e": "playwright test",
     "apk": "npm run build:android && cap sync android && cd android && sh gradlew assembleDebug"
   },
   "dependencies": {
@@ -27,6 +29,7 @@
   },
   "devDependencies": {
     "@capacitor/cli": "^8.7.2",
+    "@playwright/test": "1.63.0",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.4.0",

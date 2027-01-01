@@ -24,6 +24,15 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+      # Record, transfer, and restore, clicked through in a real browser.
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: flow-test-report
+          path: test-results
+          if-no-files-found: ignore
 
   apk:
     needs: check

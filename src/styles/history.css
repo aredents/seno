@@ -1,0 +1,11 @@
+/* Catatan: panel ringkasan seperti Beranda, baris per hari tanpa kartu */
+.history .summary{margin-top:8px;padding:18px 20px 0}
+.pair{display:flex;flex-wrap:wrap;gap:12px}
+.pair>div{flex:1 1 calc(50% - 6px);min-width:max-content}
+.pair p{font-size:22px;font-weight:600;letter-spacing:-.035em;margin-top:2px;overflow-wrap:anywhere}
+.net{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:48px;margin-top:14px;border-top:1px solid var(--line)}
+.net>span{color:var(--muted)}
+.net b{font-weight:500}
+.history .head{margin-top:24px}
+.history .rows .row .ico{display:none}
+.history .rows .row>span:last-child{flex:none;font-weight:500}

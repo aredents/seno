@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Icon, iconOf, Svg } from './icons'
+import { iconOf, Svg } from './icons'
 import { DataTab } from './DataTab'
 import { Reminders } from './Reminder'
 import { debtEntries, L, lang, localizeStatements, NO_FIND, savedIn, short, type Data, type DebtEntry, type Find, type Lang } from '@seno/core'
@@ -18,7 +18,8 @@ import { listenBack, useBack } from './back'
 import { More, type Page } from './More'
 import { About, CategoryGrid, Languages, SettingsMenu, type Setting } from './Settings'
 import { DebtSheet, DebtView } from './Debt'
-import { newRule, ruleName, RuleSheet, RulesView } from './Rules'
+import { newRule, RuleSheet, RulesView } from './Rules'
+import { Shortcuts } from './Shortcuts'
 import { save, remove, runAll, type Rule, type Category, type Tx } from './db'
 
 import { Dock, type Tab } from './Dock'
@@ -173,7 +174,7 @@ export function App() {
           : setting === 'language' ? <Languages onPick={pickLanguage} />
           : <About />}
       </> : tab === 'home' ? <>
-        <Home data={data} shortcuts={shortcuts.length > 0 && <div className="shortcuts">{shortcuts.map(r => <button type="button" key={r.id} aria-label={`${ruleName(r, data)}, ${rupiah(r.amount)}`} onClick={() => tap(r)}><i><Icon id={r.kind === 'transfer' ? 'swap' : iconOf(categories.find(c => c.id === r.category_id))} /></i><span>{ruleName(r, data)}</span></button>)}<button type="button" className="add" aria-label={T.home.addShortcut} onClick={() => setEdit({ t: 'rule', v: newRule(false, wallets[0]!.id) })}><i><Svg d="M12 5v14M5 12h14" /></i><span>{T.common.add}</span></button></div>} recent={txs.slice(0, 3).map(t => txRow(t, true))}
+        <Home data={data} shortcuts={shortcuts.length > 0 && <Shortcuts data={data} items={shortcuts} onTap={tap} onAdd={() => setEdit({ t: 'rule', v: newRule(false, wallets[0]!.id) })} />} recent={txs.slice(0, 3).map(t => txRow(t, true))}
           openHistory={() => go('history', (txs[0]?.date ?? today()).slice(0, 7))}
           openBudget={() => openSub('budget')}
           openAuto={() => openSub('auto')}

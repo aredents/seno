@@ -1,0 +1,8 @@
+/* Ilustrasi layar kosong */
+.blank{display:grid;justify-items:center;gap:10px;margin:28px 0;color:var(--muted);text-align:center}
+.blank svg{width:128px;height:133px;overflow:visible}
+.blank path{fill:var(--bg);stroke:#6A6A70;stroke-width:1;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.hero .blank path{fill:var(--card)}
+.blank .ghost path{fill:none;stroke:var(--text);stroke-dasharray:3 3}
+.blank g{animation:drop 500ms var(--ease) backwards}
+@keyframes drop{from{opacity:0;transform:translateY(-10px)}}

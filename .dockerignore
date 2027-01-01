@@ -1,6 +1,7 @@
 .git
 node_modules
 dist
+test-results
 docs
 out
 **/build

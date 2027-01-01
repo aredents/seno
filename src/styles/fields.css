@@ -1,0 +1,17 @@
+/* Fokus keyboard dan isian di dalam sheet */
+:focus-visible{outline:2px solid var(--text);outline-offset:2px}
+.end{display:flex;flex:none;align-items:center;gap:8px}
+.end .ico{width:16px;height:16px;color:var(--muted)}
+.chev{display:grid;place-items:center}
+.sheet{gap:12px}
+.sheet input:not([type=file]){border-radius:14px;min-height:52px;padding:0 16px}
+.sheet input:focus{outline:0;border-color:var(--muted)}
+.sheet input.money{min-height:96px;background:transparent;border-color:transparent;text-align:center;font-size:44px;letter-spacing:-.04em}
+.sheet input.money.long{font-size:30px}
+.sheet input.money:focus{border-color:transparent;border-bottom-color:var(--muted)}
+.center{display:block;text-align:center}
+.pick{min-height:52px;border-radius:14px;background:var(--raised);padding:0 16px}
+.month{align-items:center;padding:2px;border:1px solid var(--line);border-radius:999px;background:var(--card)}
+.month button{display:grid;place-items:center;min-height:44px;border-radius:999px}
+.calendar .month{margin-bottom:8px;background:transparent}
+.status{text-align:center}

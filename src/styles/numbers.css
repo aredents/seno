@@ -1,0 +1,11 @@
+/* Nominal bergulir */
+.digit{display:inline-block;position:relative}
+.digit>span:first-child{opacity:0}
+.digit>span:last-child{position:absolute;inset:0;overflow:hidden;user-select:none}
+.digit>span:last-child>span{display:block;height:100%}
+.digit>span:last-child>span>span{display:block;height:100%}
+.hero{position:relative}
+.eye{position:absolute;top:8px;right:8px;display:grid;place-items:center;width:44px;height:44px;color:var(--muted);background:none;border:0}
+.cat{flex-wrap:wrap;row-gap:6px}
+.cat .bar{flex-basis:100%}
+.cat small{flex-basis:100%;color:var(--muted);font-size:12px}

@@ -1,0 +1,11 @@
+/* Shortcut di Beranda, toast dengan Urungkan */
+.shortcuts{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin:16px -20px 0;padding:2px 12px}
+.shortcuts button{flex:none;display:grid;justify-items:center;align-content:start;gap:6px;width:72px;padding:0;border:0;border-radius:14px;font-size:12px;line-height:1.25}
+.shortcuts i{display:grid;place-items:center;width:56px;height:56px;border:1px solid var(--line);border-top-color:var(--edge);border-radius:50%;background:var(--card)}
+.shortcuts .ico{width:22px;height:22px}
+.shortcuts span{max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.shortcuts .add{color:var(--muted)}
+.shortcuts .add i{border:1px dashed var(--edge);background:none}
+.toast.act{display:flex;align-items:center;gap:12px;pointer-events:auto}
+.toast.act:has(button){padding-block:0}
+.toast button{min-height:44px;border:0;padding:0;font-weight:600}

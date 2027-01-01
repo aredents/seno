@@ -1,14 +1,12 @@
-// Menjalankan SQL asli dengan skema dari src/db.ts.
-import { readFileSync } from 'node:fs'
+// Menjalankan SQL asli dengan skema dari engine.
 import { DatabaseSync } from 'node:sqlite'
 import { expect, test } from 'vitest'
-import { parseBackup, restoreStatements, toBackup, transferStatements, type Data, type Statement } from '../src'
+import { MIGRATIONS, parseBackup, restoreStatements, toBackup, transferStatements, type Data, type Statement } from '../src'
 
-const source = readFileSync(new URL('../../../src/db.ts', import.meta.url), 'utf8')
 const open = () => {
   const db = new DatabaseSync(':memory:')
   db.exec('PRAGMA foreign_keys=ON')
-  for (const [, sql] of source.matchAll(/const V\d = `([^`]*)`/g)) db.exec(sql!)
+  for (const sql of MIGRATIONS) db.exec(sql)
   return db
 }
 const run = (db: DatabaseSync, set: Statement[]) => set.forEach(s => db.prepare(s.statement).run(...s.values as any[]))

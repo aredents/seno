@@ -36,7 +36,8 @@ To update, save a JSON backup, then install the new APK over the old one. Do not
 | Path | What is in it |
 | --- | --- |
 | `packages/core/` | The engine (`@seno/core`): money rules, schedules, backup, Excel reports, translations. Plain TypeScript, no UI. |
-| `src/` | The app screens (React). Database access is in `src/db.ts`. |
+| `src/` | The app screens (React). Database access is in `src/db.ts`; the schema is in `packages/core/src/schema.ts`. |
+| `tests/` | Browser tests for recording, transferring, and restoring. |
 | `android/` | The Capacitor Android project, with small Java plugins for saving files and reminders. |
 | `scripts/` | Version check and release steps used by the workflow. |
 | `docs/` | Images used in this file. |
@@ -61,6 +62,13 @@ docker run --rm \
 ```
 
 Without Docker you need Node 24, JDK 21, and Android SDK 36, then `npm ci && npm run apk`.
+
+Run the tests (the second command needs a build first, and Chromium once):
+
+```sh
+npm test
+npm run build && npx playwright install chromium && npm run test:e2e
+```
 
 A debug build installs as a separate app, **Seno Dev**, with its own data. It does not replace Seno.
 

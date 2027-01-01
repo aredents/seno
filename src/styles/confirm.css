@@ -1,0 +1,8 @@
+/* Konfirmasi: di atas sheet lain */
+.scrim:has(>.confirm){z-index:20}
+.sheet.confirm{gap:8px;padding-top:20px}
+.confirm h2{font-size:17px;font-weight:600;color:var(--text);overflow-wrap:anywhere}
+.confirm p{color:var(--muted);white-space:pre-line;overflow-wrap:anywhere}
+.confirm .actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.confirm .actions button{min-height:52px;border-radius:14px}
+.confirm .destroy{background:var(--danger);border-color:transparent;color:#2A0B0C;font-weight:600}

@@ -1,0 +1,14 @@
+/* Tab Lainnya, tombol kembali, toast */
+.door{display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;min-height:76px;padding:12px 0;text-align:left;border:0;border-top:1px solid var(--line);border-radius:0}
+.door:last-child{border-bottom:1px solid var(--line)}
+.door:active{background:rgba(255,255,255,.04)}
+.door>span:first-child{min-width:0;overflow-wrap:anywhere}
+.door b,.door small{display:block}
+.door b{font-size:16px;font-weight:500}
+.door small{margin-top:2px;font-size:13px}
+.door.warn small{color:var(--warn)}
+.door.over small{color:var(--danger)}
+.top h1{flex:1;min-width:0}
+.top .back{flex:none;display:grid;place-items:center;width:44px;padding:0;border-radius:999px;background:var(--card);border-top-color:var(--edge)}
+.back .ico{width:18px;height:18px}
+.toast{position:fixed;left:50%;bottom:calc(var(--sab) + 82px);z-index:30;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);padding:10px 16px;border:1px solid var(--edge);border-radius:999px;background:var(--high);font-size:13px;text-align:center;pointer-events:none;animation:fade-in 150ms var(--ease)}

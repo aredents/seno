@@ -1,0 +1,12 @@
+/* Permukaan: bg, kartu, terangkat, tertinggi. Tepi atas kartu menangkap cahaya. */
+.list{border-top-color:var(--edge);border-radius:var(--radius-lg)}
+.sheet{background:var(--card);border-top-color:var(--edge);border-radius:24px 24px 0 0}
+.sheet input,.sheet select{background:var(--raised)}
+.sheet .list{background:var(--raised)}
+.sheet .seg{background:var(--bg)}
+.primary,.sheet header .primary,.days [aria-pressed=true]{background:var(--text);border-color:transparent;color:var(--bg)}
+.lead{display:flex;align-items:center;gap:12px}
+.ico{flex:none;width:20px;height:20px}
+.icons{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.icons button{display:grid;place-items:center;min-height:48px;padding:0;background:var(--raised)}
+.icons [aria-pressed=true]{border-color:var(--text);background:var(--high)}

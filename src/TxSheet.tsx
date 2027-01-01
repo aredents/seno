@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useBack } from './back'
 import { CategoryPick } from './CategoryPick'
 import { ask } from './confirm'
-import { L, savedIn, short, spareSince, transferStatements, type Data } from '@seno/core'
+import { L, savedIn, short, spareSince, spendStatements, transferStatements, type Data } from '@seno/core'
 import { T } from './i18n'
 import { Calendar, day, relDay } from './date'
 import { remove, runAll, save, type Kind, type Tx } from './db'
@@ -88,14 +88,7 @@ export function TxSheet({ tx, use, data, close, refresh, removed }: Props) {
       // Sama seperti tombol Tarik: tanggal mundur tidak boleh mendahului setorannya.
       const spare = spareSince(others, use, v.wallet_id, v.date)
       if (v.amount > spare) return setError(spare > 0 ? T.target.max(rupiah(spare)) : T.target.emptyOn(day(v.date, true)))
-      const row = [v.amount, v.wallet_id, next.category_id, next.priority, next.note, v.date]
-      return act(() => runAll(tx.id ? [
-        { statement: 'UPDATE transactions SET amount=?,wallet_id=?,category_id=?,priority=?,note=?,date=? WHERE id=?', values: [...row, tx.id] },
-        { statement: 'UPDATE moves SET wallet_id=?,amount=?,date=? WHERE tx_id=?', values: [v.wallet_id, -v.amount, v.date, tx.id] },
-      ] : [
-        { statement: "INSERT INTO transactions(kind,amount,wallet_id,category_id,priority,note,date) VALUES('expense',?,?,?,?,?,?)", values: row },
-        { statement: 'INSERT INTO moves(target_id,wallet_id,amount,date,tx_id) VALUES(?,?,?,?,last_insert_rowid())', values: [use, v.wallet_id, -v.amount, v.date] },
-      ]))
+      return act(() => runAll(spendStatements({ ...next, id: tx.id }, use)))
     }
     const charged = transfer && fee ? [{ kind: 'expense' as const, amount: fee, wallet_id: v.wallet_id, to_wallet_id: null }] : []
     const lack = short(wallets, [next, ...charged], v.id ? [tx, ...charge ? [charge] : []] : [])

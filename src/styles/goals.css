@@ -1,0 +1,12 @@
+/* Target */
+.list>*+*{border-top:1px solid rgba(255,255,255,.05)}
+.wallet{display:grid;grid-template-columns:1fr auto;align-items:center}
+.chev{border:0;color:var(--muted);min-width:44px;font-size:20px;transition:transform 150ms var(--ease)}
+.chev[aria-expanded=true]{transform:rotate(90deg)}
+.wallet .collapse{grid-column:1/-1;margin:0}
+dl{display:grid;grid-template-columns:1fr auto;gap:6px;padding:4px var(--space) 12px;font-size:13px;color:var(--muted)}
+dd{color:var(--text)}
+.bar{height:3px;border-radius:2px;background:var(--line)}
+.bar i{display:block;height:100%;border-radius:2px;background:var(--text);transition:width 250ms var(--ease)}
+.moves .row{min-height:48px;font-size:13px}
+.moves small{display:block}

@@ -1,29 +1,3 @@
-/* Target */
-.list>*+*{border-top:1px solid rgba(255,255,255,.05)}
-.wallet{display:grid;grid-template-columns:1fr auto;align-items:center}
-.chev{border:0;color:var(--muted);min-width:44px;font-size:20px;transition:transform 150ms var(--ease)}
-.chev[aria-expanded=true]{transform:rotate(90deg)}
-.wallet .collapse{grid-column:1/-1;margin:0}
-dl{display:grid;grid-template-columns:1fr auto;gap:6px;padding:4px var(--space) 12px;font-size:13px;color:var(--muted)}
-dd{color:var(--text)}
-.bar{height:3px;border-radius:2px;background:var(--line)}
-.bar i{display:block;height:100%;border-radius:2px;background:var(--text);transition:width 250ms var(--ease)}
-.moves .row{min-height:48px;font-size:13px}
-.moves small{display:block}
-
-/* Permukaan: bg, kartu, terangkat, tertinggi. Tepi atas kartu menangkap cahaya. */
-.list{border-top-color:var(--edge);border-radius:var(--radius-lg)}
-.sheet{background:var(--card);border-top-color:var(--edge);border-radius:24px 24px 0 0}
-.sheet input,.sheet select{background:var(--raised)}
-.sheet .list{background:var(--raised)}
-.sheet .seg{background:var(--bg)}
-.primary,.sheet header .primary,.days [aria-pressed=true]{background:var(--text);border-color:transparent;color:var(--bg)}
-.lead{display:flex;align-items:center;gap:12px}
-.ico{flex:none;width:20px;height:20px}
-.icons{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
-.icons button{display:grid;place-items:center;min-height:48px;padding:0;background:var(--raised)}
-.icons [aria-pressed=true]{border-color:var(--text);background:var(--high)}
-
 /* Nav ramping yang diam, tombol catat putih */
 html,body{overscroll-behavior:none}
 .dock{position:fixed;left:16px;right:16px;bottom:calc(var(--sab) + 10px);z-index:6;display:flex;align-items:center;gap:8px;max-width:520px;margin:0 auto}
@@ -63,4 +37,3 @@ em.rp{font-style:normal;font-weight:500;font-size:max(.62em,11px);letter-spacing
 .amountbox{display:flex;justify-content:center;align-items:baseline;gap:4px;min-height:96px;font-size:44px;font-weight:600;color:var(--text)}
 .amountbox em.rp{font-size:20px}
 .sheet .amountbox input.money{width:auto;max-width:85%;min-height:96px;padding:0;text-align:left;border-radius:0}
-
